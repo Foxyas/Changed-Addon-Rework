@@ -23,13 +23,13 @@ public class DormantDarkLatexBlock extends AbstractLatexBlock {
                 .strength(1.0F, 4.0F), ChangedLatexTypes.DARK_LATEX, ChangedItems.DARK_LATEX_GOO);
     }
 
-    public @NotNull LatexCoverState getLatexCoverState(BlockState blockState, BlockPos blockPos) {
-        return ChangedLatexTypes.NONE.get().sourceCoverState();
-    }
-
     public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, IPlantable plantable) {
         BlockState plant = plantable.getPlant(world, pos.relative(facing));
         return plant.getBlock() instanceof TransfurCrystalBlock;
     }
 
+    @Override
+    public @NotNull LatexCoverState getLatexCoverState(BlockState blockState) {
+        return ChangedLatexTypes.NONE.get().defaultCoverState();
+    }
 }

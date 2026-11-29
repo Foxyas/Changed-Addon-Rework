@@ -5,6 +5,7 @@ import net.foxyas.changedaddon.ability.CarryAbilityInstance;
 import net.foxyas.changedaddon.configuration.ChangedAddonClientConfiguration;
 import net.foxyas.changedaddon.init.ChangedAddonAbilities;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
+import net.ltxprogrammer.changed.ability.KeyReference;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.init.ChangedTags;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
@@ -137,7 +138,7 @@ public class RenderBothHandsEventHandle {
 
         // Check if the player has the Carry ability and is carrying a valid entity
         if (variantInstance.hasAbility(ChangedAddonAbilities.CARRY.get())
-                && variantInstance.selectedAbility == ChangedAddonAbilities.CARRY.get()) {
+                && variantInstance.getSelectedAbility(KeyReference.ABILITY) == ChangedAddonAbilities.CARRY.get()) {
             Entity carryTarget = CarryAbilityInstance.carryTarget(player);
 
             if (carryTarget instanceof LivingEntity) {

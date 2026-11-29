@@ -12,7 +12,7 @@ import net.foxyas.changedaddon.mixins.abilities.AbilityControllerAccessor;
 import net.foxyas.changedaddon.process.ProcessGrabbyEntities;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.EntityShape;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
@@ -35,6 +35,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 // Grab Mixin should only declare IGrabberEntity
 @Mixin(value = ChangedEntity.class, remap = false)
@@ -69,7 +70,7 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
                     return;
                 }
 
-                List<? extends AbstractAbility<?>> listOfAbilities = this.getSelfVariant().abilities.stream().map((entityTypeFunction -> entityTypeFunction.apply(type))).toList();
+                List<? extends AbstractAbility<?>> listOfAbilities = this.getSelfVariant().getDefaultAbilities().stream().map((Supplier::get)).toList();
                 if (listOfAbilities.contains(ChangedAbilities.GRAB_ENTITY_ABILITY.get())) {
                     this.setCanUseGrab(level.getRandom().nextFloat() <= ChangedAddonServerConfiguration.GRABBY_ENTITIES_SPAWN_CHANCE.get()); // Just for fail-safe
                 }
@@ -80,6 +81,8 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
             this.grabEntityAbilityInstance = this.makeGrabAbility();
         }
     }
+
+
 
     @Override
     public void setCanUseGrab(boolean value) {

@@ -1,7 +1,7 @@
 package net.foxyas.changedaddon.network.packet;
 
 import net.foxyas.changedaddon.ability.api.GrabEntityAbilityExtensor;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.network.FriendlyByteBuf;

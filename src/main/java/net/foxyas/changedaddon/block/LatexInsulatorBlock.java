@@ -48,7 +48,7 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
 
     private static void execute(Entity entity) {
         entity.fallDistance = 0;
-        if (ChangedEntityUtil.isGoo(entity)) {
+        if (ProcessTransfur.isGoo((LivingEntity) entity)) {
             if ((entity instanceof LivingEntity _livEnt ? _livEnt.getHealth() : -1) > 1) {
                 if (entity instanceof LivingEntity _entity && !_entity.level.isClientSide())
                     _entity.addEffect(new MobEffectInstance(ChangedAddonMobEffects.LATEX_SOLVENT.get(), 300, 0, false, false));

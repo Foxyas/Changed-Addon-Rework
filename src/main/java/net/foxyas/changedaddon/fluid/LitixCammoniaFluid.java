@@ -8,6 +8,7 @@ import net.foxyas.changedaddon.init.ChangedAddonItems;
 import net.foxyas.changedaddon.util.ChangedEntityUtil;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.init.ChangedLatexTypes;
+import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.world.LatexCoverState;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -90,7 +91,7 @@ public abstract class LitixCammoniaFluid extends ForgeFlowingFluid {
         @Override
         public @Nullable BlockPathTypes getBlockPathType(FluidState state, BlockGetter level, BlockPos pos, @Nullable Mob mob, boolean canFluidLog) {
             if (mob instanceof ChangedEntity changedEntity) {
-                if (ChangedEntityUtil.isGoo(changedEntity)) {
+                if (ProcessTransfur.isGoo(changedEntity)) {
                     return BlockPathTypes.DAMAGE_CAUTIOUS;
                 }
             }

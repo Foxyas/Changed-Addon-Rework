@@ -46,6 +46,7 @@
     "entity.changedEntity.DarkLatexWolfPupMixin",
     "entity.changedEntity.LivingEntityChangedEntityMixin",
     "entity.changedEntity.MobChangedEntityMixin",
+    "entity.changedEntity.SuitOwnerFavorMixin",
     "entity.goals.AvoidEntityGoalMixin",
     "entity.goals.ChangedEntityGoalsMixin",
     "entity.goals.MeleeAttackGoalMixin",

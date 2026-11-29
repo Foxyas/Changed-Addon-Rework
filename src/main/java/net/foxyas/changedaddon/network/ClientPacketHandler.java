@@ -6,7 +6,7 @@ import net.foxyas.changedaddon.init.ChangedAddonParticleTypes;
 import net.foxyas.changedaddon.network.packet.*;
 import net.foxyas.changedaddon.process.UntransfurReason;
 import net.foxyas.changedaddon.variant.TransfurVariantInstanceExtensor;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.client.animations.AnimationAssociations;
 import net.ltxprogrammer.changed.entity.animation.AnimationParameters;

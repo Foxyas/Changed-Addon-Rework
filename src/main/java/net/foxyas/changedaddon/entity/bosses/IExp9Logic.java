@@ -5,7 +5,7 @@ import net.foxyas.changedaddon.compatibility.create.IDynamicBeltMovementEntity;
 import net.foxyas.changedaddon.entity.api.*;
 import net.foxyas.changedaddon.entity.api.IAlphaAbleEntity.IOverrideAlphaGoals;
 import net.foxyas.changedaddon.entity.bosses.Experiment009BossEntity.Exp9Phase;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.GenderedEntity;
 import net.ltxprogrammer.changed.entity.PowderSnowWalkable;
 

@@ -1,9 +1,11 @@
 package net.foxyas.changedaddon.datagen.ability_tree;
 
 import net.foxyas.changedaddon.ChangedAddonMod;
+import net.ltxprogrammer.changed.datagen.ability.AbilityTreeDataProvider;
+import net.ltxprogrammer.changed.datagen.ability.AbilityTreeProvider;
 import net.minecraft.data.PackOutput;
 
-public class AbilityTreeProviderImpl extends AbilityTreeProvider {
+public class AbilityTreeProviderImpl extends AbilityTreeDataProvider {
 
     public AbilityTreeProviderImpl(PackOutput output) {
         super(output, ChangedAddonMod.MODID);

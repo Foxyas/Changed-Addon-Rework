@@ -15,7 +15,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -32,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 import java.util.function.Predicate;
 
-public abstract class AbstractTraderChangedEntityWithInventory extends AbstractTraderChangedEntity implements InventoryCarrier, MenuProvider, ItemHandlerHolder {
+public abstract class AbstractTraderChangedEntityWithInventory extends AbstractTraderChangedEntity implements MenuProvider, ItemHandlerHolder {
 
     // Fields
     protected final SimpleContainer inventory;
@@ -136,8 +135,7 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
         return super.mobInteract(player, hand);
     }
 
-    @Override
-    public @NotNull SimpleContainer getInventory() {
+    public @NotNull SimpleContainer getBaseInventory() {
         return inventory;
     }
 
@@ -203,10 +201,10 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
     }
 
     public void addToInventory(ItemStack stack) {
-        for (int i = 0; i < getInventory().getContainerSize(); i++) {
-            ItemStack slot = getInventory().getItem(i);
+        for (int i = 0; i < getBaseInventory().getContainerSize(); i++) {
+            ItemStack slot = getBaseInventory().getItem(i);
             if (slot.isEmpty()) {
-                getInventory().setItem(i, stack.copy());
+                getBaseInventory().setItem(i, stack.copy());
                 stack.setCount(0);
                 return;
             } else if (ItemStack.isSameItemSameTags(slot, stack)) {

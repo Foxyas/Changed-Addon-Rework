@@ -19,7 +19,8 @@ import net.foxyas.changedaddon.util.EntityUtil;
 import net.ltxprogrammer.changed.Changed;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.KeyReference;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.TransfurContext;
 import net.ltxprogrammer.changed.entity.ai.LatexAssimilationDecision;
@@ -248,7 +249,7 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         return transfurDamageMode;
     }
 
-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;releaseEntity(Z)V", ordinal = 1))
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;releaseEntity(Z)V", ordinal = 1))
     private void stopDebuffsIfFriendlyModeFromHoldingKeyRelease(GrabEntityAbilityInstance instance, boolean applyDebuffs, Operation<Void> original) {
         if (this.isSafeMode()) {
             original.call(instance, false);
@@ -257,7 +258,7 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         original.call(instance, applyDebuffs);
     }
 
-    @WrapOperation(method = "tickIdle", at = @At(value = "INVOKE", target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;releaseEntity(Z)V", ordinal = 1))
+    @WrapOperation(method = "tickIdle", at = @At(value = "INVOKE", target = "Lnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;releaseEntity(Z)V", ordinal = 1))
     private void stopDebuffsIfFriendlyModeFromNaturalRelease(GrabEntityAbilityInstance instance, boolean applyDebuffs, Operation<Void> original) {
         if (this.isSafeMode()) {
             original.call(instance, false);
@@ -422,11 +423,11 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         if (level.isClientSide() && this.isSafeMode()) {
             ci.cancel();
             if (this.instructionTicks == 180) {
-                ChangedAddon$getSelf().entity.displayClientMessage(Component.translatable("ability.changed_addon.grab_entity.extender.how_to_release", AbstractAbilityInstance.KeyReference.ABILITY.getName(level)), true);
+                ChangedAddon$getSelf().entity.displayClientMessage(Component.translatable("ability.changed_addon.grab_entity.extender.how_to_release", KeyReference.ABILITY.getName(level)), true);
             } else if (this.instructionTicks == 120) {
-                ChangedAddon$getSelf().entity.displayClientMessage(Component.translatable("ability.changed_addon.grab_entity.extender.how_to_hug", AbstractAbilityInstance.KeyReference.ATTACK.getName(level)), true);
+                ChangedAddon$getSelf().entity.displayClientMessage(Component.translatable("ability.changed_addon.grab_entity.extender.how_to_hug", KeyReference.ATTACK.getName(level)), true);
             } else if (this.instructionTicks == 60) {
-                ChangedAddon$getSelf().entity.displayClientMessage(Component.translatable("ability.changed_addon.grab_entity.extender.how_to_hug.tightly", AbstractAbilityInstance.KeyReference.USE.getName(level)), true);
+                ChangedAddon$getSelf().entity.displayClientMessage(Component.translatable("ability.changed_addon.grab_entity.extender.how_to_hug.tightly", KeyReference.USE.getName(level)), true);
             }
 
             if (this.instructionTicks > 0) {
@@ -517,7 +518,7 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
             method = "tickIdle",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;makeAssimilationDecision()Lnet/ltxprogrammer/changed/entity/ai/LatexAssimilationDecision;",
+                    target = "Lnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;makeAssimilationDecision()Lnet/ltxprogrammer/changed/entity/ai/LatexAssimilationDecision;",
                     shift = At.Shift.BY,
                     by = 2 // Shifts past the call AND the local variable storage opcode
             ),
@@ -554,7 +555,7 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
             method = "tickIdle",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;handleEscape()V"
+                    target = "Lnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;handleEscape()V"
             )
     )
     private void stopEscaping(

@@ -4,19 +4,15 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.client.gui.TransfurSoundsGuiScreen;
 import net.foxyas.changedaddon.configuration.ChangedAddonClientConfiguration;
-import net.foxyas.changedaddon.configuration.ChangedAddonServerConfiguration;
 import net.foxyas.changedaddon.network.ChangedAddonVariables;
 import net.foxyas.changedaddon.network.packet.PatKeyPacket;
 import net.foxyas.changedaddon.network.packet.PatKeyPacket.PatType;
 import net.foxyas.changedaddon.network.packet.ServerboundSwitchCuddlePacket;
 import net.foxyas.changedaddon.network.packet.TurnOffTransfurPacket;
-import net.foxyas.changedaddon.network.packet.VariantSecondAbilityActivate;
 import net.foxyas.changedaddon.process.features.ClientPatState;
 import net.foxyas.changedaddon.util.PlayerUtil;
-import net.foxyas.changedaddon.variant.TransfurVariantInstanceExtensor;
-import net.ltxprogrammer.changed.ability.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
-import net.ltxprogrammer.changed.tutorial.ChangedTutorial;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -106,33 +102,6 @@ public class ChangedAddonKeyMappings {
         }
     };
 
-    @Deprecated
-    public static final KeyMapping USE_SECOND_ABILITY = new KeyMapping(
-            "key.changed_addon.use_second_ability",
-            KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_X,
-            "key.categories.movement") {
-
-        @Override
-        public void setDown(boolean newState) {
-            super.setDown(newState);
-            LocalPlayer local = Minecraft.getInstance().player;
-            ProcessTransfur.ifPlayerTransfurred(local, (variant) -> {
-                if (!ChangedAddonServerConfiguration.ALLOW_SECOND_ABILITY_USE.get()) return;
-                assert local != null;
-                if (variant.isTemporaryFromSuit() || !(variant instanceof TransfurVariantInstanceExtensor transfurVariantInstanceExtensor))
-                    return;
-
-                // KeyStateTracker will check if the state has changed
-                if (transfurVariantInstanceExtensor.getSecondAbilityKey().queueKeyState(newState)) {
-                    ChangedTutorial.triggerOnUseAbility(transfurVariantInstanceExtensor.getSecondSelectedAbilityInstance());
-                    ChangedAddonMod.PACKET_HANDLER.sendToServer(new VariantSecondAbilityActivate(local, newState, transfurVariantInstanceExtensor.getSecondSelectedAbility()));
-                }
-            });
-        }
-    };
-
     public static final KeyMapping CUDDLE_KEY = new KeyMapping("key.changed_addon.cuddle", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, addonKeyCategory);
 
     @SubscribeEvent
@@ -140,7 +109,6 @@ public class ChangedAddonKeyMappings {
         event.register(OPEN_EXTRA_DETAILS);
         event.register(TURN_OFF_TRANSFUR);
         event.register(PAT_KEY);
-        event.register(USE_SECOND_ABILITY);
         event.register(CUDDLE_KEY);
     }
 

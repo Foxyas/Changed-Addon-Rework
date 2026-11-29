@@ -7,6 +7,7 @@ import net.ltxprogrammer.changed.client.renderer.animate.upperbody.AbstractUpper
 import net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
+import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -77,6 +78,28 @@ public class AvaliUpperBodyInitAnimator<T extends ChangedEntity, M extends Advan
         if (entity.getUnderlyingPlayer() != null && ProcessTransfur.getPlayerTransfurVariant(entity.getUnderlyingPlayer()) != null) { // Just a Fail Safe Check
             TransfurVariantInstance<?> variantInstance = ProcessTransfur.getPlayerTransfurVariant(entity.getUnderlyingPlayer());
             variantInstance.ifHasAbility(ChangedAddonAbilities.WING_FLAP_ABILITY.get(), (instance) -> {
+                if (!instance.canUse()) return;
+                if (entity.getUnderlyingPlayer().getAbilities().flying) return;
+                if (entity.isFallFlying()) return;
+
+                // Aplicação no cálculo da rotação
+                float progress = instance.getController().getHoldTicks() / (float) MAX_TICK_HOLD;
+                float easedProgress = easeOutCubic(progress); // Aplica suavização
+
+                // Interpolação suave
+                this.rightArm.yRot = Mth.lerp(easedProgress, this.rightArm.yRot, AVALI_WING_FLAP_TARGET_Y);
+                this.rightArm.zRot = Mth.lerp(easedProgress, this.rightArm.zRot, AVALI_WING_FLAP_TARGET_Z);
+
+                this.leftArm.yRot = Mth.lerp(easedProgress, this.leftArm.yRot, -AVALI_WING_FLAP_TARGET_Y);
+                this.leftArm.zRot = Mth.lerp(easedProgress, this.leftArm.zRot, -AVALI_WING_FLAP_TARGET_Z);
+
+                // aplica bob quando chegou no ready
+                if (progress >= 1.0f) {
+                    applyBob(this.rightArm, this.leftArm, entity, ageInTicks);
+                }
+            });
+
+            variantInstance.ifHasAbility(ChangedAbilities.WING_FLAP.get(), (instance) -> {
                 if (!instance.canUse()) return;
                 if (entity.getUnderlyingPlayer().getAbilities().flying) return;
                 if (entity.isFallFlying()) return;

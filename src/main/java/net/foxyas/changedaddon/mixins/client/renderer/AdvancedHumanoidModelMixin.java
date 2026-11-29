@@ -2,7 +2,7 @@ package net.foxyas.changedaddon.mixins.client.renderer;
 
 import net.foxyas.changedaddon.configuration.ChangedAddonClientConfiguration;
 import net.foxyas.changedaddon.network.ChangedAddonVariables;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator;
 import net.ltxprogrammer.changed.client.renderer.animate.upperbody.HoldEntityAnimator;
 import net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel;
