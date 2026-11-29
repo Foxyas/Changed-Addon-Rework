@@ -4,6 +4,7 @@ import net.foxyas.changedaddon.ability.CarryAbility;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.foxyas.changedaddon.util.PlayerUtil;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
+import net.ltxprogrammer.changed.ability.KeyReference;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator;
 import net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
@@ -75,7 +76,7 @@ public class CarryAbilityAnimation<T extends ChangedEntity, M extends AdvancedHu
 
         if (variantInstanceOptional.isPresent()) {
             return variantInstanceOptional
-                    .map(TransfurVariantInstance::getSelectedAbility)
+                    .map(v -> v.getSelectedAbilityInstance(KeyReference.ABILITY))
                     .map(a -> a.ability instanceof CarryAbility)
                     .orElse(false);
         }

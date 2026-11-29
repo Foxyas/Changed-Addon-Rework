@@ -28,22 +28,11 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.PacketDistributor;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 // Todo: remove/tweak this class since 0.16.0 will let any changed entity able to have a grabAbilityInstance
 public interface IGrabberEntity {
-
-    interface IHasGrabAbility {
-        @Nullable
-        GrabEntityAbilityInstance createGrabAbilityInstance(boolean isSafeByDefault);
-
-        @Nullable
-        default GrabEntityAbilityInstance mayGetGrabAbilityInstance() {
-            return this instanceof IGrabberEntity iGrabber ? iGrabber.getGrabAbilityInstance() : null;
-        }
-    }
 
     interface ICanChokePlayers {
         default boolean doChokeDamage(LivingEntity target, DamageSource source, float amount) {
@@ -101,45 +90,8 @@ public interface IGrabberEntity {
         return this.getGrabbedEntity() != null;
     }
 
-    default GrabEntityAbilityInstance createGrabAbility() {
-        return createGrabAbility(false);
-    }
-
-    @Deprecated // Changed Mod Will have they own method for that.
-    default GrabEntityAbilityInstance createGrabAbility(boolean isSafeByDefault) {
-        GrabEntityAbilityInstance instance = null;
-        if (this instanceof AbstractDarkLatexEntity abstractDarkLatexEntity) {
-            instance = abstractDarkLatexEntity.createGrabAbility();
-        } else if (this instanceof IHasGrabAbility iHasGrabAbility) {
-            instance = iHasGrabAbility.createGrabAbilityInstance(isSafeByDefault);
-        } else if (this instanceof ChangedEntity changedEntity) {
-            instance = new GrabEntityAbilityInstance(ChangedAbilities.GRAB_ENTITY_ABILITY.get(), IAbstractChangedEntity.forEntity(changedEntity));
-        }
-
-        if (instance instanceof GrabEntityAbilityExtensor grabEntityAbilityExtensor) {
-            grabEntityAbilityExtensor.setSafeMode(isSafeByDefault);
-        }
-
-        if (instance != null && this instanceof IConditionalGrabber conditionalGrabber) {
-            conditionalGrabber.onGrabAbilityCreated(instance);
-        }
-
-        return instance;
-    }
-
-    @Deprecated // Changed Mod Will have they own method for that.
-    default GrabEntityAbilityInstance createSimpleGrabAbility() {
-        return createGrabAbility(false);
-    }
-
-    @Deprecated // Changed Mod Will have they own method for that.
-    default GrabEntityAbilityInstance createSafeGrabAbility() {
-        return createGrabAbility(true);
-    }
-
-    // Todo: Remove this function since ChangedEntity will get such feature.
-    default GrabEntityAbilityInstance makeGrabAbility() {
-        return createGrabAbility(false);
+    default GrabEntityAbilityInstance applyModificationOnGrabAbility(GrabEntityAbilityInstance defaultInstance) {
+        return defaultInstance;
     }
 
     default boolean canUseGrab() {

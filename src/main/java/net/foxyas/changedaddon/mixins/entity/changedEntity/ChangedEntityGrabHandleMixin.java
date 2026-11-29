@@ -60,6 +60,9 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
     @Shadow
     private @Nullable Player underlyingPlayer;
 
+    @Shadow
+    protected abstract @Nullable GrabEntityAbilityInstance makeGrabAbility();
+
     @Inject(at = @At("TAIL"), method = "<init>")
     // Todo: Remove This in 0.16.0
     private void initHook(EntityType<? extends Monster> type, Level level, CallbackInfo ci) {
@@ -76,12 +79,12 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
                 }
             }
         }
-
-        if (canEntityGrab(type, level)) {
-            this.grabEntityAbilityInstance = this.makeGrabAbility();
-        }
     }
 
+    @ModifyReturnValue(method = "makeGrabAbility", at = @At("RETURN"))
+    private GrabEntityAbilityInstance modifyDefaultAbilityInstance(GrabEntityAbilityInstance original) {
+        return this.applyModificationOnGrabAbility(original);
+    }
 
 
     @Override
@@ -128,9 +131,6 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
 
         this.goalSelector.addGoal(10, new MayDropGrabbedEntityGoal(this));
         this.goalSelector.addGoal(10, new MayCauseGrabDamageGoal(this));
-
-        // Todo: Remove This in 0.16.0
-        this.goalSelector.addGoal(10, new MayGrabTargetGoal(this));
     }
 
     @Override
