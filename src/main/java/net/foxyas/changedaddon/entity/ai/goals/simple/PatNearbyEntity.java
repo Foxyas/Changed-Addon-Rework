@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.InteractionHand;
 
 import java.util.EnumSet;
 import java.util.Optional;
@@ -134,6 +135,9 @@ public class PatNearbyEntity extends Goal {
     }
 
     private void performPat(LivingEntity target) {
-        PatFeatureHandle.patEntity(mob, target, mob.getUsedItemHand());
+        InteractionHand hand = mob.getUsedItemHand();
+        if (hand == null) {hand = InteractionHand.MAIN_HAND;} // Failsafe default hand
+        PatFeatureHandle.patEntity(mob, target, hand);
     }
+
 }
