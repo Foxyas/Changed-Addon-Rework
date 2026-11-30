@@ -44,8 +44,6 @@ public class MayCauseGrabDamageGoal extends Goal {
 
     @Override
     public void tick() {
-        // force a tick of the grab ability instances to avoid issues.
-        grabber.mayTickGrabAbility();
 
         if (!mob.level().isClientSide()) {
             GrabEntityAbilityInstance grabAbilityInstance = grabber.getGrabAbilityInstance();

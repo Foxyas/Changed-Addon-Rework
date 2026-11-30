@@ -1,18 +1,13 @@
 package net.foxyas.changedaddon.entity.api;
 
-import net.foxyas.changedaddon.ability.api.GrabEntityAbilityExtensor;
 import net.foxyas.changedaddon.entity.ai.goals.abilities.MayCauseGrabDamageGoal;
 import net.foxyas.changedaddon.entity.ai.goals.abilities.MayDropGrabbedEntityGoal;
-import net.foxyas.changedaddon.entity.ai.goals.abilities.MayGrabTargetGoal;
 import net.foxyas.changedaddon.init.ChangedAddonDamageSources;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.foxyas.changedaddon.process.ProcessGrabbyEntities;
 import net.ltxprogrammer.changed.Changed;
 import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
-import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
-import net.ltxprogrammer.changed.entity.beast.AbstractDarkLatexEntity;
-import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -68,8 +63,6 @@ public interface IGrabberEntity {
             mob.goalSelector.addGoal(10, new MayDropGrabbedEntityGoal(grabber));
             mob.goalSelector.addGoal(10, new MayCauseGrabDamageGoal(grabber));
 
-            // Todo: May Remove This in 0.16.0
-            mob.goalSelector.addGoal(10, new MayGrabTargetGoal(grabber));
         }
     }
 
@@ -84,8 +77,6 @@ public interface IGrabberEntity {
 
     GrabEntityAbilityInstance getGrabAbilityInstance();
 
-    void setGrabAbilityInstance(GrabEntityAbilityInstance instance);
-
     default boolean isGrabbing() {
         return this.getGrabbedEntity() != null;
     }
@@ -99,19 +90,6 @@ public interface IGrabberEntity {
     }
 
     default void setCanUseGrab(boolean value) {
-    }
-
-    @Deprecated
-    default void mayTickGrabAbility() {
-        GrabEntityAbilityInstance grabAbilityInstance = this.getGrabAbilityInstance();
-        if (grabAbilityInstance != null) {
-            grabAbilityInstance.tickIdle();
-
-            if (grabAbilityInstance.getController().getHoldTicks() > 0 && (grabAbilityInstance.canUse() && grabAbilityInstance.canKeepUsing())) {
-                grabAbilityInstance.tick();
-            }
-
-        }
     }
 
     default void saveGrabAbilityInTag(CompoundTag tag) {
