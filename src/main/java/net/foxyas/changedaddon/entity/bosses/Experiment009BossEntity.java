@@ -1062,11 +1062,6 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                                 0.5f,
                                 4)),
                         Pair.of(5, new TeleportRandomlyGoal(this, UniformInt.of(80, 160), 20.0D)),
-                        Pair.of(15, new LightningComboAttackGoal(this,
-                                UniformInt.of(100, 140),
-                                UniformInt.of(4, 8),
-                                UniformInt.of(20, 40),
-                                UniformFloat.of(8, 12))),
                         Pair.of(15, new AoEThunderStrikeGoal(
                                 this,
                                 UniformInt.of(80, 120),
