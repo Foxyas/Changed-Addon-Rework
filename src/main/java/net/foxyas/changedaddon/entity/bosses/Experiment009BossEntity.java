@@ -658,7 +658,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
             if (living instanceof ServerPlayer serverPlayer) {
                 int value = serverPlayer.getStats().getValue(Stats.ENTITY_KILLED.get(this.getType()));
                 MutableComponent translatable;
-                
+
                 if (value > 20) {
                     translatable = Component.translatable("entity_dialogues.changed_addon.exp9.death.normal.text.type2", value);
                 } else if (value > 3) {
@@ -1021,6 +1021,11 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 Pair.of(15, new ThunderDashAttackGoal(this, UniformInt.of(200, 500))),
                 Pair.of(15, new ThunderDiveGoal(this, UniformInt.of(60, 100), 1.5f, 6f, 1f, 0.5f, 4)),
                 Pair.of(5, new TeleportRandomlyGoal(this, UniformInt.of(160, 300), 12.0D)),
+                Pair.of(5, new ElectricBoltVolleyGoal(this,
+                        UniformInt.of(160, 260),
+                        UniformInt.of(1, 6),
+                        UniformInt.of(100, 125),
+                        UniformFloat.of(7, 10))),
                 Pair.of(10, new AoEThunderStrikeGoal(
                         this,
                         UniformInt.of(80, 120),
@@ -1031,12 +1036,17 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
         phaseGoals.put(Exp9Phase.PHASE2, List.of(
                 Pair.of(10, new ThunderDashAttackGoal(this, UniformInt.of(300, 700))),
-                Pair.of(15, new SummonLightningGoal(this,
-                        UniformInt.of(120, 240),
-                        UniformInt.of(2, 4),
-                        UniformInt.of(80, 160),
-                        UniformInt.of(80, 100),
-                        UniformFloat.of(5, 12))),
+//                Pair.of(15, new SummonLightningGoal(this,
+//                        UniformInt.of(120, 240),
+//                        UniformInt.of(2, 4),
+//                        UniformInt.of(80, 160),
+//                        UniformInt.of(80, 100),
+//                        UniformFloat.of(5, 12))),
+                Pair.of(5, new ElectricBoltVolleyGoal(this,
+                        UniformInt.of(160, 260),
+                        UniformInt.of(1, 6),
+                        UniformInt.of(40, 100),
+                        UniformFloat.of(7, 10))),
                 Pair.of(15, new StaticDischargeGoal(this,
                         UniformInt.of(75, 125),
                         4,
@@ -1242,7 +1252,8 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
         return switch (getPhase()) {
             case PHASE1 -> MathUtils.calculateProgress(currentHealth, maxHealth * PHASE_2_HEALTH_RATIO, maxHealth);
-            case PHASE2 -> MathUtils.calculateProgress(currentHealth, maxHealth * PHASE_3_HEALTH_RATIO, maxHealth * PHASE_2_HEALTH_RATIO);
+            case PHASE2 ->
+                    MathUtils.calculateProgress(currentHealth, maxHealth * PHASE_3_HEALTH_RATIO, maxHealth * PHASE_2_HEALTH_RATIO);
             default -> MathUtils.calculateProgress(currentHealth, 0.0f, maxHealth * PHASE_3_HEALTH_RATIO);
         };
     }

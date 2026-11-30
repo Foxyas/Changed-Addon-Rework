@@ -222,6 +222,7 @@ public class ThunderDashAttackGoal extends Goal implements IReactiveGoal, IAbili
             }
         } else {
             this.finishDashing = true;
+            this.phase = Phase.IDLE;
         }
     }
 
