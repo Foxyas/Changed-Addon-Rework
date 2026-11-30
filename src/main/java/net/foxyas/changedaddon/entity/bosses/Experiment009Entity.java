@@ -301,16 +301,6 @@ public class Experiment009Entity extends ChangedEntity implements PowderSnowWalk
             }
         }); //FloatProvider -> damage
 
-        goalSelector.addGoal(5, new LightningComboAttackGoal(this, //PathfinderMob -> holder,
-                UniformInt.of(150, 200), //IntProvider -> cooldown,
-                UniformInt.of(3, 6), //IntProvider -> attackCount,
-                UniformInt.of(20, 40), //IntProvider -> castDuration,
-                UniformFloat.of(6, 8)) {
-            @Override
-            public boolean canUse() {
-                return super.canUse() && !Experiment009Entity.this.isSwimming();
-            }
-        }); //FloatProvider -> damage)
     }
 
     @Override
