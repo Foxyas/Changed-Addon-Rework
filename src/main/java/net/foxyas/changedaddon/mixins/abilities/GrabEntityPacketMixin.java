@@ -35,7 +35,7 @@ public class GrabEntityPacketMixin {
             method = "lambda$handle$4",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/ltxprogrammer/changed/process/ProcessTransfur;isPlayerNotLatex(Lnet/minecraft/world/entity/player/Player;)Z"
+                    target = "Lnet/ltxprogrammer/changed/process/ProcessTransfur;isNonGoo(Lnet/minecraft/world/entity/LivingEntity;)Z"
             )
     )
     private boolean changedAddon$overrideIsPlayerNotLatex(boolean original) {

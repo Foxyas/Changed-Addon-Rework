@@ -27,7 +27,6 @@ import java.util.Objects;
 
 import static net.ltxprogrammer.changed.entity.HairStyle.BALD;
 
-@Mod.EventBusSubscriber
 public class Exp1MaleEntity extends ChangedEntity implements GenderedEntity, PowderSnowWalkable {
     //private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(ResourceLocation.parse("snowy_plains"), ResourceLocation.parse("snowy_taiga"), ResourceLocation.parse("snowy_beach"));
 

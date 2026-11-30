@@ -26,7 +26,6 @@ import java.util.List;
 
 import static net.ltxprogrammer.changed.entity.HairStyle.BALD;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class LatexSnowFoxMaleEntity extends AbstractSnowFoxEntity {
 
     public LatexSnowFoxMaleEntity(PlayMessages.SpawnEntity ignoredPacket, Level world) {
@@ -39,8 +38,7 @@ public class LatexSnowFoxMaleEntity extends AbstractSnowFoxEntity {
         this.setAttributes(this.getAttributes());
     }
 
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public static void init(SpawnPlacementRegisterEvent event) {
+    public static void addSpawnConfiguration(SpawnPlacementRegisterEvent event) {
         event.register(ChangedAddonEntities.LATEX_SNOW_FOX_MALE.get(),
                 SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ChangedEntity::checkEntitySpawnRules,

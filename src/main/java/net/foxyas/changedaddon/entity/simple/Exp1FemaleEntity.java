@@ -25,7 +25,6 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-@Mod.EventBusSubscriber
 public class Exp1FemaleEntity extends ChangedEntity implements GenderedEntity, PowderSnowWalkable {
     //private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(ResourceLocation.parse("snowy_plains"), ResourceLocation.parse("snowy_taiga"), ResourceLocation.parse("snowy_beach"));
 

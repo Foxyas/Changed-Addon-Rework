@@ -55,6 +55,7 @@ public class ChangedAddonMod {
         ChangedAddonTreeDecorators.TREE_DECORATORS.register(bus);
 
         ChangedAddonEntities.REGISTRY.register(bus);
+        ChangedAddonSpawnPlacements.registerBus(bus);
         ChangedAddonAbilities.REGISTRY.register(bus);
         ChangedAddonBlockEntities.REGISTRY.register(bus);
         ChangedAddonFeatures.REGISTRY.register(bus);
