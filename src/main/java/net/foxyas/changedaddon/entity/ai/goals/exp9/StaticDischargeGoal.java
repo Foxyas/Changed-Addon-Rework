@@ -1,5 +1,6 @@
 package net.foxyas.changedaddon.entity.ai.goals.exp9;
 
+import net.foxyas.changedaddon.entity.ai.goals.IReactiveGoal;
 import net.foxyas.changedaddon.entity.bosses.Experiment009BossEntity;
 import net.foxyas.changedaddon.util.FoxyasUtil;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,7 @@ import java.util.Iterator;
 import static net.minecraft.tags.BlockTags.FIRE;
 
 @ParametersAreNonnullByDefault
-public class StaticDischargeGoal extends AbstractCastingAttackGoal {
+public class StaticDischargeGoal extends AbstractCastingAttackGoal implements IReactiveGoal {
 
     protected final PathfinderMob holder;
     protected final IntProvider cooldownProvider;
@@ -171,5 +172,20 @@ public class StaticDischargeGoal extends AbstractCastingAttackGoal {
         if (holder instanceof Experiment009BossEntity exp9) {
             exp9.setCastingAttack(false);
         }
+    }
+
+    @Override
+    public void onHurt(LivingEntity livingEntity, DamageSource pDamageSource, float pDamageAmount) {
+        this.castDuration = (int) (this.castDuration - (castDurationProvider.getMaxValue() * 0.05));
+    }
+
+    @Override
+    public void onDamage(LivingEntity livingEntity, DamageSource pDamageSource, float amount, boolean willCauseDamage) {
+
+    }
+
+    @Override
+    public void onHeal(LivingEntity livingEntity, float amount) {
+
     }
 }
