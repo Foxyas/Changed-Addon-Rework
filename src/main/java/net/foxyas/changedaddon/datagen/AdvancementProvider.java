@@ -7,8 +7,6 @@ import net.foxyas.changedaddon.advancements.critereon.api.DynamicTransfurPredica
 import net.foxyas.changedaddon.datagen.customData.AdvancementWriter;
 import net.foxyas.changedaddon.init.*;
 import net.ltxprogrammer.changed.Changed;
-import net.ltxprogrammer.changed.advancements.critereon.TransfurPredicate;
-import net.ltxprogrammer.changed.advancements.critereon.TransfurTrigger;
 import net.ltxprogrammer.changed.init.ChangedItems;
 import net.ltxprogrammer.changed.init.ChangedTags;
 import net.minecraft.ChatFormatting;
@@ -29,10 +27,8 @@ import net.minecraftforge.common.data.ForgeAdvancementProvider;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -68,7 +64,7 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
     };
 
     public static final AdvancementWriter advancementWrite = new AdvancementWriter();
-    public static final ResourceLocation ADVANCEMENT_ROOT = ResourceLocation.fromNamespaceAndPath("changed_addon", "advancements_root");
+    public static final ResourceLocation ADVANCEMENT_ROOT = ResourceLocation.fromNamespaceAndPath("changed_addon", "root");
 
     protected final PackOutput output;
     protected final ExistingFileHelper fileHelperIn;
@@ -86,8 +82,8 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
         Advancement root = Advancement.Builder.recipeAdvancement()//recipeAdvancement doesnt send telemetry
                 .display(
                         ChangedAddonItems.CHANGED_BOOK.get(),
-                        Component.translatable("advancements.advancements_root.title"),
-                        Component.translatable("advancements.advancements_root.descr"),
+                        Component.translatable("advancements.changed_addon.root.title"),
+                        Component.translatable("advancements.changed_addon.root.descr"),
                         ChangedAddonMod.texLoc("screens/wall_white_with_silver"),
                         FrameType.TASK,
                         true,
@@ -95,7 +91,7 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
                         false
                 )
                 .addCriterion("tick", PlayerTrigger.TriggerInstance.tick())
-                .save(saver, ChangedAddonMod.resourceLoc("advancements_root"), existingFileHelper);
+                .save(saver, ChangedAddonMod.resourceLoc("root"), existingFileHelper);
 
         //Depth 1
         Advancement.Builder.recipeAdvancement()
@@ -426,10 +422,10 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
                 .rewards(AdvancementRewards.Builder.experience(250))
                 .save(saver, ChangedAddonMod.resourceLoc("swim_regret"), existingFileHelper);
 
-        Advancement.Builder.advancement()
+        Advancement latexInsulator = Advancement.Builder.advancement()
                 .parent(root)
                 .display(
-                        ChangedAddonItems.SNEPSI.get(),
+                        ChangedAddonItems.LATEX_INSULATOR.get(),
                         Component.translatable("advancements.latex_insulator_advancement.title"),
                         Component.translatable("advancements.latex_insulator_advancement.descr"),
                         null,
@@ -440,6 +436,33 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
                 )
                 .addCriterion("place", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(ChangedAddonBlocks.LATEX_INSULATOR.get()))
                 .save(saver, ChangedAddonMod.resourceLoc("latex_insulator"), existingFileHelper);
+
+        Advancement.Builder builder = Advancement.Builder.advancement()
+                .parent(latexInsulator)
+                .display(ChangedAddonItems.LATEX_INSULATOR.get(),
+                        Component.translatable("advancements.latex_insulator_damage.title"),
+                        Component.translatable("advancements.latex_insulator_damage.descr"),
+                        null,
+                        FrameType.CHALLENGE,
+                        true,
+                        true,
+                        true)
+                .addCriterion("isTransfuredInGoo", DynamicTransfurTrigger.TriggerInstance.transfurredInto(DynamicTransfurPredicate.builder().entityTypeTag(ChangedTags.EntityTypes.LATEX).build()));
+
+        for (int i = 1; i <= 10; i++) {
+            builder.addCriterion("stand_" + i, PlayerTrigger.TriggerInstance.located(
+                    LocationPredicate.Builder
+                            .location()
+                            .setBlock(
+                                    BlockPredicate.Builder.block()
+                                            .of(ChangedAddonBlocks.LATEX_INSULATOR.get())
+                                            .build()
+                            )
+                            .build()));
+        }
+
+        builder.requirements(RequirementsStrategy.AND)
+                .save(saver, ChangedAddonMod.resourceLoc("latex_insulator_damage"), existingFileHelper);
 
         Advancement crystalAdventurer = Advancement.Builder.recipeAdvancement()
                 .parent(root)

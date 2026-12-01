@@ -74,7 +74,7 @@ public class ENLanguageProvider extends LanguageProvider {
         addAdvancement("obtain_ammonia_particles", "Ammonia Particles", "Craft a ammonia particle");
         addAdvancement("big_one", "I Catch a Big One!", "You caught a big one! now enjoy your new fish friend");
         addAdvancement("catalyzer_advancement", "A Catalyzer?", "You craft or get a Catalyzer");
-        addAdvancement("advancements_root", "Changed Addon", "You downloaded the Changed Addon by Foxyas");
+        addAdvancement("changed_addon.root", "Changed Addon", "You downloaded the Changed Addon by Foxyas");
         addAdvancement("obtain_compressed_ammonia", "Compressed!!", "You craft an Ammonia Compressed");
         addAdvancement("crystal_adventurer", "Gooey Crystal Adventurer", "Obtain all possible gooey crystals");
         addAdvancement("crystal_collector", "Crystal Collector", "Hold Each Crystal Color in Your Inventory");
@@ -89,6 +89,7 @@ public class ENLanguageProvider extends LanguageProvider {
         addAdvancement("hazy_purple", "Hazy Purple", "Hold Exp10 and Exp9 Dna To Give you a Purple Fog");
         addAdvancement("kill_experiment_009", "Its Over", "You kill Experiment009 Good Job");
         addAdvancement("latex_insulator_advancement", "Latex Insulator", "Let's isolate this gooey infection");
+        addAdvancement("latex_insulator_damage", "AHH! It burns!", "Stand in a Latex Insulator 10 times as a latex form.");
         addAdvancement("leaper", "Leaper", "Do a high leap as a feline latex.");
         addAdvancement("craft_litix_cammonia", "Litix-Cammonia!?", "Craft A Litix-Cammonia");
         addAdvancement("obtain_a_electric_katana", "A Shocking upgrade!", "Get the electric katana!");
