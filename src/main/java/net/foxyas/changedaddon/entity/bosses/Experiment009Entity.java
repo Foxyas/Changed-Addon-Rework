@@ -1,12 +1,17 @@
 package net.foxyas.changedaddon.entity.bosses;
 
+import net.foxyas.changedaddon.effect.particles.EntityLinkedThunderParticleOptions;
+import net.foxyas.changedaddon.effect.particles.ThunderParticleOptions;
 import net.foxyas.changedaddon.entity.ai.goals.IReactiveGoal;
 import net.foxyas.changedaddon.entity.ai.goals.exp9.*;
 import net.foxyas.changedaddon.entity.api.IAlphaAbleEntity;
 import net.foxyas.changedaddon.entity.api.IBestiaryEntityData;
+import net.foxyas.changedaddon.entity.api.IDynamicThunderBolt;
 import net.foxyas.changedaddon.entity.customHandle.AttributesHandle;
 import net.foxyas.changedaddon.init.ChangedAddonEntities;
+import net.foxyas.changedaddon.init.ChangedAddonParticleTypes;
 import net.foxyas.changedaddon.util.ColorUtil;
+import net.foxyas.changedaddon.util.ParticlesUtil;
 import net.ltxprogrammer.changed.entity.*;
 import net.ltxprogrammer.changed.init.ChangedAttributes;
 import net.ltxprogrammer.changed.init.ChangedDamageSources;
@@ -14,6 +19,8 @@ import net.ltxprogrammer.changed.init.ChangedTags;
 import net.ltxprogrammer.changed.util.Color3;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -21,6 +28,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -45,11 +53,13 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.network.PlayMessages;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -508,14 +518,6 @@ public class Experiment009Entity extends ChangedEntity implements PowderSnowWalk
         super.baseTick();
     }
 
-    public void spawnThunderBolt(Vec3 pos) {
-        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(this.level);
-        if (lightning == null) return;
-
-        lightning.moveTo(pos.x(), pos.y(), pos.z());
-        this.level.addFreshEntity(lightning);
-    }
-
     @Override
     public void applyBestiaryRenderState(ChangedEntity changedEntity, GuiGraphics guiGraphics) {
         if (changedEntity instanceof Experiment009Entity entity) {
@@ -539,5 +541,142 @@ public class Experiment009Entity extends ChangedEntity implements PowderSnowWalk
         List<BestiaryInfo> bestiaryInfo = new ArrayList<>(IBestiaryEntityData.super.getBestiaryInfo());
         bestiaryInfo.add(new BestiaryInfo(Component.literal("Passive skills").withStyle(ChatFormatting.AQUA), Component.literal("Able to manipulate Electricity.\nNot recommended having anything metallic around them"), 2));
         return bestiaryInfo;
+    }
+
+    public void spawnThunderBolt(Vec3 pos, float size) {
+        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(this.level);
+        if (lightning == null) return;
+
+        lightning.moveTo(pos.x(), pos.y(), pos.z());
+        lightning.setCause(null);
+        lightning.setDamage(lightning.getDamage() * size);
+        ((IDynamicThunderBolt)lightning).setScale(size);
+        this.level.addFreshEntity(lightning);
+        ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, pos, 0.3f, 0.5f, 0.3f, 5, 1f);
+    }
+
+    public void spawnThunderBolt(Vec3 pos) {
+        spawnThunderBolt(pos, 1);
+    }
+
+    public void spawnThunderBolt(BlockPos pos) {
+        spawnThunderBolt(Vec3.atCenterOf(pos));
+    }
+
+    public void spawnVisualThunderBolt(Vec3 pos) {
+        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(this.level);
+        if (lightning == null) return;
+
+        lightning.moveTo(pos.x(), pos.y(), pos.z());
+        lightning.setCause(null);
+        lightning.setVisualOnly(true);
+        this.level.addFreshEntity(lightning);
+        ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, pos, 0.3f, 0.5f, 0.3f, 5, 1f);
+    }
+
+    protected void spawnThunderParticle() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) return;
+
+        ThunderParticleOptions particleOptions = ChangedAddonParticleTypes
+                .thunderBolt(100,
+                        true,
+                        true,
+                        4,
+                        new Vector3f(0.3f, 0.3f, 0.3f),
+                        new Vector3f(1.0f, 1.0f, 1.0f),
+                        20,
+                        4.0f);
+        serverLevel.sendParticles(
+                particleOptions,
+                getX(), getY() + serverLevel.getMaxBuildHeight(), getZ(),
+                0,
+                getX(), getY(), getZ(),
+                1.0
+        );
+    }
+
+    public void spawnThunderBoltsSpark(double radius, int amountOfPositions, float speed, float size) {
+        spawnThunderBoltsSpark(10, radius, amountOfPositions, false, 0, speed, size);
+    }
+
+    public void spawnThunderBoltsSpark(int particleAge, double radius, int amountOfPositions, float speed, float size) {
+        spawnThunderBoltsSpark(particleAge, radius, amountOfPositions, false, 0, speed, size);
+    }
+
+    public void spawnThunderBoltsSpark(int particleAge, double radius, int amountOfPositions, boolean shakyBody, int bodyShakeFrequency, float speed, float size) {
+        if (!(this.level() instanceof ServerLevel serverLevel)) return;
+
+        double startX = this.getX();
+        float startYOffset = this.getBbHeight() / 2.0f;
+        double startY = this.getY() + startYOffset;
+        double startZ = this.getZ();
+
+        for (int i = 0; i < amountOfPositions; i++) {
+            double offsetX = (this.getRandom().nextDouble() * 2.0 - 1.0) * radius;
+            double offsetY = (this.getRandom().nextDouble() * 2.0 - 1.0) * radius;
+            double offsetZ = (this.getRandom().nextDouble() * 2.0 - 1.0) * radius;
+
+            EntityLinkedThunderParticleOptions particleOptions = ChangedAddonParticleTypes.thunderBoltLinkedTo(
+                    this,
+                    true,
+                    new Vector3f(0, startYOffset, 0),
+                    speed,
+                    false,
+                    shakyBody, bodyShakeFrequency,
+                    new Vector3f(0.3f, 0.3f, 0.3f),
+                    new Vector3f(1.0f, 1.0f, 1.0f),
+                    particleAge,
+                    size
+            );
+
+            serverLevel.sendParticles(
+                    particleOptions,
+                    startX, startY, startZ,
+                    0,
+                    offsetX, offsetY, offsetZ,
+                    1.0
+            );
+        }
+    }
+
+    public boolean spawnThunderBoltsSparkNearbyEntities(int particleAge, double pushRadius, boolean shakyBody, int bodyShakeFrequency, float speed, float size) {
+        if (!(this.level() instanceof ServerLevel serverLevel)) return false;
+
+        double startX = this.getX();
+        float startYOffset = this.getBbHeight() / 2.0f;
+        double startY = this.getY() + startYOffset;
+        double startZ = this.getZ();
+
+        AABB pushBox = this.getBoundingBox().inflate(pushRadius);
+        List<LivingEntity> entities = serverLevel.getEntitiesOfClass(LivingEntity.class, pushBox, e -> !e.is(this) && e.isAlive() && (!e.isSpectator() && e.isPickable()));
+
+        for (LivingEntity entity : entities) {
+            double offsetX = entity.getEyePosition().x();
+            double offsetY = entity.getEyePosition().y();
+            double offsetZ = entity.getEyePosition().z();
+
+            EntityLinkedThunderParticleOptions particleOptions = ChangedAddonParticleTypes.thunderBoltLinkedTo(
+                    this,
+                    false,
+                    new Vector3f(0, startYOffset, 0),
+                    speed,
+                    false,
+                    shakyBody, bodyShakeFrequency,
+                    new Vector3f(0.3f, 0.3f, 0.3f),
+                    new Vector3f(1.0f, 1.0f, 1.0f),
+                    particleAge,
+                    size
+            );
+
+            serverLevel.sendParticles(
+                    particleOptions,
+                    startX, startY, startZ,
+                    0,
+                    offsetX, offsetY, offsetZ,
+                    1.0
+            );
+        }
+
+        return !entities.isEmpty();
     }
 }
