@@ -2,6 +2,7 @@ package net.foxyas.changedaddon.datagen;
 
 import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.advancements.critereon.*;
+import net.foxyas.changedaddon.advancements.critereon.api.AlphaStatePredicate;
 import net.foxyas.changedaddon.advancements.critereon.api.DynamicTransfurPredicate;
 import net.foxyas.changedaddon.datagen.customData.AdvancementWriter;
 import net.foxyas.changedaddon.init.*;
@@ -14,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.FrameType;
+import net.minecraft.advancements.RequirementsStrategy;
 import net.minecraft.advancements.critereon.*;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
@@ -27,6 +29,7 @@ import net.minecraftforge.common.data.ForgeAdvancementProvider;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -1001,6 +1004,25 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
         advancementWrite.write(cache, output, obtainAmmoniaId, obtainAmmonia);
         advancementWrite.write(cache, output, obtainCompressedAmmoniaId, obtainCompressedAmmonia);
         advancementWrite.write(cache, output, obtainAmmoniaParticlesId, obtainAmmoniaParticles);
+
+        ResourceLocation transfurIntoAlphaID = ChangedAddonMod.resourceLoc("transfur_alpha");
+        Advancement.Builder transfurIntoAlpha = Advancement.Builder.advancement()
+                .parent(ResourceLocation.parse("minecraft:changed/transfur"))
+                .display(ChangedAddonItems.ALPHA_SERUM_SYRINGE.get(),
+                        Component.translatable("advancements.transfur_alpha.title"),
+                        Component.translatable("advancements.transfur_alpha.descr"),
+                        null,
+                        FrameType.CHALLENGE,
+                        true,
+                        true,
+                        true)
+                // 1) any transfur
+                .addCriterion("transfurred", DynamicTransfurTrigger.TriggerInstance.transfurredInto(DynamicTransfurPredicate.IS_TRANSFURED_ANY))
+                // 2) into alpha
+                .addCriterion("into_alpha", AlphaStateTrigger.builder().state(new AlphaStatePredicate(MinMaxBounds.Doubles.ANY, true)).build())
+                .requirements(RequirementsStrategy.AND);
+
+        advancementWrite.write(cache, output, transfurIntoAlphaID, transfurIntoAlpha);
 
         return CompletableFuture.allOf(advancementWrite.completableFutureList.toArray(CompletableFuture[]::new));
     }

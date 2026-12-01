@@ -19,6 +19,10 @@ import net.minecraft.world.entity.EntityType;
 import javax.annotation.Nullable;
 
 public class DynamicTransfurPredicate {
+
+    public static DynamicTransfurPredicate IS_TRANSFURED_ANY = DynamicTransfurPredicate.builder().build();
+    public static DynamicTransfurPredicate IS_NOT_TRANSFURED_ANY = DynamicTransfurPredicate.builder().inverted().build();
+
     @Nullable private final TransfurVariant<?> singleForm;
     @Nullable private final TagKey<TransfurVariant<?>> tag;
     @Nullable private final TagKey<EntityType<?>> entityTypeTag;

@@ -124,6 +124,7 @@ public class ENLanguageProvider extends LanguageProvider {
         addAdvancement("cuddles_of_eternal_night", "Am i Dreaming?", "Cuddles of Eternal Night... You should’ve known better than to snuggle the plushie. Sleep tight… forever.");
         addAdvancement("grab.hug", "Warm Hug", "You gave someone a warm hug ♥");
         addAdvancement("grab.hug_tight", "Snuggly Squeeze", "You gave someone a big, cozy squeeze ♥");
+        addAdvancement("transfur_alpha", "Top of the Pack", "Transfur into an Alpha.");
 
         addAttribute(ChangedAddonAttributes.LATEX_RESISTANCE, "Latex Resistance");
         addAttributeDescription(ChangedAddonAttributes.LATEX_RESISTANCE, "Affects how quickly your Transfur progress decays");

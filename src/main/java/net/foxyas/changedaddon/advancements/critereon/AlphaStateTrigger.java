@@ -95,4 +95,35 @@ public class AlphaStateTrigger extends SimpleCriterionTrigger<AlphaStateTrigger.
             return json;
         }
     }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+        private ContextAwarePredicate player = ContextAwarePredicate.ANY;
+        private final List<AlphaStatePredicate> states = new ArrayList<>();
+
+        private Builder() {
+        }
+
+        public Builder player(ContextAwarePredicate player) {
+            this.player = player;
+            return this;
+        }
+
+        public Builder state(AlphaStatePredicate state) {
+            this.states.add(state);
+            return this;
+        }
+
+        public Builder states(AlphaStatePredicate... states) {
+            this.states.addAll(Arrays.asList(states));
+            return this;
+        }
+
+        public TriggerInstance build() {
+            return new TriggerInstance(this.player, List.copyOf(this.states));
+        }
+    }
 }

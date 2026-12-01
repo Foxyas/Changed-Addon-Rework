@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:changed/transfur",
+  "criteria": {
+    "into_alpha": {
+      "conditions": {
+        "state": {
+          "active": true
+        }
+      },
+      "trigger": "changed_addon:alpha_state"
+    },
+    "transfurred": {
+      "conditions": {
+        "forms": [
+          {}
+        ]
+      },
+      "trigger": "changed_addon:dynamic_transfur"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.transfur_alpha.descr"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "changed_addon:alpha_serum_syringe"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.transfur_alpha.title"
+    }
+  },
+  "requirements": [
+    [
+      "transfurred"
+    ],
+    [
+      "into_alpha"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
