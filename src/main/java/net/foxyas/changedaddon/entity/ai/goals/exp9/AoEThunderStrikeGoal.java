@@ -2,10 +2,12 @@ package net.foxyas.changedaddon.entity.ai.goals.exp9;
 
 import net.foxyas.changedaddon.entity.ai.goals.IAbilityGoal;
 import net.foxyas.changedaddon.entity.ai.goals.IReactiveGoal;
+import net.foxyas.changedaddon.entity.api.IDynamicThunderBolt;
 import net.foxyas.changedaddon.entity.bosses.Experiment009BossEntity;
 import net.foxyas.changedaddon.entity.bosses.Experiment009Entity;
 import net.foxyas.changedaddon.util.ParticlesUtil;
 import net.ltxprogrammer.changed.init.ChangedSounds;
+import net.ltxprogrammer.changed.mixin.entity.LightingBoltMixin;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -233,7 +235,7 @@ public class AoEThunderStrikeGoal extends AbstractCastingAttackGoal implements I
 
         lightning.setVisualOnly(Experiment009BossEntity.getMetalPercentage(target) <= 0.4f || Experiment009BossEntity.shouldAlwaysDamageEntity(target));
 
-
+        ((IDynamicThunderBolt)lightning).setMaySpawnFire(false);
         level.addFreshEntity(lightning);
         lightning.tick();
         ParticlesUtil.sendParticles(level, ParticleTypes.ELECTRIC_SPARK, pos, 0.3f, 0.5f, 0.3f, 5, 1f);

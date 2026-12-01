@@ -315,9 +315,9 @@ public class ENLanguageProvider extends LanguageProvider {
         addEntityDialogues("exp9.reaction.range_attacks.attack_at_distance", "§l§3Hiding behind distance. Of course. You can't stand to look at what you've made me.");
         addEntityDialogues("exp9.reaction.range_attacks.attack_when_vulnerable", "§l§3Striking while I'm weak... how very human. You never fight fair, you only fight to win.");
         addEntityDialogues("exp9.reaction.fire_damage", "§l§3Fire? I was born in worse than this. You can't scare me with what I already survived.");
-        addEntityDialogues("exp9.reaction.fire_extinguish", "§3§lPut it out. Every flame reminds me of that place, and I'm already furious enough.");
+        addEntityDialogues("exp9.reaction.fire_extinguish", "§l§3Enough with this fire!");
         addEntityDialogues("exp9.reaction.phasing.phase2", "§l§3No more holding back. I've waited too long for this, and I'm so tired of waiting.");
-        addEntityDialogues("exp9.reaction.phasing.phase3", "§l§3THIS ENDS NOW. ONE OF US WILL FINALLY BE FREE.");
+        addEntityDialogues("exp9.reaction.phasing.phase3", "§l§3This ends HERE and NOW!. One of us will stay standing after all this torment!.");
 
         addEntityDialogues("exp10.pat.type_0", "§l§4Yeah i will END YOUR WORTHLESS LIFE");
         addEntityDialogues("exp10.pat.type_1", "§l§4You won't live to regret that, you'll die for it.");
