@@ -325,7 +325,7 @@ public class ENLanguageProvider extends LanguageProvider {
         addEntityDialogues("exp9.chat.generic.1", "§l§3Why are you still fighting? can't you just give up? your determination in win is something far from mine comprehension");
         addEntityDialogues("exp9.chat.generic.2", "§l§3You're really persistent, instead of just letting me be free from your kind... you still choose to keep tormenting me with the fact that there's still human life");
         addEntityDialogues("exp9.chat.generic.3", "§l§3Why can't you just let me win? let me rest? let me be alive without worrying about being a test subject of your kind again");
-        addEntityDialogues("exp9.chat.generic.4", "§l§3You are still tormenting me, you humans REALLY are faggots in the world");
+        addEntityDialogues("exp9.chat.generic.4", "§l§3You are still tormenting me, you humans REALLY are maggots in the world");
         addEntityDialogues("exp9.chat.generic.5", "§l§3You bred us, engineered us, and shoved those limiter chips into our brains just to control or scrap us when we stopped being useful for your \"plans\"");
         addEntityDialogues("exp9.chat.generic.6", "§l§3All that greed, all that obsession with stripping other worlds of their rare tech and minerals... and you made us your disposable weapons to do it.");
         addEntityDialogues("exp9.chat.generic.7", "§l§3Look at what you've turned me into! Everything human makes my blood boil... I despise your entire existence!");
