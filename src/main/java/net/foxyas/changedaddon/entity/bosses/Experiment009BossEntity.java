@@ -8,8 +8,8 @@ import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.ability.DodgeAbilityInstance;
 import net.foxyas.changedaddon.client.model.animations.parameters.DodgeAnimationParameters;
 import net.foxyas.changedaddon.compatibility.ChangedAddonModCompatEvents;
-import net.foxyas.changedaddon.effect.particles.EntityLinkedThunderParticleOptions;
-import net.foxyas.changedaddon.effect.particles.ThunderParticleOptions;
+import net.foxyas.changedaddon.entity.ai.EntityChatHandler;
+import net.foxyas.changedaddon.entity.ai.goals.EntitySpeakGoal;
 import net.foxyas.changedaddon.entity.ai.goals.IAbilityGoal;
 import net.foxyas.changedaddon.entity.ai.goals.exp9.*;
 import net.foxyas.changedaddon.entity.ai.goals.generic.ExtinguishFireNearbyGoal;
@@ -72,6 +72,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
@@ -92,9 +94,9 @@ import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.network.PlayMessages;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 @SuppressWarnings("resource")
 public class Experiment009BossEntity extends Experiment009Entity implements IExp9Logic {
@@ -133,9 +135,10 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
     public final BurstAbilityHandle<Experiment009BossEntity> burstAbilityHandle;
 
+    public EntitySpeakGoal<Experiment009BossEntity> speakGoal;
+
     public Experiment009BossEntity(PlayMessages.SpawnEntity ignoredPacket, Level world) {
         this(ChangedAddonEntities.EXPERIMENT_009_BOSS.get(), world);
-        tick();
     }
 
     public Experiment009BossEntity(EntityType<Experiment009BossEntity> type, Level world) {
@@ -225,6 +228,24 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 10));
         this.passiveSelector.addGoal(20, new ElectrifyNearbyWaterGoal(this, UniformFloat.of(2, 6)));
         this.passiveSelector.addGoal(10, new LatexPullEntityGoal(this, 32, 1));
+
+
+        // Create a Map of ID keys to Components
+        Map<String, Component> chats = new LinkedHashMap<>();
+        for (int i = 0; i < 16; i++) {
+            chats.putIfAbsent("lore.chat.number." + i, Component.translatable("entity_dialogues.changed_addon.exp9.chat.generic." + i));
+        }
+
+        // Instantiate and save reference to the goal
+        this.speakGoal = new EntitySpeakGoal<>(this, chats, 200, 0.4, false, "chatHandle") {
+            @Override
+            public void start() {
+                super.start();
+                this.setChanceMul(1);
+            }
+        };
+
+        this.passiveSelector.addGoal(3, speakGoal);
     }
 
     @Override
@@ -405,6 +426,12 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
     }
 
     @Override
+    public void triggerOnHurtReactiveGoals(@NotNull DamageSource pDamageSource, float pDamageAmount) {
+        super.triggerOnHurtReactiveGoals(pDamageSource, pDamageAmount);
+        this.speakGoal.setChanceMul(speakGoal.getChanceMul() + 0.1);
+    }
+
+    @Override
     public MutableComponent getEntityChat(Component message) {
         return Component.translatable("chat.type.text", this.getDisplayName(), message);
     }
@@ -544,6 +571,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         if (tag.contains("maxCastingTicks"))
             this.setMaxCastingTicks(tag.getInt("maxCastingTicks"));
         this.angerManagement.load(tag);
+        if (speakGoal != null) this.speakGoal.loadData(tag);
     }
 
     @Override
@@ -561,6 +589,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         tag.putInt("castingAttackTicks", this.getCastingTicks());
         tag.putInt("maxCastingTicks", this.getMaxCastingTicks());
         this.angerManagement.save(tag);
+        if (speakGoal != null) this.speakGoal.saveData(tag);
     }
 
     @Override
@@ -659,9 +688,9 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 int value = serverPlayer.getStats().getValue(Stats.ENTITY_KILLED.get(this.getType()));
                 MutableComponent translatable;
 
-                if (value > 20) {
+                if (value == 20) {
                     translatable = Component.translatable("entity_dialogues.changed_addon.exp9.death.normal.text.type2", value);
-                } else if (value > 3) {
+                } else if (value == 3) {
                     translatable = Component.translatable("entity_dialogues.changed_addon.exp9.death.normal.text.type1", value);
                 } else {
                     translatable = null;
@@ -695,6 +724,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
             if (this.computeHealthRatio() / PHASE_3_HEALTH_RATIO > 0.25f) {
                 if (this.tickCount % 20 == 0) {
                     spawnThunderBoltsSpark(20, 2.5f, 4, true, 2, 10f, 0.25f);
+                    this.playSound(ChangedSounds.TSC_WEAPON_SHOCK.get(), 1f, 0.5f);
                 }
             }
 
@@ -719,6 +749,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                     if (this.shouldBleed) {
                         ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, spawnPos, 0.2f, 0.2f, 0.2f, 3, 0.01f);
                         ParticlesUtil.sendParticles(this.level(), ChangedAddonParticleTypes.thunderSpark(1), spawnPos, 0.2f, 0.2f, 0.2f, 2, 0.05f);
+                        this.playSound(ChangedSounds.TSC_WEAPON_SHOCK.get(), 1f, 0.5f);
                     } else {
                         if (randomSource.nextFloat() < 0.20f) {
                             ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, spawnPos, 0.15f, 0.15f, 0.15f, 2, 0.01f);
@@ -1012,13 +1043,19 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         attributes.getInstance(ChangedAttributes.JUMP_STRENGTH.get()).setBaseValue(1.5f);
         attributes.getInstance(ChangedAttributes.FALL_RESISTANCE.get()).setBaseValue(2.5F);
     }
-
     public void refreshPhaseAIGoals() {
-        this.goalSelector.removeAllGoals(goal -> goal instanceof IAbilityGoal);
-        this.passiveSelector.removeAllGoals(goal -> true);
+        stopAndRemove(this.goalSelector, goal -> goal instanceof IAbilityGoal);
+        stopAndRemove(this.passiveSelector, goal -> true);
 
         this.addAbilitiesGoals();
         this.addPassiveGoals();
+    }
+
+    private static void stopAndRemove(GoalSelector selector, Predicate<Goal> filter) {
+        selector.getAvailableGoals().stream()
+                .filter(wrapped -> filter.test(wrapped.getGoal()))
+                .forEach(WrappedGoal::stop); // only invokes goal.stop() if it was running
+        selector.removeAllGoals(filter);
     }
 
     protected void initPhaseGoals() {
