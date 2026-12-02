@@ -73,7 +73,7 @@ public class HULanguageProvider extends LanguageProvider {
         addAdvancement("obtain_ammonia_particles", "Ammónia részecskék", "Barkácsolj egy ammónia részecskét");
         addAdvancement("big_one", "Elkaptam egy nagyot!", "Nagy halat fogott! Élvezze most új hal barátját");
         addAdvancement("catalyzer_advancement", "Egy katalizátor?", "Barkácsolj vagy szerezz egy katalizátort");
-        addAdvancement("advancements_root", "Changed Addon", "Letöltötte a Foxyas Changed Addonját");
+        addAdvancement("changed_addon.root", "Changed Addon", "Letöltötte a Foxyas Changed Addonját");
         addAdvancement("obtain_compressed_ammonia", "Sűrített!!", "Barkácsolj egy sűrített ammóniát");
         addAdvancement("crystal_adventurer", "Ragacsos kristálykalandor", "Szerezze az összes lehetséges ragacsos kristályokat");
         addAdvancement("crystal_collector", "Kristálygyűjtő", "Tartsa meg minden színű kristályt a felszerelésében");
