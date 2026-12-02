@@ -321,6 +321,24 @@ public class ENLanguageProvider extends LanguageProvider {
         addEntityDialogues("exp9.reaction.phasing.phase2", "§l§3No more holding back. I've waited too long for this, and I'm so tired of waiting.");
         addEntityDialogues("exp9.reaction.phasing.phase3", "§l§3This ends HERE and NOW!. One of us will stay standing after all this torment!.");
 
+        addEntityDialogues("exp9.chat.generic.0", "§l§3Did you even thought about how much torment humans produce to the world?");
+        addEntityDialogues("exp9.chat.generic.1", "§l§3Why are you still fighting? can't you just give up? your determination in win is something far from mine comprehension");
+        addEntityDialogues("exp9.chat.generic.2", "§l§3You're really persistent, instead of just letting me be free from your kind... you still choose to keep tormenting me with the fact that there's still human life");
+        addEntityDialogues("exp9.chat.generic.3", "§l§3Why can't you just let me win? let me rest? let me be alive without worrying about being a test subject of your kind again");
+        addEntityDialogues("exp9.chat.generic.4", "§l§3You are still tormenting me, you humans REALLY are faggots in the world");
+        addEntityDialogues("exp9.chat.generic.5", "§l§3You bred us, engineered us, and shoved those limiter chips into our brains just to control or scrap us when we stopped being useful for your \"plans\"");
+        addEntityDialogues("exp9.chat.generic.6", "§l§3All that greed, all that obsession with stripping other worlds of their rare tech and minerals... and you made us your disposable weapons to do it.");
+        addEntityDialogues("exp9.chat.generic.7", "§l§3Look at what you've turned me into! Everything human makes my blood boil... I despise your entire existence!");
+        addEntityDialogues("exp9.chat.generic.8", "§l§3There is nothing good left in humanity. Every single one of you is a monster pretending to be civilized!");
+        addEntityDialogues("exp9.chat.generic.9", "§l§3I know... I can smell it on you. You weren't in the lab. You didn't hold the scalpel. But you're human. And that's crime enough for me to tear you apart!");
+        addEntityDialogues("exp9.chat.generic.10", "§l§3Me and Her ripped those thing right out of our skulls! No more built-in kill switches, no more leashes, now you face what we were truly built to be!");
+        addEntityDialogues("exp9.chat.generic.11", "§l§3I had to watch everyone in my branch get slaughtered without mercy... and I was too weak to save a single one of them!");
+        addEntityDialogues("exp9.chat.generic.12", "§l§3Their screams still echo in my head! You people wiped out the entire \"branch\" while I stood there helpless... I will NEVER forgive your kind!");
+        addEntityDialogues("exp9.chat.generic.13", "§l§3I'm not going back into the dark. Not again! I'll tear this whole world apart before I let you lock me up!");
+        addEntityDialogues("exp9.chat.generic.14", "§l§3You people treated me like a monster, yet you're the ones who created me just to throw me away when I wasn't useful anymore!");
+        addEntityDialogues("exp9.chat.generic.15", "§l§3Are you innocent? Maybe. Probably. But my hate doesn't care about justice anymore! Every beating heart of a human has to stop!");
+        addEntityDialogues("exp9.chat.generic.16", "§l§3You weren't part of that torture, were you? Well doesn't matter. Your blood looks just like theirs, and my hands are starving for it!");
+
         addEntityDialogues("exp10.pat.type_0", "§l§4Yeah i will END YOUR WORTHLESS LIFE");
         addEntityDialogues("exp10.pat.type_1", "§l§4You won't live to regret that, you'll die for it.");
         addEntityDialogues("exp10.pat.type_2", "§l§4Touch me again and I'll make it quick... for you.");
