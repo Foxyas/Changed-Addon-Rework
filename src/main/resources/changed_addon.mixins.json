@@ -95,7 +95,6 @@
     "defaultRequire": 1
   },
   "client": [
-    "client.ColorDataMixin",
     "client.DeathScreenMixin",
     "client.EventHandlerClientMixin",
     "client.HumanoidModelMixin",

@@ -76,10 +76,10 @@ repositories {
         url "https://cursemaven.com"
     }
 
-    maven {
-        name = "Changed"
-        url = "https://ltxprogrammer.github.io/maven/"
-    }
+//    maven {
+//        name = "Changed"
+//        url = "https://ltxprogrammer.github.io/maven/"
+//    }
 
     maven { url "https://maven.shedaniel.me/" }
 

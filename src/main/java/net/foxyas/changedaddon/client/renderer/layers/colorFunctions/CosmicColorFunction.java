@@ -1,52 +1,66 @@
 package net.foxyas.changedaddon.client.renderer.layers.colorFunctions;
 
 import net.foxyas.changedaddon.client.renderer.renderTypes.ChangedAddonRenderTypes;
-import net.foxyas.changedaddon.util.ColorDataHelper;
-import net.ltxprogrammer.changed.client.renderer.layers.CustomEyesLayer.ColorData;
-import net.ltxprogrammer.changed.client.renderer.layers.CustomEyesLayer.ColorFunction;
+import net.ltxprogrammer.changed.client.RenderColorData;
+import net.ltxprogrammer.changed.client.RenderColorFunction;
 import net.ltxprogrammer.changed.entity.BasicPlayerInfo;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.util.Color3;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class CosmicColorFunction<T extends ChangedEntity> implements ColorFunction<T> {
+public class CosmicColorFunction<T extends ChangedEntity> implements RenderColorFunction<T> {
 
-    private final ColorFunction<T> defaultFunction;
+    private final RenderColorFunction<T> defaultFunction;
 
-    public CosmicColorFunction(ColorFunction<T> defaultFunction) {
+    public CosmicColorFunction(RenderColorFunction<T> defaultFunction) {
         this.defaultFunction = defaultFunction;
     }
 
-    public static <T extends ChangedEntity> CosmicColorFunction<T> fromColorFunction(ColorFunction<T> colorFunction) {
-        return new CosmicColorFunction<>(colorFunction);
+    public static <T extends ChangedEntity> CosmicColorFunction<T> fromRenderColorFunction(RenderColorFunction<T> RenderColorFunction) {
+        return new CosmicColorFunction<>(RenderColorFunction);
     }
 
     @Override
-    public @Nullable ColorData getColor(T t, BasicPlayerInfo basicPlayerInfo) {
-        ColorData defaultFunctionColor = defaultFunction.getColor(t, basicPlayerInfo);
+    public @Nullable RenderColorData getColor(T t, BasicPlayerInfo basicPlayerInfo) {
+        RenderColorData defaultFunctionColor = defaultFunction.getColor(t, basicPlayerInfo);
         if (defaultFunctionColor == null) return null;
-        Color3 color = defaultFunctionColor.color;
+        Color3 color = defaultFunctionColor.getColor();
         float red = color.red(); //- pulse;
         float green = color.green(); //- pulse;
         float blue = color.blue(); //- pulse;
-        float alpha = defaultFunctionColor.alpha;
+        float alpha = defaultFunctionColor.getAlpha();
 
-        ColorData colorData = ColorDataHelper.create(new Color3(red, green, blue), alpha, defaultFunctionColor.emissive);
-        if (colorData instanceof ColorDataHelper.IDynamicColorData iDynamicColorData)
-            iDynamicColorData.setModifiedRenderType(ChangedAddonRenderTypes::dynamicGalaxy);
+        Color3 color3 = new Color3(red, green, blue);
+        RenderColorData colorData = new RenderColorData() {
+            @Override
+            public Color3 getColor() {
+                return color3;
+            }
+
+            @Override
+            public float getAlpha() {
+                return alpha;
+            }
+
+            @Override
+            public RenderType getRenderType(ResourceLocation resourceLocation) {
+                return ChangedAddonRenderTypes.dynamicGalaxy(resourceLocation);
+            }
+        };
         return colorData;
     }
 
     @Override
-    public ColorData apply(T entity, BasicPlayerInfo bpi) {
-        return ColorFunction.super.apply(entity, bpi);
+    public RenderColorData apply(T entity, BasicPlayerInfo bpi) {
+        return RenderColorFunction.super.apply(entity, bpi);
     }
 
     @Override
-    public Optional<ColorData> getColorSafe(T entity, BasicPlayerInfo bpi) {
-        return ColorFunction.super.getColorSafe(entity, bpi);
+    public Optional<RenderColorData> getColorSafe(T entity, BasicPlayerInfo bpi) {
+        return RenderColorFunction.super.getColorSafe(entity, bpi);
     }
 }
