@@ -298,7 +298,7 @@ public class HULanguageProvider extends LanguageProvider {
         addEntityDialogues("exp1.death.transfured.text2", "§7§lÓ, ne! Elestünk... De ne aggódj, mindent megtettél!§r");
         addEntityDialogues("exp1.death.transfured.text3", "§7§lÓ... Annyira sajnálom. Azt hittem, meg tudlak minket védeni...§r");
         addEntityDialogues("exp1.death.transfured.text4", "§7§lE-Ennyit arról, hogy természeti erő vagy, ugye %s? ...Bocsánat...Azt hittem, elég erős vagyok..§r.");
-        addEntityDialogues("exp1.transfur.text.secret", "Hurrá! Te egyike vagy az okosoknak! Máris kedvellek!"");
+        addEntityDialogues("exp1.transfur.text.secret", "Hurrá! Te egyike vagy az okosoknak! Máris kedvellek!");
 
         addEntityDialogues("exp2.death.transfured.text1", "§8§lNem...Nem... Nem foglak §8§lújra§r §ocserben§r hagyni!");
         addEntityDialogues("exp2.death.transfured.text2", "8§lBocsánat, nem tudtam talpon tartani minket...§r");
