@@ -13,6 +13,7 @@ import net.ltxprogrammer.changed.block.WhiteLatexTransportInterface;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
+import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
 import net.ltxprogrammer.changed.init.ChangedTags;
 import net.ltxprogrammer.changed.init.ChangedTransfurVariants;
@@ -103,6 +104,7 @@ public class TransfurTotemItem extends Item implements VariantHoldingBase {
         variantData.remove("newAttributes");
         variantData.remove("transfurProgressionO");
         variantData.remove("transfurProgression");
+        variantData.getCompound("abilities").remove(ChangedAbilities.ACCESS_CHEST.getId().toString());
         itemStackTag.put("TransfurVariantData", variantData);
         activateVisuals(level, player, stack, 100, SoundEvents.BEACON_ACTIVATE);
     }

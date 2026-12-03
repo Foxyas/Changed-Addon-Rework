@@ -173,7 +173,7 @@ public class PlayerUtil {
         if (latexVariant == null || player == null) return;
 
         ProcessTransfur.transfur(player, ImmediateTransfurDecision.safe(latexVariant, transfurContext.cause(), e -> {
-            DelayedTask.quickSchedule(() -> {
+            DelayedTask.scheduleNextTick(() -> {
                 var tf = e.getTransfurVariantInstance();
                 if (tf == null) return;
 

@@ -7,16 +7,13 @@ import net.foxyas.changedaddon.entity.api.ChangedEntityExtension;
 import net.foxyas.changedaddon.entity.api.ISafeChangedEntity;
 import net.foxyas.changedaddon.init.ChangedAddonMobEffects;
 import net.foxyas.changedaddon.util.ChangedEntityUtil;
+import net.foxyas.changedaddon.util.DelayedTask;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
-import net.ltxprogrammer.changed.init.ChangedTags;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = TransfurVariant.class, remap = false)
 public class TransfurVariantMixin {
@@ -30,12 +27,12 @@ public class TransfurVariantMixin {
         } else if (entity instanceof ISafeChangedEntity safeChanged) {
             boolean flag = safeChanged.shouldScareVillagers(entity, villager);
             if (flag && villager.isSleeping()) {
-                villager.stopSleeping();
+                DelayedTask.scheduleNextTick(villager::stopSleeping);
             }
             return flag;
         }
         if (original && villager.isSleeping()) {
-            villager.stopSleeping();
+            DelayedTask.scheduleNextTick(villager::stopSleeping);
         }
         return original;
     }
