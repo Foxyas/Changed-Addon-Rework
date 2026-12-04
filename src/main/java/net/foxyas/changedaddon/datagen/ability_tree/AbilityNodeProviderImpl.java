@@ -15,9 +15,5 @@ public class AbilityNodeProviderImpl extends AbilityNodeDataProvider {
 
     @Override
     protected void addNodes() {
-        addNode(ChangedAddonMod.resourceLoc("exp1_double_jump"))
-                .acquiredEffect(new EnableFeatureNodeEffect(TrueCondition.INSTANCE, ChangedVariantFeatures.MIDAIR_JUMPS.get(), 1))
-                .parent(AbilityTreeProviderImpl.EXP1_PASSIVES)
-        ;
     }
 }

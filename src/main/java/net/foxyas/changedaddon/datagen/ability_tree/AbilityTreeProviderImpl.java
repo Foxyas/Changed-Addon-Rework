@@ -23,11 +23,6 @@ public class AbilityTreeProviderImpl extends AbilityTreeDataProvider {
 
     @Override
     protected void addTrees() {
-        List<RegistryElementPredicate<TransfurVariant<?>>> variants = List.of(
-                RegistryElementPredicate.forID(ChangedRegistry.TRANSFUR_VARIANT.get(), ChangedAddonTransfurVariants.EXP1_MALE.getId()),
-                RegistryElementPredicate.forID(ChangedRegistry.TRANSFUR_VARIANT.get(), ChangedAddonTransfurVariants.EXP1_FEMALE.getId())
-        );
-        addTree(ChangedAddonMod.resourceLoc("exp1_passives"), variants);
 //        addTree(Changed.modResource("feline"), List.of(RegistryElementPredicate.forTag(ChangedRegistry.TRANSFUR_VARIANT.get(),
 //                Changed.modResource("feline_light"))))
 //                .withNode(Changed.modResource("root"), new AbilityTree.Node(
