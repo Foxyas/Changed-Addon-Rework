@@ -126,6 +126,7 @@ public class ENLanguageProvider extends LanguageProvider {
         addAdvancement("grab.hug", "Warm Hug", "You gave someone a warm hug ♥");
         addAdvancement("grab.hug_tight", "Snuggly Squeeze", "You gave someone a big, cozy squeeze ♥");
         addAdvancement("transfur_alpha", "Top of the Pack", "Transfur into an Alpha.");
+        addAdvancement("tiny_alpha", "Pocket Alpha", "Transfur into an Alpha with small size.");
 
         addAttribute(ChangedAddonAttributes.LATEX_RESISTANCE, "Latex Resistance");
         addAttributeDescription(ChangedAddonAttributes.LATEX_RESISTANCE, "Affects how quickly your Transfur progress decays");

@@ -1047,6 +1047,25 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
 
         advancementWrite.write(cache, output, transfurIntoAlphaID, transfurIntoAlpha);
 
+        ResourceLocation tinyAlphaID = ChangedAddonMod.resourceLoc("tiny_alpha");
+        Advancement.Builder tinyAlpha = Advancement.Builder.advancement()
+                .parent(transfurIntoAlphaID)
+                .display(ChangedAddonItems.ALPHA_SERUM_SYRINGE.get(),
+                        Component.translatable("advancements.tiny_alpha.title"),
+                        Component.translatable("advancements.tiny_alpha.descr"),
+                        null,
+                        FrameType.CHALLENGE,
+                        true,   // show_toast
+                        true,   // announce_to_chat
+                        true)   // hidden
+                .addCriterion("tiny_alpha", AlphaStateTrigger.builder()
+                        .state(new AlphaStatePredicate(MinMaxBounds.Doubles.atMost(0.05), true))
+                        .build())
+                .rewards(AdvancementRewards.Builder.experience(300));
+
+        advancementWrite.write(cache, output, tinyAlphaID, tinyAlpha);
+
+
         return CompletableFuture.allOf(advancementWrite.completableFutureList.toArray(CompletableFuture[]::new));
     }
 

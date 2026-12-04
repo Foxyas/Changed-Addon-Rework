@@ -84,6 +84,9 @@ public class AlphaSerumSyringeItem extends AbstractSyringeItem {
     }
 
     protected float alphaScale(RandomSource random) {
+        if (random.nextFloat() <= 0.25f) { // Small alpha mutation LOL.
+            return MathFormulasUtil.lerpEase(random.nextFloat(), 0.01f, 2.5f, MathFormulasUtil.EasingType.QUAD_IN);
+        }
         return MathFormulasUtil.lerpEase(random.nextFloat(), 0.5f, 2.5f, MathFormulasUtil.EasingType.QUAD_IN);
     }
 
