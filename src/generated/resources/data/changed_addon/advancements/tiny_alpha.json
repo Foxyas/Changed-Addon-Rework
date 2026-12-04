@@ -1,0 +1,40 @@
+{
+  "parent": "changed_addon:transfur_alpha",
+  "criteria": {
+    "tiny_alpha": {
+      "conditions": {
+        "state": {
+          "active": true,
+          "scale": {
+            "max": 0.05
+          }
+        }
+      },
+      "trigger": "changed_addon:alpha_state"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.tiny_alpha.descr"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "changed_addon:alpha_serum_syringe"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.tiny_alpha.title"
+    }
+  },
+  "requirements": [
+    [
+      "tiny_alpha"
+    ]
+  ],
+  "rewards": {
+    "experience": 300
+  },
+  "sends_telemetry_event": true
+}
