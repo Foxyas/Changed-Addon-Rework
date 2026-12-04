@@ -17,6 +17,10 @@
   "client": [
     "mods.casualtiesCubed.AdvancedHumanoidModelMixin",
     "mods.firstPerson.LogicHandleMixin",
-    "mods.vivecraft.AutoCalibrationMixin"
+    "mods.vivecraft.AdvancedHumanoidModelMixin",
+    "mods.vivecraft.AdvancedHumanoidRendererMixin",
+    "mods.vivecraft.AutoCalibrationMixin",
+    "mods.vivecraft.EntityRendererMixin",
+    "mods.vivecraft.LatexElytraLayerMixin"
   ]
 }

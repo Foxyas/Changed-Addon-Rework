@@ -32,7 +32,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
+@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class BuffDazedLatexEntity extends AbstractDazedEntity {
 
     public BuffDazedLatexEntity(EntityType<BuffDazedLatexEntity> type, Level world) {
@@ -42,7 +46,8 @@ public class BuffDazedLatexEntity extends AbstractDazedEntity {
         setPersistenceRequired();
     }
 
-    public static void addSpawnConfiguration(SpawnPlacementRegisterEvent event) {
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void addLivingEntityToBiomes(SpawnPlacementRegisterEvent event) {
         event.register(ChangedAddonEntities.BUFF_DAZED_LATEX.get(),
                 SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

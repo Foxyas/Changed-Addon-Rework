@@ -862,9 +862,9 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
     public void setDashing(boolean dashing) {
         if (dashing) {
-            this.setPoseExtension(PoseExtension.passthrough(Pose.SPIN_ATTACK));
+            this.overridePose = Pose.SPIN_ATTACK;
         } else {
-            this.setPoseExtension(null);
+            this.overridePose = null;
         }
         setLivingEntityFlag(LIVING_ENTITY_FLAG_SPIN_ATTACK, dashing);
     }

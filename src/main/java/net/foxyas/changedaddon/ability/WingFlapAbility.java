@@ -185,7 +185,7 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
                 }
             }
 
-            return this.entity.getTransfurVariantInstance() != null && this.entity.getTransfurVariantInstance().canElytraGlide();
+            return this.entity.getSelfVariant() != null && this.entity.getSelfVariant().canGlide;
         }
 
         @Override
@@ -202,7 +202,7 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
                 }
             }
 
-            return this.entity.getTransfurVariantInstance() != null && this.entity.getTransfurVariantInstance().canElytraGlide();
+            return this.entity.getSelfVariant() != null && this.entity.getSelfVariant().canGlide;
         }
 
         @Override

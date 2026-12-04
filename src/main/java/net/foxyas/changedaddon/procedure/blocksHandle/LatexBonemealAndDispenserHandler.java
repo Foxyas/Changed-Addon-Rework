@@ -88,7 +88,7 @@ public class LatexBonemealAndDispenserHandler {
         var plannedCover = spreading.spreadState(
                 level,
                 pos,
-                spreading.sourceCoverState(), 1
+                spreading.sourceCoverState()
         );
 
         var event = new SpreadingLatexType.CoveringBlockEvent(
@@ -164,7 +164,7 @@ public class LatexBonemealAndDispenserHandler {
                     continue;
 
                 var event = new SpreadingLatexType.CoveringBlockEvent(latexType,
-                        checkState, checkState, latexType.spreadState(level, checkPos, state, 1), checkPos, level);
+                        checkState, checkState, latexType.spreadState(level, checkPos, state), checkPos, level);
                 latexType.defaultCoverBehavior(event);
                 if (Changed.postModEvent(event))
                     continue;

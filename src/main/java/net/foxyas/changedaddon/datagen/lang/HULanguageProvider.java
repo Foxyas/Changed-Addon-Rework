@@ -816,6 +816,7 @@ public class HULanguageProvider extends LanguageProvider {
         add("key.changed_addon.turn_off_transfur.grab_safe_mode", "Barátságos megragadás beállítása erre: %s");
         add("key.changed_addon.turn_off_transfur.grab_transfur_damage_mode", "Megragadáskori transzfur sebzés beállítása erre: %s");
         add("key.changed_addon.turn_off_transfur.safe_mode", "Transzfur támadás beállítása erre: %s");
+        addKey(USE_SECOND_ABILITY, "Változat második képességének használata");
         addKey(CUDDLE_KEY, "Ölelkezési mód váltása");
         addKey(CUDDLE_KEY, "set", "Ölelkezési mód beállítása: %s");
 

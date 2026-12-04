@@ -21,6 +21,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = DarkLatexWolfPup.class, remap = false)
 public class DarkLatexWolfPupMixin extends AbstractDarkLatexEntity {
@@ -53,19 +55,13 @@ public class DarkLatexWolfPupMixin extends AbstractDarkLatexEntity {
         }
     }
 
-    @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        InteractionResult interactionResult = super.mobInteract(player, hand);
-
-        if (!interactionResult.consumesAction()) {
-            return onWhiteLatexGooUse(player, hand, interactionResult);
-        }
-
-        return interactionResult;
-    }
-
-    @Unique
-    private InteractionResult onWhiteLatexGooUse(Player player, InteractionHand hand, InteractionResult oldInteractionResult) {
+    @Inject(
+            method = "mobInteract",
+            at = @At("HEAD"),
+            cancellable = true,
+            remap = true
+    )
+    private void onWhiteLatexGooUse(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
         ItemStack stack = player.getItemInHand(hand);
         if (this.isTameItem(stack) && this.isTame()) {
             DarkLatexWolfPup self = (DarkLatexWolfPup) (Object) this;
@@ -79,8 +75,7 @@ public class DarkLatexWolfPupMixin extends AbstractDarkLatexEntity {
             }
 
             // Cancela vanilla e retorna sucesso
-            return InteractionResult.sidedSuccess(self.level.isClientSide);
+            cir.setReturnValue(InteractionResult.sidedSuccess(self.level.isClientSide));
         }
-        return oldInteractionResult;
     }
 }

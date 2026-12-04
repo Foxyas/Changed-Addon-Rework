@@ -37,6 +37,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.atomic.AtomicReference;
 
+@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class DazedLatexEntity extends AbstractDazedEntity {
 
     public DazedLatexEntity(EntityType<DazedLatexEntity> type, Level world) {
@@ -46,7 +47,8 @@ public class DazedLatexEntity extends AbstractDazedEntity {
         setPersistenceRequired();
     }
 
-    public static void addSpawnConfiguration(SpawnPlacementRegisterEvent event) {
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void addLivingEntityToBiomes(SpawnPlacementRegisterEvent event) {
         event.register(ChangedAddonEntities.DAZED_LATEX.get(),
                 SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

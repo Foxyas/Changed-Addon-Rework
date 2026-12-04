@@ -1,7 +1,6 @@
 package net.foxyas.changedaddon.entity.api;
 
 import net.ltxprogrammer.changed.entity.ChangedEntity;
-import net.ltxprogrammer.changed.entity.PoseExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,9 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public interface ICrawlAndSwimAbleEntity {
 
     static boolean canEnterPose(ChangedEntity entity, Pose pose) {
-        PoseExtension poseExtension = entity.getPoseExtension();
-        var overridePose = poseExtension != null ? poseExtension.getUnderlyingPose() : null;
-        return (overridePose == null || overridePose == pose) && entity.level.noCollision(entity, entity.getBoundingBoxForPose(pose).deflate(1.0E-7D));
+        return (entity.overridePose == null || entity.overridePose == pose) && entity.level.noCollision(entity, entity.getBoundingBoxForPose(pose).deflate(1.0E-7D));
     }
 
     @Nullable(value = "Should only be null in a IllegalState")

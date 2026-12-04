@@ -6,6 +6,7 @@ import net.ltxprogrammer.changed.init.ChangedBlocks;
 import net.ltxprogrammer.changed.init.ChangedItems;
 import net.ltxprogrammer.changed.init.ChangedLatexTypes;
 import net.ltxprogrammer.changed.world.LatexCoverState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -21,8 +22,7 @@ public class DormantWhiteLatexBlock extends AbstractLatexBlock implements WhiteL
                 .isViewBlocking(ChangedBlocks::never).isSuffocating(ChangedBlocks::never).noLootTable(), ChangedLatexTypes.WHITE_LATEX, ChangedItems.WHITE_LATEX_GOO);
     }
 
-    @Override
-    public @NotNull LatexCoverState getLatexCoverState(BlockState blockState) {
-        return ChangedLatexTypes.NONE.get().defaultCoverState();
+    public @NotNull LatexCoverState getLatexCoverState(BlockState blockState, BlockPos blockPos) {
+        return ChangedLatexTypes.NONE.get().sourceCoverState();
     }
 }

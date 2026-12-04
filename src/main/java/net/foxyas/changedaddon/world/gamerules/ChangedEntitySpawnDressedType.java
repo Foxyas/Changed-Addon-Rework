@@ -1,14 +1,16 @@
 package net.foxyas.changedaddon.world.gamerules;
 
-import net.ltxprogrammer.changed.process.ProcessTransfur;
+import net.foxyas.changedaddon.util.ChangedEntityUtil;
+import net.ltxprogrammer.changed.init.ChangedTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.function.Predicate;
 
 public enum ChangedEntitySpawnDressedType {
-    NON_LATEX(entity -> entity instanceof LivingEntity living && !ProcessTransfur.isGoo(living)),
-    LATEX(entity -> entity instanceof LivingEntity living && ProcessTransfur.isGoo(living)),
+    NON_LATEX(entity -> !ChangedEntityUtil.isGoo(entity)),
+    LATEX(ChangedEntityUtil::isGoo),
     ANY(entity -> true),
     NONE(entity -> false);
 

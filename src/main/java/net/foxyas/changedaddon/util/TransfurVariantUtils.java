@@ -147,10 +147,7 @@ public class TransfurVariantUtils {
     }
 
     public static String getMiningStrengthOfVariant(TransfurVariant<?> variant, Player player) {
-
-        return "unknown";
-        // TODO: REMOVE OR REWORK ME;
-//        return variant == null ? "unknown" : variant.miningStrength.name().toLowerCase();
+        return variant == null ? "unknown" : variant.miningStrength.name().toLowerCase();
     }
 
 //    public static int GetLegs(String stringvariant) {
@@ -176,6 +173,10 @@ public class TransfurVariantUtils {
         return variantInstance != null && variantInstance.canCreativeFly();
     }
 
+
+    public static boolean CanClimb(TransfurVariant<?> variant) {
+        return variant != null && variant.canClimb;
+    }
 
     public static float getJumpStrength(TransfurVariant<?> variant, Player player) {
         ChangedEntity entity = entity(variant, player.level);

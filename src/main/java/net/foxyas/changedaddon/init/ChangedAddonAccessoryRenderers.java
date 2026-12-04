@@ -4,7 +4,6 @@ import net.foxyas.changedaddon.client.renderer.items.HazardBodySuitClothingRende
 import net.foxyas.changedaddon.client.renderer.items.SimpleColorfulClothingRenderer;
 import net.ltxprogrammer.changed.client.renderer.layers.AccessoryLayer;
 import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorModel;
-import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorModels;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -20,15 +19,15 @@ public class ChangedAddonAccessoryRenderers {
     public static void registerAccessoryRenderers(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             //AccessoryLayer.registerRenderer(ChangedAddonItems.DYEABLE_SPORTS_BRA.get(), SimpleColorfulClothingRenderer.of(ArmorModel.CLOTHING_INNER, EquipmentSlot.CHEST));
-            AccessoryLayer.registerRenderer(ChangedAddonItems.DYEABLE_TSHIRT.get(), SimpleColorfulClothingRenderer.of(ArmorModels.CLOTHING_INNER, EquipmentSlot.CHEST));
-            AccessoryLayer.registerRenderer(ChangedAddonItems.DYEABLE_SHORTS.get(), SimpleColorfulClothingRenderer.of(ArmorModels.CLOTHING_INNER, EquipmentSlot.LEGS));
+            AccessoryLayer.registerRenderer(ChangedAddonItems.DYEABLE_TSHIRT.get(), SimpleColorfulClothingRenderer.of(ArmorModel.CLOTHING_INNER, EquipmentSlot.CHEST));
+            AccessoryLayer.registerRenderer(ChangedAddonItems.DYEABLE_SHORTS.get(), SimpleColorfulClothingRenderer.of(ArmorModel.CLOTHING_INNER, EquipmentSlot.LEGS));
             AccessoryLayer.registerRenderer(ChangedAddonItems.HAZARD_BODY_SUIT.get(),
-                    HazardBodySuitClothingRenderer.of(ArmorModels.CLOTHING_INNER,
-                            Set.of(new HazardBodySuitClothingRenderer.ModelComponent(ArmorModels.CLOTHING_INNER, EquipmentSlot.HEAD),
-                                    new HazardBodySuitClothingRenderer.ModelComponent(ArmorModels.CLOTHING_INNER, EquipmentSlot.CHEST),
-                                    new HazardBodySuitClothingRenderer.ModelComponent(ArmorModels.CLOTHING_INNER, EquipmentSlot.LEGS),
-                                    new HazardBodySuitClothingRenderer.ModelComponent(ArmorModels.ARMOR_INNER, EquipmentSlot.FEET),
-                                    new HazardBodySuitClothingRenderer.ModelComponent(ArmorModels.ARMOR_OUTER, EquipmentSlot.FEET)
+                    HazardBodySuitClothingRenderer.of(ArmorModel.CLOTHING_INNER,
+                            Set.of(new HazardBodySuitClothingRenderer.ModelComponent(ArmorModel.CLOTHING_INNER, EquipmentSlot.HEAD),
+                                    new HazardBodySuitClothingRenderer.ModelComponent(ArmorModel.CLOTHING_INNER, EquipmentSlot.CHEST),
+                                    new HazardBodySuitClothingRenderer.ModelComponent(ArmorModel.CLOTHING_INNER, EquipmentSlot.LEGS),
+                                    new HazardBodySuitClothingRenderer.ModelComponent(ArmorModel.ARMOR_INNER, EquipmentSlot.FEET),
+                                    new HazardBodySuitClothingRenderer.ModelComponent(ArmorModel.ARMOR_OUTER, EquipmentSlot.FEET)
                             )
                     )
             );

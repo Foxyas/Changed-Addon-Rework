@@ -99,7 +99,7 @@ public class TransfurTotemItem extends Item implements VariantHoldingBase {
         itemStackTag.putString("form", form);
         itemStackTag.putBoolean("curedFromPale", Pale.getPaleExposure(player) < 0);
 
-        CompoundTag variantData = tf.saveGeneral();
+        CompoundTag variantData = tf.save();
         variantData.remove("previousAttributes");
         variantData.remove("newAttributes");
         variantData.remove("transfurProgressionO");

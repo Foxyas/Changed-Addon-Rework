@@ -10,12 +10,12 @@ import net.foxyas.changedaddon.item.armor.HazardBodySuit;
 import net.foxyas.changedaddon.network.ChangedAddonVariables;
 import net.foxyas.changedaddon.process.UntransfurReason;
 import net.foxyas.changedaddon.variant.TransfurVariantInstanceExtensor;
+import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.ability.ILatexAssimilatedEntity;
-import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.data.AccessorySlots;
 import net.ltxprogrammer.changed.entity.*;
-import net.ltxprogrammer.changed.entity.ai.AssimilationDecisionHandler;
+import net.ltxprogrammer.changed.entity.ai.EntityAssimilationBehavior;
 import net.ltxprogrammer.changed.entity.ai.LatexAssimilationDecision;
 import net.ltxprogrammer.changed.entity.beast.AbstractDarkLatexEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
@@ -120,7 +120,7 @@ public class TransfurEvents {
     public static void stopLatexEntityAssimilationGoalsIfNotAssimilated(LatexAssimilationDecisionEvent event) {
         LivingEntity source = event.getSourceEntity();
 
-        if (!(ProcessTransfur.getAssimilationDecisionHandler(source) instanceof AssimilationDecisionHandler.InjectWithTransfurGoals<?>)) return;
+        if (!(ProcessTransfur.getEntityAssimilationBehavior(source) instanceof EntityAssimilationBehavior.InjectEntityWithTransfurGoals<?>)) return;
         if (!(source instanceof PathfinderMob pathfinderMob)) return;
         if (!(pathfinderMob instanceof PathFinderMobDataExtension ext)) return;
 

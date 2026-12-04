@@ -30,6 +30,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 
+@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class MirrorWhiteTigerEntity extends ChangedEntity implements PowderSnowWalkable, GenderedEntity {
 
     //private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(ResourceLocation.parse("taiga")/*, ResourceLocation.parse("icy") */);
@@ -44,7 +45,8 @@ public class MirrorWhiteTigerEntity extends ChangedEntity implements PowderSnowW
         this.setAttributes(this.getAttributes());
     }
 
-    public static void addSpawnConfiguration(SpawnPlacementRegisterEvent event) {
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void addLivingEntityToBiomes(SpawnPlacementRegisterEvent event) {
         event.register(ChangedAddonEntities.MIRROR_WHITE_TIGER.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ChangedEntity::checkEntitySpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);

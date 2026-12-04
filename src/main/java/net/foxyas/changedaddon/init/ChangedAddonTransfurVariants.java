@@ -37,7 +37,6 @@ import java.util.function.Supplier;
 import static net.foxyas.changedaddon.variant.TransfurVariantsInfo.OCS;
 import static net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair;
 
-@SuppressWarnings("deprecation")
 public class ChangedAddonTransfurVariants {
 
     public static final DeferredRegister<TransfurVariant<?>> REGISTRY = ChangedRegistry.TRANSFUR_VARIANT.createDeferred(ChangedAddonMod.MODID);
@@ -198,7 +197,7 @@ public class ChangedAddonTransfurVariants {
             () -> TransfurVariant.Builder.of(ChangedAddonEntities.LUMINARCTIC_LEOPARD_MALE)
                     .transfurMode(TransfurMode.ABSORPTION)
                     .breatheMode(TransfurVariant.BreatheMode.NORMAL)
-                    .abilities(List.of(ChangedAddonAbilities.CLAWS, () -> ChangedAbilities.GRAB_ENTITY_ABILITY.get(), ChangedAddonAbilities.DODGE, ChangedAddonAbilities.LEAP, () -> ChangedAbilities.HYPNOSIS.get(), ChangedAddonAbilities.CUSTOM_INTERACTION))
+                    .abilities(List.of(entityType -> ChangedAddonAbilities.CLAWS.get(), entityType -> ChangedAbilities.GRAB_ENTITY_ABILITY.get(), entityType -> ChangedAddonAbilities.DODGE.get(), entityType -> ChangedAddonAbilities.LEAP.get(), entityType -> ChangedAbilities.HYPNOSIS.get(), entityType -> ChangedAddonAbilities.CUSTOM_INTERACTION.get()))
                     .scares(List.of(Creeper.class))
                     .nightVision()
                     .addAbility(ChangedAbilities.TOGGLE_NIGHT_VISION)
@@ -208,7 +207,7 @@ public class ChangedAddonTransfurVariants {
             () -> TransfurVariant.Builder.of(ChangedAddonEntities.LUMINARCTIC_LEOPARD_FEMALE)
                     .transfurMode(TransfurMode.ABSORPTION)
                     .breatheMode(TransfurVariant.BreatheMode.NORMAL)
-                    .abilities(List.of(ChangedAddonAbilities.CLAWS, () -> ChangedAbilities.GRAB_ENTITY_ABILITY.get(), ChangedAddonAbilities.DODGE, ChangedAddonAbilities.LEAP, () -> ChangedAbilities.HYPNOSIS.get(), ChangedAddonAbilities.CUSTOM_INTERACTION))
+                    .abilities(List.of(entityType -> ChangedAddonAbilities.CLAWS.get(), entityType -> ChangedAbilities.GRAB_ENTITY_ABILITY.get(), entityType -> ChangedAddonAbilities.DODGE.get(), entityType -> ChangedAddonAbilities.LEAP.get(), entityType -> ChangedAbilities.HYPNOSIS.get(), entityType -> ChangedAddonAbilities.CUSTOM_INTERACTION.get()))
                     .scares(List.of(Creeper.class))
                     .nightVision()
                     .addAbility(ChangedAbilities.TOGGLE_NIGHT_VISION)
@@ -424,6 +423,8 @@ public class ChangedAddonTransfurVariants {
 
     public static final RegistryObject<TransfurVariant<BlueLizard>> BLUE_LIZARD = register("form_blue_lizard",
             () -> TransfurVariant.Builder.of(ChangedAddonEntities.BLUE_LIZARD)
+                    .canClimb()
+                    .addAbility(ChangedAddonAbilities.TOGGLE_CLIMB)
                     .addAbility(ChangedAddonAbilities.APPLY_REGENERATION_PASSIVE)
                     .addAbility(ChangedAddonAbilities.DODGE)
                     .sound(ChangedSounds.TRANSFUR_BY_LATEX.get().getLocation())
@@ -535,7 +536,7 @@ public class ChangedAddonTransfurVariants {
 
     public static final RegistryObject<TransfurVariant<Exp6Entity>> EXP6 = register("form_exp6",
             TransfurVariant.Builder.of(ChangedAddonEntities.EXP_6)
-                    .abilities(List.of(ChangedAddonAbilities.CARRY, ChangedAddonAbilities.DISSOLVE, ChangedAddonAbilities.CLAWS, () -> ChangedAbilities.GRAB_ENTITY_ABILITY.get()))
+                    .abilities(List.of(entityType -> ChangedAddonAbilities.CARRY.get(), entityType -> ChangedAddonAbilities.DISSOLVE.get(), entityType -> ChangedAddonAbilities.CLAWS.get(), entityType -> ChangedAbilities.GRAB_ENTITY_ABILITY.get()))
                     .scares(List.of(Creeper.class))
                     .transfurMode(TransfurMode.ABSORPTION)
                     .nightVision()
@@ -544,10 +545,10 @@ public class ChangedAddonTransfurVariants {
     public static final RegistryObject<TransfurVariant<Experiment009Entity>> EXPERIMENT_009 = register("form_experiment009",
             TransfurVariant.Builder.of(ChangedAddonEntities.EXPERIMENT_009)
                     .abilities(List.of(
-                            ChangedAddonAbilities.THUNDERBOLT,
-                            ChangedAddonAbilities.THUNDER_PATH,
-                            ChangedAddonAbilities.SHOCKWAVE,
-                            ChangedAddonAbilities.CUSTOM_INTERACTION
+                                    entityType -> ChangedAddonAbilities.THUNDERBOLT.get(),
+                                    entityType -> ChangedAddonAbilities.THUNDER_PATH.get(),
+                                    entityType -> ChangedAddonAbilities.SHOCKWAVE.get(),
+                                    entityType -> ChangedAddonAbilities.CUSTOM_INTERACTION.get()
                             )
                     )
                     .transfurMode(TransfurMode.ABSORPTION)
@@ -557,12 +558,12 @@ public class ChangedAddonTransfurVariants {
     public static final RegistryObject<TransfurVariant<Experiment10Entity>> EXPERIMENT_10 = register("form_experiment_10",
             TransfurVariant.Builder.of(ChangedAddonEntities.EXPERIMENT_10)
                     .abilities(List.of(
-                            ChangedAddonAbilities.WITHER_WAVE,
-                            ChangedAddonAbilities.WITHER_GRENADE,
-                                    () -> ChangedAbilities.HYPNOSIS.get(),
-                            ChangedAddonAbilities.CLAWS,
-                            ChangedAddonAbilities.LEAP,
-                            ChangedAddonAbilities.CUSTOM_INTERACTION
+                                    entityType -> ChangedAddonAbilities.WITHER_WAVE.get(),
+                                    entityType -> ChangedAddonAbilities.WITHER_GRENADE.get(),
+                                    entityType -> ChangedAbilities.HYPNOSIS.get(),
+                                    entityType -> ChangedAddonAbilities.CLAWS.get(),
+                                    entityType -> ChangedAddonAbilities.LEAP.get(),
+                                    entityType -> ChangedAddonAbilities.CUSTOM_INTERACTION.get()
                             )
                     )
                     .transfurMode(TransfurMode.ABSORPTION)
@@ -579,11 +580,11 @@ public class ChangedAddonTransfurVariants {
     public static final RegistryObject<TransfurVariant<Experiment009BossEntity>> EXPERIMENT_009_BOSS = register("form_experiment009_boss",
             TransfurVariant.Builder.of(ChangedAddonEntities.EXPERIMENT_009_BOSS)
                     .abilities(List.of(
-                            ChangedAddonAbilities.THUNDERBOLT,
-                            ChangedAddonAbilities.THUNDER_PATH,
-                            ChangedAddonAbilities.SHOCKWAVE,
-                            ChangedAddonAbilities.DODGE,
-                            ChangedAddonAbilities.CUSTOM_INTERACTION
+                                    entityType -> ChangedAddonAbilities.THUNDERBOLT.get(),
+                                    entityType -> ChangedAddonAbilities.THUNDER_PATH.get(),
+                                    entityType -> ChangedAddonAbilities.SHOCKWAVE.get(),
+                                    entityType -> ChangedAddonAbilities.DODGE.get(),
+                                    entityType -> ChangedAddonAbilities.CUSTOM_INTERACTION.get()
                             )
                     )
                     .transfurMode(TransfurMode.ABSORPTION)
@@ -601,12 +602,12 @@ public class ChangedAddonTransfurVariants {
     public static final RegistryObject<TransfurVariant<Experiment10BossEntity>> EXPERIMENT_10_BOSS = register("form_experiment_10_boss",
             TransfurVariant.Builder.of(ChangedAddonEntities.EXPERIMENT_10_BOSS)
                     .abilities(List.of(
-                            ChangedAddonAbilities.WITHER_WAVE,
-                            ChangedAddonAbilities.WITHER_GRENADE,
-                                    () -> ChangedAbilities.HYPNOSIS.get(),
-                            ChangedAddonAbilities.CLAWS,
-                            ChangedAddonAbilities.LEAP,
-                            ChangedAddonAbilities.CUSTOM_INTERACTION
+                                    entityType -> ChangedAddonAbilities.WITHER_WAVE.get(),
+                                    entityType -> ChangedAddonAbilities.WITHER_GRENADE.get(),
+                                    entityType -> ChangedAbilities.HYPNOSIS.get(),
+                                    entityType -> ChangedAddonAbilities.CLAWS.get(),
+                                    entityType -> ChangedAddonAbilities.LEAP.get(),
+                                    entityType -> ChangedAddonAbilities.CUSTOM_INTERACTION.get()
                             )
                     )
                     .transfurMode(TransfurMode.ABSORPTION)

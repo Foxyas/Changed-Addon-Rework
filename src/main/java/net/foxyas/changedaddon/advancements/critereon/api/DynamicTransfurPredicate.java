@@ -81,7 +81,7 @@ public class DynamicTransfurPredicate {
         }
 
         if (this.flying) {
-            rawMatch = rawMatch && instance.canElytraGlide();
+            rawMatch = rawMatch && variant.canGlide;
         }
         if (this.swimming) {
             rawMatch = rawMatch && variant.getBreatheMode().canBreatheWater();

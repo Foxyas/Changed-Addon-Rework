@@ -60,7 +60,7 @@ public class LuminaraBloomFlowerBlock extends FlowerBlock implements Bonemealabl
                     continue;
                 }
 
-                if (ProcessTransfur.isGoo(changedEntity)) {
+                if (ChangedEntityUtil.isGoo(changedEntity)) {
                     if (!changedEntity.hasEffect(ChangedAddonMobEffects.PACIFIED.get())) {
                         changedEntity.addEffect(new MobEffectInstance(ChangedAddonMobEffects.PACIFIED.get(), 60 * 20, 0, true, false, true));
                     }
@@ -78,7 +78,7 @@ public class LuminaraBloomFlowerBlock extends FlowerBlock implements Bonemealabl
                         continue;
                     }
 
-                    if (ProcessTransfur.isGoo(changedEntity)) {
+                    if (ChangedEntityUtil.isGoo(changedEntity)) {
                         if (!player.hasEffect(ChangedAddonMobEffects.PACIFIED.get())) {
                             player.addEffect(new MobEffectInstance(ChangedAddonMobEffects.PACIFIED.get(), 60 * 20, 0, true, false, true));
                         }

@@ -801,6 +801,7 @@ public class ENLanguageProvider extends LanguageProvider {
         add("key.changed_addon.turn_off_transfur.grab_safe_mode", "Set Friendly Grab to %s");
         add("key.changed_addon.turn_off_transfur.grab_transfur_damage_mode", "Set Grab Transfur Damage to %s");
         add("key.changed_addon.turn_off_transfur.safe_mode", "Set Transfur Attack to %s");
+        addKey(USE_SECOND_ABILITY, "Use Second Variant Ability");
         addKey(CUDDLE_KEY, "Switch cuddle mode");
         addKey(CUDDLE_KEY, "set", "Cuddle mode is set to %s");
 

@@ -5,9 +5,9 @@ import net.foxyas.changedaddon.client.model.FemaleLuminaraCrystalBeingModel;
 import net.foxyas.changedaddon.client.renderer.layers.EmissivePulseLayer;
 import net.foxyas.changedaddon.client.renderer.layers.colorFunctions.PulsingColorFunction;
 import net.foxyas.changedaddon.entity.simple.FemaleLuminaraCrystalBeing;
-import net.ltxprogrammer.changed.client.RenderColorFunction;
 import net.ltxprogrammer.changed.client.renderer.AdvancedHumanoidRenderer;
 import net.ltxprogrammer.changed.client.renderer.layers.CustomEyesLayer;
+import net.ltxprogrammer.changed.client.renderer.layers.CustomEyesLayer.ColorFunction;
 import net.ltxprogrammer.changed.client.renderer.layers.LatexParticlesLayer;
 import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorLatexMaleWolfModel;
 import net.ltxprogrammer.changed.util.Color3;
@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-import static net.foxyas.changedaddon.client.renderer.layers.colorFunctions.PulsingColorFunction.fromRenderColorFunction;
+import static net.foxyas.changedaddon.client.renderer.layers.colorFunctions.PulsingColorFunction.fromColorFunction;
 
 public class FemaleLuminaraCrystalBeingRenderer extends AdvancedHumanoidRenderer<FemaleLuminaraCrystalBeing, FemaleLuminaraCrystalBeingModel> {
 
@@ -35,8 +35,8 @@ public class FemaleLuminaraCrystalBeingRenderer extends AdvancedHumanoidRenderer
         );
     }
 
-    public PulsingColorFunction<FemaleLuminaraCrystalBeing> getFromDefault(RenderColorFunction<FemaleLuminaraCrystalBeing> function) {
-        return fromRenderColorFunction(function);
+    public PulsingColorFunction<FemaleLuminaraCrystalBeing> getFromDefault(ColorFunction<FemaleLuminaraCrystalBeing> function) {
+        return fromColorFunction(function);
     }
 
     @Override

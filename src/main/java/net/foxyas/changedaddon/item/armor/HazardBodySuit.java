@@ -398,14 +398,8 @@ public class HazardBodySuit extends ClothingItem implements AccessoryItemExtensi
     }
 
     @Override
-    protected @Nullable ResourceLocation getClothingTexture(ItemStack stack, ClothingState clothingState, Entity wearer, EquipmentSlot renderSlot, @Nullable String type, boolean slim) {
-        String hazmatArmorTexture = getHazmatArmorTexture(stack, wearer, renderSlot, type);
-        if (hazmatArmorTexture == null) return null;
-        return ResourceLocation.parse(hazmatArmorTexture);
-    }
-
     @OnlyIn(Dist.CLIENT)
-    public @Nullable String getHazmatArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+    public @Nullable String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
         ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (itemId == null) return null; // Shutup the warnings
 

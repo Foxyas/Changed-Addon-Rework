@@ -52,7 +52,7 @@ public class UntransfurMobEffect extends MobEffect {
         Level level = entity.level;
 
         if (entity instanceof ChangedEntity changedEntity) {
-            if (ProcessTransfur.isGoo(changedEntity) && changedEntity.hasEffect(this)) {
+            if (ChangedEntityUtil.isGoo(changedEntity) && changedEntity.hasEffect(this)) {
                 float currentHealth = changedEntity.getHealth();
 
                 if (currentHealth <= 1.0F) {

@@ -1,5 +1,7 @@
 package net.foxyas.changedaddon.entity.advanced;
 
+import net.foxyas.changedaddon.entity.ai.LatexAttackType;
+import net.foxyas.changedaddon.entity.ai.LatexFavor;
 import net.foxyas.changedaddon.entity.ai.goals.prototype.*;
 import net.foxyas.changedaddon.entity.api.ICustomPatReaction;
 import net.foxyas.changedaddon.entity.api.IDynamicPawColor;
@@ -10,11 +12,8 @@ import net.foxyas.changedaddon.util.ColorUtil;
 import net.foxyas.changedaddon.util.InventoryUtils;
 import net.ltxprogrammer.changed.entity.*;
 import net.ltxprogrammer.changed.entity.ai.LatexAssimilationDecision;
-import net.ltxprogrammer.changed.entity.ai.TamedEntityAttackType;
-import net.ltxprogrammer.changed.entity.ai.TamedEntityFavor;
 import net.ltxprogrammer.changed.init.ChangedAttributes;
 import net.ltxprogrammer.changed.init.ChangedParticles;
-import net.ltxprogrammer.changed.init.ChangedTamedEntityFavors;
 import net.ltxprogrammer.changed.util.Color3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -59,7 +58,7 @@ import java.awt.*;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class PrototypeEntity extends ChangedEntity implements MenuProvider, ICustomPatReaction, IDynamicPawColor, ItemHandlerHolder {
+public class PrototypeEntity extends AbstractCanTameChangedEntityFavors implements MenuProvider, ICustomPatReaction, IDynamicPawColor, ItemHandlerHolder {
 
     // Constants
     public static final int MAX_HARVEST_TIMES = 32;
@@ -553,16 +552,16 @@ public class PrototypeEntity extends ChangedEntity implements MenuProvider, ICus
     }
 
     @Override
-    public boolean canDoFavor(TamedEntityFavor favor) {
-        if (favor == ChangedTamedEntityFavors.SUIT_OWNER.get()) {
+    public boolean canDoFavor(LatexFavor favor) {
+        if (favor == LatexFavor.SUIT_OWNER) {
             return false;
         }
         return super.canDoFavor(favor);
     }
 
     @Override
-    public TamedEntityAttackType getAttackType() {
-        return TamedEntityAttackType.ALWAYS_KILL;
+    public LatexAttackType getAttackType() {
+        return LatexAttackType.ALWAYS_KILL;
     }
 
     // Enums

@@ -115,6 +115,8 @@ public class CommonMod {
                 RequestMovementCheckPacket::new, RequestMovementCheckPacket::handle);
         ChangedAddonMod.addNetworkMessage(ConfirmMovementPacket.class, ConfirmMovementPacket::encode,
                 ConfirmMovementPacket::decode, ConfirmMovementPacket::handle);
+        ChangedAddonMod.addNetworkMessage(VariantSecondAbilityActivate.class, VariantSecondAbilityActivate::write,
+                VariantSecondAbilityActivate::new, VariantSecondAbilityActivate::handle);
 
         ChangedAddonMod.addNetworkMessage(ChangedAddonVariables.SyncPacket.class, ChangedAddonVariables.SyncPacket::encode,
                 ChangedAddonVariables.SyncPacket::new,

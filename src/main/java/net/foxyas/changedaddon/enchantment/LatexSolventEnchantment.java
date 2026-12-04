@@ -200,7 +200,7 @@ public class LatexSolventEnchantment extends Enchantment {
 
         private static boolean shouldAffectEntity(Entity entity) {
             return entity instanceof Player player && ProcessTransfur.isPlayerLatex(player)
-                    || (ProcessTransfur.isGoo((LivingEntity) entity)
+                    || (ChangedEntityUtil.isGoo(entity)
                     && entity instanceof ChangedEntity);
         }
 

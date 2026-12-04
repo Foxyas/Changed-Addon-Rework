@@ -1,11 +1,10 @@
 package net.foxyas.changedaddon.entity.simple;
 
+import net.foxyas.changedaddon.entity.ai.LatexFavor;
 import net.foxyas.changedaddon.entity.defaults.tamable.AbstractCanTameChangedEntityFavors;
 import net.foxyas.changedaddon.init.ChangedAddonEntities;
 import net.ltxprogrammer.changed.entity.*;
-import net.ltxprogrammer.changed.entity.ai.TamedEntityFavor;
 import net.ltxprogrammer.changed.init.ChangedAttributes;
-import net.ltxprogrammer.changed.init.ChangedTamedEntityFavors;
 import net.ltxprogrammer.changed.util.Color3;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -141,8 +140,8 @@ public class FengQIWolfEntity extends AbstractCanTameChangedEntityFavors impleme
     }
 
     @Override
-    public boolean canDoFavor(TamedEntityFavor entityFavor) {
-        return entityFavor == ChangedTamedEntityFavors.SUIT_OWNER.get() && super.canDoFavor(entityFavor);
+    public boolean canDoFavor(LatexFavor favor) {
+        return favor != LatexFavor.SUIT_OWNER && super.canDoFavor(favor);
     }
 
     @Override

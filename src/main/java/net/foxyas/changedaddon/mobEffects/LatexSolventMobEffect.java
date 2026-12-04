@@ -30,7 +30,7 @@ public class LatexSolventMobEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(@NotNull LivingEntity entity, int amplifier) {
-        if (ProcessTransfur.isGoo(entity)) {
+        if (ChangedEntityUtil.isGoo(entity)) {
             entity.hurt(ChangedAddonDamageSources.LATEX_SOLVENT.source(entity.level()), amplifier + 2);
         }
     }

@@ -2,13 +2,8 @@ package net.foxyas.changedaddon.entity.api;
 
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.foxyas.changedaddon.variant.IVariantExtraStats;
-import net.ltxprogrammer.changed.ability.tree.AbilityTree;
-import net.ltxprogrammer.changed.ability.tree.AbilityTreeInstance;
-import net.ltxprogrammer.changed.entity.PlayerDataExtension;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
-import net.ltxprogrammer.changed.init.ChangedVariantFeatures;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
-import net.ltxprogrammer.changed.server.ServerTransfurVariantInstance;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AnimationState;
@@ -84,8 +79,9 @@ public interface LivingEntityDataExtensor {
             boolean aquaticLike = transfurVariant.getParent().is(ChangedAddonTags.TransfurVariants.AQUATIC_LIKE);
             boolean fastSwimSpeed = transfurVariant.getChangedEntity().getAttributeValue(ForgeMod.SWIM_SPEED.get()) > 1;
             boolean aquaticBreath = transfurVariant.getParent().breatheMode.canBreatheWater();
+            boolean aquaticAffinity = transfurVariant.getParent().breatheMode.hasAquaAffinity();
 
-            return aquaticLike || fastSwimSpeed || aquaticBreath;
+            return aquaticLike || fastSwimSpeed || aquaticBreath || aquaticAffinity;
         }
 
         return false;
@@ -97,8 +93,9 @@ public interface LivingEntityDataExtensor {
             boolean aquaticLike = transfurVariant.getParent().is(ChangedAddonTags.TransfurVariants.AQUATIC_LIKE);
             boolean fastSwimSpeed = transfurVariant.getChangedEntity().getAttributeValue(ForgeMod.SWIM_SPEED.get()) > 1;
             boolean aquaticBreath = transfurVariant.getParent().breatheMode.canBreatheWater();
+            boolean aquaticAffinity = transfurVariant.getParent().breatheMode.hasAquaAffinity();
 
-            return aquaticLike || fastSwimSpeed || aquaticBreath;
+            return aquaticLike || fastSwimSpeed || aquaticBreath || aquaticAffinity;
         }
 
         return false;

@@ -1,13 +1,18 @@
 package net.foxyas.changedaddon.entity.api;
 
+import net.foxyas.changedaddon.ability.api.GrabEntityAbilityExtensor;
 import net.foxyas.changedaddon.entity.ai.goals.abilities.MayCauseGrabDamageGoal;
 import net.foxyas.changedaddon.entity.ai.goals.abilities.MayDropGrabbedEntityGoal;
+import net.foxyas.changedaddon.entity.ai.goals.abilities.MayGrabTargetGoal;
 import net.foxyas.changedaddon.init.ChangedAddonDamageSources;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.foxyas.changedaddon.process.ProcessGrabbyEntities;
 import net.ltxprogrammer.changed.Changed;
-import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.entity.beast.AbstractDarkLatexEntity;
+import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -23,11 +28,22 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 // Todo: remove/tweak this class since 0.16.0 will let any changed entity able to have a grabAbilityInstance
 public interface IGrabberEntity {
+
+    interface IHasGrabAbility {
+        @Nullable
+        GrabEntityAbilityInstance createGrabAbilityInstance(boolean isSafeByDefault);
+
+        @Nullable
+        default GrabEntityAbilityInstance mayGetGrabAbilityInstance() {
+            return this instanceof IGrabberEntity iGrabber ? iGrabber.getGrabAbilityInstance() : null;
+        }
+    }
 
     interface ICanChokePlayers {
         default boolean doChokeDamage(LivingEntity target, DamageSource source, float amount) {
@@ -63,6 +79,8 @@ public interface IGrabberEntity {
             mob.goalSelector.addGoal(10, new MayDropGrabbedEntityGoal(grabber));
             mob.goalSelector.addGoal(10, new MayCauseGrabDamageGoal(grabber));
 
+            // Todo: May Remove This in 0.16.0
+            mob.goalSelector.addGoal(10, new MayGrabTargetGoal(grabber));
         }
     }
 
@@ -77,12 +95,51 @@ public interface IGrabberEntity {
 
     GrabEntityAbilityInstance getGrabAbilityInstance();
 
+    void setGrabAbilityInstance(GrabEntityAbilityInstance instance);
+
     default boolean isGrabbing() {
         return this.getGrabbedEntity() != null;
     }
 
-    default GrabEntityAbilityInstance applyModificationOnGrabAbility(GrabEntityAbilityInstance defaultInstance) {
-        return defaultInstance;
+    default GrabEntityAbilityInstance createGrabAbility() {
+        return createGrabAbility(false);
+    }
+
+    @Deprecated // Changed Mod Will have they own method for that.
+    default GrabEntityAbilityInstance createGrabAbility(boolean isSafeByDefault) {
+        GrabEntityAbilityInstance instance = null;
+        if (this instanceof AbstractDarkLatexEntity abstractDarkLatexEntity) {
+            instance = abstractDarkLatexEntity.createGrabAbility();
+        } else if (this instanceof IHasGrabAbility iHasGrabAbility) {
+            instance = iHasGrabAbility.createGrabAbilityInstance(isSafeByDefault);
+        } else if (this instanceof ChangedEntity changedEntity) {
+            instance = new GrabEntityAbilityInstance(ChangedAbilities.GRAB_ENTITY_ABILITY.get(), IAbstractChangedEntity.forEntity(changedEntity));
+        }
+
+        if (instance instanceof GrabEntityAbilityExtensor grabEntityAbilityExtensor) {
+            grabEntityAbilityExtensor.setSafeMode(isSafeByDefault);
+        }
+
+        if (instance != null && this instanceof IConditionalGrabber conditionalGrabber) {
+            conditionalGrabber.onGrabAbilityCreated(instance);
+        }
+
+        return instance;
+    }
+
+    @Deprecated // Changed Mod Will have they own method for that.
+    default GrabEntityAbilityInstance createSimpleGrabAbility() {
+        return createGrabAbility(false);
+    }
+
+    @Deprecated // Changed Mod Will have they own method for that.
+    default GrabEntityAbilityInstance createSafeGrabAbility() {
+        return createGrabAbility(true);
+    }
+
+    // Todo: Remove this function since ChangedEntity will get such feature.
+    default GrabEntityAbilityInstance makeGrabAbility() {
+        return createGrabAbility(false);
     }
 
     default boolean canUseGrab() {
@@ -90,6 +147,19 @@ public interface IGrabberEntity {
     }
 
     default void setCanUseGrab(boolean value) {
+    }
+
+    @Deprecated
+    default void mayTickGrabAbility() {
+        GrabEntityAbilityInstance grabAbilityInstance = this.getGrabAbilityInstance();
+        if (grabAbilityInstance != null) {
+            grabAbilityInstance.tickIdle();
+
+            if (grabAbilityInstance.getController().getHoldTicks() > 0 && (grabAbilityInstance.canUse() && grabAbilityInstance.canKeepUsing())) {
+                grabAbilityInstance.tick();
+            }
+
+        }
     }
 
     default void saveGrabAbilityInTag(CompoundTag tag) {

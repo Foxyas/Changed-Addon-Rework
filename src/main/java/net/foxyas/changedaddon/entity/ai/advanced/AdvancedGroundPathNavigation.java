@@ -136,8 +136,7 @@ public class AdvancedGroundPathNavigation extends GroundPathNavigation {
     }
 
     public static boolean canEntityEnterPose(ChangedEntity entity, Pose pose) {
-        var overridePose = entity.getPoseExtension() != null ? entity.getPoseExtension().getUnderlyingPose() : null;
-        return (overridePose == null || overridePose == pose) && entity.level.noCollision(entity, entity.getBoundingBoxForPose(pose).deflate(1.0E-7D));
+        return (entity.overridePose == null || entity.overridePose == pose) && entity.level.noCollision(entity, entity.getBoundingBoxForPose(pose).deflate(1.0E-7D));
     }
 
     /**
@@ -146,9 +145,8 @@ public class AdvancedGroundPathNavigation extends GroundPathNavigation {
     public static boolean canEntityEnterPoseIn(ChangedEntity entity, Pose pose, Vec3 targetPosition) {
         AABB boxAtTarget = entity.getBoundingBoxForPose(pose).move(targetPosition.subtract(entity.position()));
         AABB checkAt = boxAtTarget.deflate(1.0E-7D);
-        var overridePose = entity.getPoseExtension() != null ? entity.getPoseExtension().getUnderlyingPose() : null;
 
-        return (overridePose == null || overridePose == pose) &&
+        return (entity.overridePose == null || entity.overridePose == pose) &&
                 entity.level.noCollision(entity, checkAt);
     }
 }

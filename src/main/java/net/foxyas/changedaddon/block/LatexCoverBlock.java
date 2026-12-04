@@ -183,7 +183,7 @@ public class LatexCoverBlock extends MultifaceBlock implements NonLatexCoverable
             return false;
 
         int growthRate = serverLevel.getGameRules()
-                .getInt(ChangedGameRules.RULE_LATEX_GROWTH_RATE.get());
+                .getInt(ChangedGameRules.RULE_LATEX_GROWTH_RATE);
 
         if (growthRate <= 0)
             return false;

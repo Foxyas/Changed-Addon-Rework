@@ -24,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
+@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class LatexSnowFoxFemaleEntity extends AbstractSnowFoxEntity {
 
     public LatexSnowFoxFemaleEntity(PlayMessages.SpawnEntity ignoredPacket, Level world) {
@@ -36,7 +37,8 @@ public class LatexSnowFoxFemaleEntity extends AbstractSnowFoxEntity {
         this.setAttributes(this.getAttributes());
     }
 
-    public static void addSpawnConfiguration(SpawnPlacementRegisterEvent event) {
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void init(SpawnPlacementRegisterEvent event) {
         event.register(ChangedAddonEntities.LATEX_SNOW_FOX_FEMALE.get(),
                 SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ChangedEntity::checkEntitySpawnRules,

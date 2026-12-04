@@ -39,9 +39,9 @@ public class EntityTypeTagsProvider extends net.minecraft.data.tags.EntityTypeTa
         List<EntityType<?>> canGlideEntities = new ArrayList<>();
         Collection<TransfurVariant<?>> transfurVariants = ChangedRegistry.TRANSFUR_VARIANT.get().getValues();
         transfurVariants.forEach((transfurVariant) -> {
-//            if (transfurVariant.canGlide) {
-//                canGlideEntities.add(transfurVariant.getEntityType());
-//            }
+            if (transfurVariant.canGlide) {
+                canGlideEntities.add(transfurVariant.getEntityType());
+            }
         });
 
         return canGlideEntities.toArray(new EntityType[0]);

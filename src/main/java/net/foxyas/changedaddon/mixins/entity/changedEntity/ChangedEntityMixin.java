@@ -18,7 +18,7 @@ import net.foxyas.changedaddon.item.armor.DarkLatexCoatItem;
 import net.foxyas.changedaddon.util.ChangedEntityUtil;
 import net.foxyas.changedaddon.util.TagKeyUtil;
 import net.foxyas.changedaddon.variant.TransfurVariantInstanceExtensor;
-import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.GrabEntityAbility;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.block.entity.CardboardBoxBlockEntity;
 import net.ltxprogrammer.changed.entity.*;
@@ -89,8 +89,9 @@ public abstract class ChangedEntityMixin extends Monster implements ChangedEntit
             boolean aquaticLike = transfurVariant.is(ChangedAddonTags.TransfurVariants.AQUATIC_LIKE);
             boolean fastSwimSpeed = this.getAttributeValue(ForgeMod.SWIM_SPEED.get()) > 1;
             boolean aquaticBreath = transfurVariant.breatheMode.canBreatheWater();
+            boolean aquaticAffinity = transfurVariant.breatheMode.hasAquaAffinity();
 
-            return aquaticLike || fastSwimSpeed || aquaticBreath;
+            return aquaticLike || fastSwimSpeed || aquaticBreath || aquaticAffinity;
         }
 
         return super.canSwimInFluidType(type);
@@ -116,32 +117,32 @@ public abstract class ChangedEntityMixin extends Monster implements ChangedEntit
     @Shadow public abstract @Nullable Player getUnderlyingPlayer();
 
     @Shadow
-    float tailDragAmountO;
+    private float tailDragAmountO;
 
     @Shadow
-    float tailDragAmount;
+    private float tailDragAmount;
 
     @Shadow
-    Vec3 deltaMovementOO;
+    private Vec3 deltaMovementOO;
 
     @Shadow
-    Vec3 deltaMovementO;
+    private Vec3 deltaMovementO;
 
     @Shadow
     @Final
-    Map<SpringType.Direction, EnumMap<SpringType, SpringType.Simulator>> simulatedSprings;
+    private Map<SpringType.Direction, EnumMap<SpringType, SpringType.Simulator>> simulatedSprings;
 
     @Shadow
     protected abstract void tickBlink();
 
     @Shadow
-    float crouchAmountO;
+    private float crouchAmountO;
 
     @Shadow
     public float flyAmountO;
 
     @Shadow
-    float crouchAmount;
+    private float crouchAmount;
 
     @Shadow
     public float flyAmount;
