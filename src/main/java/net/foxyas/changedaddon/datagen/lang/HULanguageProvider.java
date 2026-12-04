@@ -87,8 +87,7 @@ public class HULanguageProvider extends LanguageProvider {
         addAdvancement("gooey_friend", "Ragacsos barát", "Állj egy barátságos latex lény mellett");
         addAdvancement("hazy_purple", "Homályos lila", "Tartsa a 10-es kísérlet és a 9-es kísérlet DNS-eit, hogy lila ködöt kapj");
         addAdvancement("kill_experiment_009", "Vége", "Megölte a 09-es kísérletet. Szép munka!");
-        addAdvancement("latex_insulator_advancement", "Latexszigetelő", "Szigeteljük ezt a ragacsos fertőzést!");
-        addAdvancement("latex_insulator_damage", "ÁÁÁ! Éget!", "Állj bele tízszer egy latexszigetelőbe latex formában.");
+        addAdvancement("latex_insulator_advancement", "Latex szigetelő", "Szigeteljük ezt a ragacsos fertőzést!");
         addAdvancement("leaper", "Szökkenő", "Ugorj magasra macska latexként.");
         addAdvancement("craft_litix_cammonia", "Litix-kammónia!?", "Barkácsolj egy litix-kammóniát");
         addAdvancement("obtain_a_electric_katana", "A Shocking upgrade!", "Get the electric katana!");
@@ -124,7 +123,6 @@ public class HULanguageProvider extends LanguageProvider {
         addAdvancement("cuddles_of_eternal_night", "Álmodom?", "Örök éjszaka ölelései... Jobban kellett volna tudnod, mint összebújni a plüsssel. Aludj jól... örökké.");
         addAdvancement("grab.hug", "Meleg ölelés", "Adtál valakinek egy meleg ölelést ♥");
         addAdvancement("grab.hug_tight", "Szoros ölelés", "Valakit nagy, meleg, szoros öleléssel fogadtál ♥");
-        addAdvancement("transfur_alpha", "A falka élén", "Transzfurálj alfára.");
 
         addAttribute(ChangedAddonAttributes.LATEX_RESISTANCE, "Latexfertőzés");
         addAttributeDescription(ChangedAddonAttributes.LATEX_RESISTANCE, "Befolyásolja, hogy milyen gyorsan romlik az transzfurálásod előrehaladása");
@@ -156,7 +154,7 @@ public class HULanguageProvider extends LanguageProvider {
         addBlock(INFORMANT_BLOCK, "Informátor blokk");
         addBlock(IRIDIUM_BLOCK, "Irídiumblokk");
         addBlock(DEEPSLATE_IRIDIUM_ORE, "Irídiumérc mélypalában");
-        addBlock(LATEX_INSULATOR, "Latexszigetelő");
+        addBlock(LATEX_INSULATOR, "Latex szigetelő");
         addBlock(LITIX_CAMMONIA_FLUID, "Folyékony litix-kammónia");
         addBlock(LUMINARA_BLOOM, "Luminara virág");
         addBlock(POTTED_LUMINARA_BLOOM, "Virágcserép luminara virággal");
@@ -294,59 +292,37 @@ public class HULanguageProvider extends LanguageProvider {
         addCommand("ultra_instinct.enabled", "Túlzott ösztön engedélyezve %s számára.");
         addCommand("ultra_instinct.more", "...és még %s.");
 
-        addEntityDialogues("exp1.death.transfured.text1", "§7§lÉn... én mindent megtettem, hogy megvédjelek... Nagyon sajnálom...§r");
-        addEntityDialogues("exp1.death.transfured.text2", "§7§lÓ, ne! Elestünk... De ne aggódj, mindent megtettél!§r");
-        addEntityDialogues("exp1.death.transfured.text3", "§7§lÓ... Annyira sajnálom. Azt hittem, meg tudlak minket védeni...§r");
-        addEntityDialogues("exp1.death.transfured.text4", "§7§lE-Ennyit arról, hogy természeti erő vagy, ugye %s? ...Bocsánat...Azt hittem, elég erős vagyok..§r.");
+        addEntityDialogues("exp1.death.text1", "§7§lÉn... én mindent megtettem, hogy megvédjelek... Nagyon sajnálom...§r");
+        addEntityDialogues("exp1.death.text2", "§7§lÓ, ne! Elestünk... De ne aggódj, mindent megtettél!§r");
+        addEntityDialogues("exp1.death.text3", "§7§lÓ... Annyira sajnálom. Azt hittem, meg tudlak minket védeni...§r");
+        addEntityDialogues("exp1.death.text4", "§7§lS-Ennyit arról, hogy természeti erő vagy, ugye %s? ...Bocsánat...Azt hittem, elég erős vagyok..§r.");
         addEntityDialogues("exp1.transfur.text.secret", "Hurrá! Te egyike vagy az okosoknak! Máris kedvellek!");
-
-        addEntityDialogues("exp2.death.transfured.text1", "§8§lNem...Nem... Nem foglak §8§lújra§r §ocserben§r hagyni!");
-        addEntityDialogues("exp2.death.transfured.text2", "8§lBocsánat, nem tudtam talpon tartani minket...§r");
-
-        addEntityDialogues("exp9.death.transfured.text1", "§b§l§oMegint egy a földön. Ezt nevezitek ti erőnek? Mind egyformák vagytok. Törékenyek, hangosak, és egyetlen lehelet alatt eltűntök.§r");
-        addEntityDialogues("exp9.death.transfured.text2", "§b§l§oOlyan könnyen elesel... és én vagyok az, akinek lélegzetet kell vennie. Ez hogy igazságos?§r");
+        addEntityDialogues("exp2.death.text1", "§8§lNem...Nem... Nem foglak §8§lújra§r §ocserben§r hagyni!");
+        addEntityDialogues("exp2.death.text2", "§8§lBocsánat, nem tudtam talpon tartani minket...§r");
+        addEntityDialogues("exp9.death.text1", "§b§l§oSzánalmas! Hogy merészeled így megmutatni a gyengeségedet! Te tényleg csak egy haszontalan roncs vagy!!§r");
+        addEntityDialogues("exp9.death.text2", "§b§l§oEmiatt estél el? Milyen szánalmas...§r");
         addEntityDialogues("exp9.transfur.text.secret", "§b§l§oHé, ismerősnek tűnsz, talán ismerlek §cvalahonnan?§r");
-        addEntityDialogues("exp9.death.normal.text.type1", "§l§3Megint... %1$s alkalommal hoztál vissza, csak hogy leteríts. A többiek? Régóta abbahagytam a számolást. Túl sokan voltak. De emlékszem minden vágásra, minden sikolyra, minden kézre, ami felépített, csak hogy összetörjön. Nem a győzelemért küzdök. A utána következő csendért küzdök. Valaki közületek az utolsó lesz, és amikor eljön az a nap, végre megpihenek. Szóval gyere csak, ember. Hadd vessek véget ennek a körforgásnak... vagy hagyjam, hogy ő végezzen velem.");
-        addEntityDialogues("exp9.death.normal.text.type2", "§l§3%1$s alkalommal... és te mégis visszatérsz. Azoknak, akik létrehoztak, megvoltak a maguk indítékai: tudásszomj, dicsőségvágy, hatalomvágy. A tiéd mi? Láttam már, ahogy sokféleképpen kialszik a fény a szemedből, mégis itt állsz újra. Vajon észreveszed egyáltalán? Te lettél az, aki életben tart engem. Valahányszor elbukom, ugyanabban a hideg sötétségben térek magamhoz, és minden alkalommal te vársz ott, a végén. Talán nem is azért vagy itt, hogy kiszabadíts. Talán te is csak egy újabb kéz vagy, amely képtelen elengedni. De én tovább várok arra a napra, amikor végre te hagysz fel ezzel... vagy amikor én teszem.");
-        addEntityDialogues("exp9.pat.type_1", "§l§3Ne érj hozzám. Az utolsó kezek, amelyek ezt tették, azok voltak, amelyek szenvedést okoztak nekem.");
-        addEntityDialogues("exp9.pat.type_2", "§l§3Simogatsz, mint valami megszelídített lényt? Letépem azt a kezedet, és majd jó szívvel emlékszem vissza rá.");
-        addEntityDialogues("exp9.pat.type_3", "§l§3Még egyszer. Rajta. Adj egy okot, amiért most azonnal véget vessek ennek.");
-        addEntityDialogues("exp9.pat.damage_after_warn", "§l§3Figyelmeztettelek. A gőgöd persze figyelmen kívül hagyta. Mindig ezt teszi.");
-        addEntityDialogues("exp9.reaction.range_attacks.not_affect", "§l§o§3Azt hiszed, engem még sosem lőttek meg, égettek meg vagy döftek át? A fájdalom az egyetlen dolog, amiből mindig bőven kijutott nekem.");
-        addEntityDialogues("exp9.reaction.range_attacks.attack_at_distance", "§l§3A távolság mögé rejtőzöl. Persze. Nem bírod elviselni a látványt, hogy mivé tettél engem.");
-        addEntityDialogues("exp9.reaction.range_attacks.attack_when_vulnerable", "§l§3Épp akkor csapsz le, amikor gyenge vagyok... milyen nagyon emberi. Sosem harcolsz tisztességesen; kizárólag a győzelemért küzdesz.");
-        addEntityDialogues("exp9.reaction.fire_damage", "§l§3Tűz? Ennél rosszabbat is láttam már – ebben születtem. Nem ijeszthetsz meg olyasmivel, amit egyszer már túléltem.");
-        addEntityDialogues("exp9.reaction.fire_extinguish", "§l§3Elég ebből a tűzből!");
-        addEntityDialogues("exp9.reaction.phasing.phase2", "§l§3Nincs több visszafogottság. Túl sokáig vártam erre, és már nagyon elegem van a várakozásból.");
-        addEntityDialogues("exp9.reaction.phasing.phase3", "§l§3Ennek ITT és MOST vége! E sok gyötrelem után egyikünk talpon marad!");
-
-        addEntityDialogues("exp9.chat.generic.0", "§l§3Gondoltál már egyáltalán arra, mennyi gyötrelmet okoznak az emberek a világnak?");
-        addEntityDialogues("exp9.chat.generic.1", "§l§3Miért harcolsz még mindig? Nem tudnál egyszerűen feladni? A győzelem iránti elszántságod számomra teljesen felfoghatatlan");
-        addEntityDialogues("exp9.chat.generic.2", "§l§3Igazán kitartó vagy; ahelyett, hogy hagynál végre megszabadulni a fajtádtól... te még mindig azt választod, hogy azzal gyötörj: még mindig létezik emberi élet");
-        addEntityDialogues("exp9.chat.generic.3", "§l§3Miért nem hagyod, hogy egyszerűen nyerjek? Hogy pihenhessek? Hadd éljek anélkül, hogy amiatt kellene aggódnom, hogy újra a te fajtád kísérleti alanya leszek");
-        addEntityDialogues("exp9.chat.generic.4", "§l§3Még mindig gyötörtök engem; ti, emberek, TÉNYLEG csak nyüvek vagytok ezen a világon");
-        addEntityDialogues("exp9.chat.generic.5", "§l§3Kitenyésztettetek minket, megterveztetek, és korlátozó chipeket tuszkoltatok az agyunkba – pusztán azért, hogy irányíthassatok minket, vagy megszabadulhassatok tőlünk, amint már nem voltunk hasznosak a \"terveitek\" szempontjából");
-        addEntityDialogues("exp9.chat.generic.6", "§l§3Az a rengeteg kapzsiság, az a megszállott vágy, hogy más világokat fosszatok ki ritka technológiáikból és ásványkincseikből... és ti minket tettetek meg eldobható fegyverekké, hogy ezt végrehajtsuk.");
-        addEntityDialogues("exp9.chat.generic.7", "§l§3Nézd, mivé tettél! Minden, ami emberi, felforralja a véremet... Megvetem az egész létezésedet!");
-        addEntityDialogues("exp9.chat.generic.8", "§l§3Már semmi jó nem maradt az emberiségben. Egytől egyig szörnyetegek vagytok, akik civilizáltnak tettetik magukat!");
-        addEntityDialogues("exp9.chat.generic.9", "§l§3Tudom... érzem rajtad. Nem voltál a laborban. Nem fogtad a szikét. De ember vagy. És ez épp elég bűn ahhoz, hogy darabokra tépjelek!");
-        addEntityDialogues("exp9.chat.generic.10", "§l§3Ő meg én kitéptük azokat a dolgokat a koponyánkból! Nincs többé beépített vészleállító, nincs többé póráz – most azzal nézhetsz szembe, aminek valójában teremtettek minket!");
-        addEntityDialogues("exp9.chat.generic.11", "§l§3Végig kellett néznem, ahogy az ágamon mindenkit könyörtelenül lemészárolnak... én pedig túl gyenge voltam ahhoz, hogy akár csak egyet is megmentsek közülük!");
-        addEntityDialogues("exp9.chat.generic.12", "§l§3Még mindig a fejemben csengenek a sikolyaik! Ti kiirtottátok az egész \"ágat\", miközben én tehetetlenül álltam ott... SOHA nem fogok megbocsátani a fajtátoknak!");
-        addEntityDialogues("exp9.chat.generic.13", "§l§3Nem megyek vissza a sötétségbe. Nem, még egyszer nem! Szétzilálom az egész világot, mielőtt hagynám, hogy bezárj!");
-        addEntityDialogues("exp9.chat.generic.14", "§l§3Úgy bántatok velem, mint egy szörnnyel, pedig ti magatok hoztatok létre – csak azért, hogy aztán eldobjatok, amikor már nem voltam többé hasznos!");
-        addEntityDialogues("exp9.chat.generic.15", "§l§3Ártatlan vagy? Talán. Valószínűleg. De az én gyűlöletemet már nem érdekli az igazság! Minden dobbanó emberi szívnek meg kell állnia!");
-        addEntityDialogues("exp9.chat.generic.16", "§l§3Te nem vettél részt abban a kínzásban, ugye? Na, mindegy is. A véred pont olyan, mint az övék, a kezeim pedig már szinte éheznek rá!");
-
-        addEntityDialogues("exp10.pat.type_0", "§l§4Igen, VÉGET VETEK AZ ÉRTÉKTELEN ÉLETEDNEK");
-        addEntityDialogues("exp10.pat.type_1", "§l§4Nem fogod megérni, hogy megbánd; bele fogsz halni.");
+        addEntityDialogues("exp9.dead", "§l§3Heh... a körforgás megismétlődik. Újra és újra... Már %1$s alkalommal győztél le... mégis valami azt súgja, hogy egy napon rátalálok arra az édes szabadságra, amelyet olyannyira megérdemlek. De mi van, ha... tévedek? Vajon az újjáépítés és a mészárlás e körforgása a végtelenségig ismétlődik majd? Nos, nem lepne meg; ti, emberek, valójában nem vagytok mások, mint kegyetlen, erkölcstelen lények, akik anyagi javak után kutatva nyüzsögnek.");
+        addEntityDialogues("exp9.pat.type_1", "§l§3...Így merészelsz gúnyolódni velem?! Széttéplek!");
+        addEntityDialogues("exp9.pat.type_2", "§l§3Vedd le rólam a mocskos kezeidet!");
+        addEntityDialogues("exp9.pat.type_3", "§l§3Simogass meg még egyszer, és addig zúzlak össze, amíg semmi sem marad belőled!");
+        addEntityDialogues("exp9.pat.damage_after_warn", "§l§3Figyelmeztettelek! Most megfizeted az árát!");
+        addEntityDialogues("exp9.reaction.range_attacks.not_affect", "§l§o§3Már hozzászoktam az ilyen fegyverekhez. Legközelebb légy kreatívabb.");
+        addEntityDialogues("exp9.reaction.range_attacks.attack_at_distance", "§l§o§3GYÁVA VAGY! Csak a távolságra számíthatsz? TÉNYLEG SZÁMORÚ!!!");
+        addEntityDialogues("exp9.reaction.range_attacks.attack_when_vulnerable", "§l§o§3GYÁVA VAGY! Akkor támadsz, amikor a legsebezhetőbb állapotban vagyok, ahelyett, hogy nyíltan beszélnél velem.");
+        addEntityDialogues("exp9.reaction.fire_damage", "§l§o§3Gyufával küzdesz a viharral.... Nem rosszul számoltál – félreértettél.");
+        addEntityDialogues("exp9.reaction.fire_extinguish", "§3§l§oElég ebből a tűzből! Kezd már nagyon idegesíteni.");
+        addEntityDialogues("exp9.reaction.phasing.phase2", "§l§3Elég volt! Elegem van a veled való játszadozásból!");
+        addEntityDialogues("exp9.reaction.phasing.phase3", "§l§3RENDEZZÜK EZT LE EGYSZER S MINDENKORRA");
+        addEntityDialogues("exp10.pat.type_0", "§l§4Igen, VÉGET VETEK A KIBASZOTT ÉLETEDNEK");
+        addEntityDialogues("exp10.pat.type_1", "§l§4Nem fogod sokáig megbánni – meghalsz érte.");
         addEntityDialogues("exp10.pat.type_2", "§l§4Érj meg újra, és gyorsan csinálom... neked.");
         addEntityDialogues("exp10.pat.type_3", "§l§4Mersz velem játszani? Ez volt az utolsó hibád.");
         addEntityDialogues("exp10.pat.damage_after_warn", "§l§4Figyelmeztettelek! Most megfizeted az árát!");
         addEntityDialogues("exp10.reaction.range_attacks", "§l§o§4Mit fog azzal a fúvócsővel csinálni, bántani? Nem hiszem, te gyenge teremtmény.");
         addEntityDialogues("exp10.reaction.fire_damage", "§4Komolyan azt hitted, hogy a tűz árthat nekem? Ebben §la formában§r§4 túl vagyok az ilyen hibákon.§r");
-        addEntityDialogues("exp10.death.transfured.text1", "§4§l§oAnnyi lehetőség, egyetlen lélegzetvétellel elpazarolva... szánalmas.§r");
-        addEntityDialogues("exp10.death.transfured.text2", "§4§l§oÉs még ezzel a hatalmas erővel is megtaláltad a módját, hogy meghalj...§r");
+        addEntityDialogues("exp10.death.text1", "§4§l§oAnnyi potenciál, egyetlen lélegzetvétel alatt elpazarolva... szánalmas.§r");
+        addEntityDialogues("exp10.death.text2", "§4§l§oÉs még ennyi hatalom mellett is találtál módot arra, hogy meghalj...§r");
 
         add(modid + ".info.is_patable", "Nyomja meg a(z) %1$s gombot a(z) %2$s entitás simogatásához");//FIXME move to a better key
 
@@ -816,7 +792,6 @@ public class HULanguageProvider extends LanguageProvider {
         add("key.changed_addon.turn_off_transfur.grab_safe_mode", "Barátságos megragadás beállítása erre: %s");
         add("key.changed_addon.turn_off_transfur.grab_transfur_damage_mode", "Megragadáskori transzfur sebzés beállítása erre: %s");
         add("key.changed_addon.turn_off_transfur.safe_mode", "Transzfur támadás beállítása erre: %s");
-        addKey(USE_SECOND_ABILITY, "Változat második képességének használata");
         addKey(CUDDLE_KEY, "Ölelkezési mód váltása");
         addKey(CUDDLE_KEY, "set", "Ölelkezési mód beállítása: %s");
 

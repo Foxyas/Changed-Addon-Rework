@@ -200,7 +200,7 @@ public abstract class LostControl$TransfurVariantInstanceMixin<T extends Changed
     }
 
 
-    @Inject(method = "save", at = @At("RETURN"))
+    @Inject(method = "saveGeneral", at = @At("RETURN"))
     private void lostControl$InjectData(CallbackInfoReturnable<CompoundTag> cir) {
         CompoundTag tag = cir.getReturnValue();
         tag.putBoolean("hasControlOverBody", hasControlOverBody);

@@ -2,6 +2,7 @@ package net.foxyas.changedaddon.entity.simple;
 
 import net.foxyas.changedaddon.entity.ai.goals.simple.CuddleWithOwnerGoal;
 import net.foxyas.changedaddon.entity.api.ChangedEntityExtension;
+import net.foxyas.changedaddon.entity.api.IDynamicOwnerGrabControl;
 import net.foxyas.changedaddon.entity.defaults.tamable.AbstractCanTameSnepChangedEntityFavors;
 import net.foxyas.changedaddon.network.ChangedAddonVariables;
 import net.foxyas.changedaddon.util.ColorUtil;
@@ -30,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 
-public abstract class AbstractCheetahEntity extends AbstractCanTameSnepChangedEntityFavors {
+public abstract class AbstractCheetahEntity extends AbstractCanTameSnepChangedEntityFavors implements IDynamicOwnerGrabControl {
 
     public AbstractCheetahEntity(EntityType<? extends AbstractSnowLeopard> p_19870_, Level p_19871_) {
         super(p_19870_, p_19871_);
@@ -60,7 +61,7 @@ public abstract class AbstractCheetahEntity extends AbstractCanTameSnepChangedEn
             }
         }
 
-        return super.forceOwnerGrabSuit();
+        return IDynamicOwnerGrabControl.super.forceOwnerGrabSuit();
     }
 
     @Override
@@ -71,7 +72,7 @@ public abstract class AbstractCheetahEntity extends AbstractCanTameSnepChangedEn
             }
         }
 
-        return super.forceOwnerGrabControl();
+        return IDynamicOwnerGrabControl.super.forceOwnerGrabControl();
     }
 
     @Override

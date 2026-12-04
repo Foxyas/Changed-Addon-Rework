@@ -76,10 +76,10 @@ repositories {
         url "https://cursemaven.com"
     }
 
-    maven {
-        name = "Changed"
-        url = "https://ltxprogrammer.github.io/maven/"
-    }
+//    maven {
+//        name = "Changed"
+//        url = "https://ltxprogrammer.github.io/maven/"
+//    }
 
     maven { url "https://maven.shedaniel.me/" }
 
@@ -141,7 +141,7 @@ dependencies {
         jarJar.ranged(it, "[0.4.1,)")
     }
 
-    implementation fg.deobf("net.ltxprogrammer.changed:Changed-m1.20.1-f47.4.0:v0.15.7") {
+    implementation fg.deobf("net.ltxprogrammer.changed:Changed-m1.20.1-f47.4.0:v0.16.0") {
         changing = true
     }//Changed
 

@@ -2,6 +2,7 @@ package net.foxyas.changedaddon.client.model.animations;
 
 import net.foxyas.changedaddon.ability.WingFlapAbility;
 import net.foxyas.changedaddon.init.ChangedAddonAbilities;
+import net.ltxprogrammer.changed.ability.KeyReference;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator.AnimateStage;
 import net.ltxprogrammer.changed.client.renderer.animate.wing.AbstractWingAnimatorV2;
@@ -120,7 +121,7 @@ public class DragonBigWingInitAnimator<T extends ChangedEntity, M extends Advanc
         if (entity.getUnderlyingPlayer() != null && ProcessTransfur.getPlayerTransfurVariant(entity.getUnderlyingPlayer()) != null) {
             TransfurVariantInstance<?> variantInstance = ProcessTransfur.getPlayerTransfurVariant(entity.getUnderlyingPlayer());
             if (variantInstance.hasAbility(ChangedAddonAbilities.WING_FLAP_ABILITY.get()) && variantInstance.getAbilityInstance(ChangedAddonAbilities.WING_FLAP_ABILITY.get()).canUse()
-                    && variantInstance.getSelectedAbility() instanceof WingFlapAbility.AbilityInstance WingFlapAbilityInstance) {
+                    && variantInstance.getSelectedAbilityInstance(KeyReference.ABILITY) instanceof WingFlapAbility.AbilityInstance WingFlapAbilityInstance) {
                 if (entity.getUnderlyingPlayer().getAbilities().flying) {
                     return;
                 }

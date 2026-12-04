@@ -20,14 +20,12 @@ import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.NotNull;
 
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class LatexCheetahFemale extends AbstractCheetahEntity {
 
     public LatexCheetahFemale(EntityType<? extends LatexCheetahFemale> entityType, Level level) {
         super(entityType, level);
     }
 
-    @SubscribeEvent(priority = EventPriority.LOW)
     public static void addSpawnConfiguration(SpawnPlacementRegisterEvent event) {
         event.register(ChangedAddonEntities.LATEX_CHEETAH_FEMALE.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ChangedEntity::checkEntitySpawnRules,

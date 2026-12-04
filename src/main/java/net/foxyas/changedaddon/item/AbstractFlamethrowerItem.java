@@ -10,6 +10,7 @@ import net.ltxprogrammer.changed.entity.latex.SpreadingLatexType;
 import net.ltxprogrammer.changed.init.ChangedParticles;
 import net.ltxprogrammer.changed.init.ChangedTags;
 import net.ltxprogrammer.changed.item.SpecializedAnimations;
+import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.util.Color3;
 import net.ltxprogrammer.changed.util.UniversalDist;
 import net.ltxprogrammer.changed.world.LatexCoverGetter;
@@ -307,7 +308,7 @@ public abstract class AbstractFlamethrowerItem extends Item implements Specializ
             List<ChangedEntity> entities = level.getEntitiesOfClass(
                     ChangedEntity.class,
                     area,
-                    ChangedEntityUtil::isGoo
+                    ProcessTransfur::isGoo
             );
 
             for (ChangedEntity entity : entities) {

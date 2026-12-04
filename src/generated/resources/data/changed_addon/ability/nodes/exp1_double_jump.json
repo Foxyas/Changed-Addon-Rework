@@ -1,0 +1,27 @@
+{
+  "parent": {
+    "tree": "changed_addon:exp1_passives"
+  },
+  "acquiredEffects": [
+    {
+      "type": "changed:enable_feature",
+      "condition": {
+        "type": "changed:true"
+      },
+      "factor": 1.0,
+      "feature": "changed:midair_jumps"
+    }
+  ],
+  "descriptionId": "",
+  "flavorId": "",
+  "occludes": [],
+  "price": {
+    "experience": 0,
+    "groupDiscountExperience": 0,
+    "groupDiscountLevels": 0,
+    "items": [],
+    "levels": 0
+  },
+  "requirementsId": "",
+  "titleId": "ability.node.changed_addon.exp1_double_jump"
+}

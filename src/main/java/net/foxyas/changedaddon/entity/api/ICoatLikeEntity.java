@@ -1,10 +1,10 @@
 package net.foxyas.changedaddon.entity.api;
 
-import net.foxyas.changedaddon.entity.ai.LatexInventory;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.TamableLatexEntity;
 import net.ltxprogrammer.changed.entity.TransfurCause;
 import net.ltxprogrammer.changed.entity.TransfurContext;
+import net.ltxprogrammer.changed.entity.ai.TamedEntityInventory;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.init.ChangedSounds;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
@@ -37,30 +37,6 @@ public interface ICoatLikeEntity extends TamableLatexEntity {
                 transfurred.setAlpha(original.isAlpha());
                 transfurred.setAlphaScale(original.alphaAdditionalScale());
             }
-
-            /*
-            if (changedEntity instanceof TamableLatexEntityFavors original && variantInstanceChangedEntity instanceof TamableLatexEntityFavors transfurred) {
-
-                if (variantInstanceChangedEntity instanceof AbstractTamableLatexEntity abstractTamableLatexEntity) {
-                    abstractTamableLatexEntity.tame(host);
-                } else if (variantInstanceChangedEntity instanceof AbstractExp2SnepChangedEntity abstractExp2SnepChangedEntity) {
-                    abstractExp2SnepChangedEntity.tame(host);
-                } else if (variantInstanceChangedEntity instanceof AbstractUnfuseableChangedEntity unfuseableChangedEntity) {
-                    unfuseableChangedEntity.tame(host);
-                } else if (variantInstanceChangedEntity instanceof TamableLatexEntityWithTameFunction tamableLatexEntityWithTameFunction) {
-                    tamableLatexEntityWithTameFunction.tameEntityForPlayer(host);
-                }
-
-                LatexInventory originalInventory = original.getInventory();
-                if (originalInventory != null) {
-                    transfurred.setInventory(originalInventory);
-                }
-                LatexInventory transfurredInventory = transfurred.getInventory();
-//                if (originalInventory != null && transfurredInventory != null) {
-//                    transfurredInventory.load(originalInventory.save(new ListTag()));
-//                }
-            }
-            */
         });
         ChangedSounds.broadcastSound(player, changedEntity.getSelfVariant().sound, 1, 1);
         if (changedEntity.level instanceof ServerLevel entityServerLevel) {
@@ -85,15 +61,13 @@ public interface ICoatLikeEntity extends TamableLatexEntity {
             }
         }
 
-        if (changedEntity instanceof TamableLatexEntityFavors latexEntityFavors) {
-            LatexInventory inventory = latexEntityFavors.getInventory();
-            if (inventory != null) {
-                NonNullList<ItemStack> items = NonNullList.create();
-                items.addAll(inventory.items);
-                items.addAll(inventory.offhand);
-                for (ItemStack item : items) {
-                    ItemHandlerHelper.giveItemToPlayer(player, item);
-                }
+        TamedEntityInventory inventory = changedEntity.getInventory();
+        if (inventory != null) {
+            NonNullList<ItemStack> items = NonNullList.create();
+            items.addAll(inventory.items);
+            items.addAll(inventory.offhand);
+            for (ItemStack item : items) {
+                ItemHandlerHelper.giveItemToPlayer(player, item);
             }
         }
 

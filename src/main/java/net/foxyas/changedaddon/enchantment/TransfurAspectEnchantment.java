@@ -84,7 +84,7 @@ public class TransfurAspectEnchantment extends Enchantment {
                 if (variant == null) return;
 
                 // Only works if the variant is latex-based
-                boolean isLatex = ChangedEntityUtil.isGoo(changedEntity);
+                boolean isLatex = ProcessTransfur.isGoo(changedEntity);
                 if (!isLatex) return;
 
                 // Context requires the changed entity representation
@@ -117,7 +117,7 @@ public class TransfurAspectEnchantment extends Enchantment {
         if (variant == null) return;
 
         // Only works if the variant is latex-based
-        boolean isLatex = ChangedEntityUtil.isGoo(variant.getChangedEntity());
+        boolean isLatex = ProcessTransfur.isGoo(variant.getChangedEntity());
         if (!isLatex) return;
 
         // Context requires the changed entity representation

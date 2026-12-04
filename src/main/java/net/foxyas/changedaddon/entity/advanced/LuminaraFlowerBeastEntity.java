@@ -429,7 +429,7 @@ public class LuminaraFlowerBeastEntity extends AbstractBasicOrganicChangedEntity
                     continue;
                 }
 
-                if (ChangedEntityUtil.isGoo(changedEntity)) {
+                if (ProcessTransfur.isGoo(changedEntity)) {
                     if (!changedEntity.hasEffect(ChangedAddonMobEffects.PACIFIED.get())) {
                         changedEntity.addEffect(new MobEffectInstance(ChangedAddonMobEffects.PACIFIED.get(), 60 * 20, 0, true, false, true));
                     }
@@ -442,7 +442,7 @@ public class LuminaraFlowerBeastEntity extends AbstractBasicOrganicChangedEntity
                         continue;
                     }
 
-                    if (ChangedEntityUtil.isGoo(instance.getChangedEntity())) {
+                    if (ProcessTransfur.isGoo(instance.getChangedEntity())) {
                         if (!player.hasEffect(ChangedAddonMobEffects.PACIFIED.get())) {
                             player.addEffect(new MobEffectInstance(ChangedAddonMobEffects.PACIFIED.get(), 60 * 20, 0, true, false, true));
                         }

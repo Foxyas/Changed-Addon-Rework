@@ -15,6 +15,7 @@ import net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel;
 import net.ltxprogrammer.changed.client.renderer.model.LatexHumanModel;
 import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorHumanModel;
 import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorModel;
+import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorModels;
 import net.ltxprogrammer.changed.client.renderer.model.armor.LatexHumanoidArmorModel;
 import net.ltxprogrammer.changed.data.AccessorySlotContext;
 import net.ltxprogrammer.changed.data.AccessorySlots;
@@ -312,7 +313,7 @@ public class HazardBodySuitClothingRenderer implements AccessoryRenderer, Transi
                         continue;
                     }
 
-                    LatexHumanoidArmorModel model = (LatexHumanoidArmorModel) layer.modelPicker.getModelSetForSlot(changedEntity, slot).get(ArmorModel.CLOTHING_INNER);
+                    LatexHumanoidArmorModel model = (LatexHumanoidArmorModel) layer.modelPicker.getModelSetForSlot(changedEntity, slot).get(ArmorModels.CLOTHING_INNER);
                     AdvancedHumanoidModel other = advancedHumanoidRenderer.getModel(changedEntity);
                     model.getAnimator(changedEntity).copyProperties(other.getAnimator(changedEntity));
                     model.prepareMobModel(changedEntity, limbSwing, limbSwingAmount, partialTicks);

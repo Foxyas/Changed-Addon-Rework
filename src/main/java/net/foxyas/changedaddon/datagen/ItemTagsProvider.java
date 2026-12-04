@@ -26,14 +26,13 @@ import java.util.concurrent.CompletableFuture;
 
 import static net.foxyas.changedaddon.init.ChangedAddonItems.*;
 import static net.foxyas.changedaddon.init.ChangedAddonTags.Items.*;
+import static net.foxyas.changedaddon.init.ChangedAddonTags.Items.SYRINGES;
 
 public class ItemTagsProvider extends net.minecraft.data.tags.ItemTagsProvider {
 
     static final TagKey<Item> forgeRawIridium = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "raw_materials/iridium"));
     static final TagKey<Item> forgeIngotsIridium = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "ingots/iridium"));
     static final TagKey<Item> forgeStorageBlocksIridium = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "storage_blocks/iridium"));
-    static final TagKey<Item> forgeStrippedLogs = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "stripped_logs"));
-    static final TagKey<Item> forgeStrippedWood = ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "stripped_wood"));
 
     public ItemTagsProvider(DataGenerator generator, CompletableFuture<HolderLookup.Provider> lookupProvider, CompletableFuture<TagsProvider.TagLookup<Block>> tagLookup, @Nullable ExistingFileHelper existingFileHelper) {
         super(generator.getPackOutput(), lookupProvider, tagLookup, ChangedAddonMod.MODID, existingFileHelper);
@@ -116,9 +115,6 @@ public class ItemTagsProvider extends net.minecraft.data.tags.ItemTagsProvider {
         tag(ItemTags.WOODEN_BUTTONS).add(LUMINARA_BUTTON.get());
         tag(ItemTags.WOODEN_PRESSURE_PLATES).add(LUMINARA_PRESSURE_PLATE.get());
         tag(ChangedAddonTags.Items.LUMINARA_LOGS).add(LUMINARA_LOG.get(), STRIPPED_LUMINARA_LOG.get(), LUMINARA_WOOD.get(), STRIPPED_LUMINARA_WOOD.get());
-
-        tag(forgeStrippedLogs).add(STRIPPED_LUMINARA_LOG.get());
-        tag(forgeStrippedWood).add(STRIPPED_LUMINARA_WOOD.get());
 
         tag(ChangedAddonTags.Items.UNIFUSER_RECIPE_CATALYST).add(ChangedAddonItems.CATALYZED_DNA.get(),
                 ChangedItems.BLOOD_SYRINGE.get(),

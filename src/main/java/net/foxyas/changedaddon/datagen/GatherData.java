@@ -1,6 +1,7 @@
 package net.foxyas.changedaddon.datagen;
 
 import net.foxyas.changedaddon.ChangedAddonMod;
+import net.foxyas.changedaddon.datagen.ability_tree.AbilityNodeProviderImpl;
 import net.foxyas.changedaddon.datagen.ability_tree.AbilityTreeProviderImpl;
 import net.foxyas.changedaddon.datagen.compatibility.ModTrimMapsProvider;
 import net.foxyas.changedaddon.datagen.lang.ENLanguageProvider;
@@ -43,6 +44,7 @@ public class GatherData {
         generator.addProvider(true, new CAPaintingVariantTagsProvider(packOutput, lookupProvider, helper));
         generator.addProvider(true, new AccessoryEntityProvider(generator));
         generator.addProvider(true, new AbilityTreeProviderImpl(packOutput));
+        generator.addProvider(true, new AbilityNodeProviderImpl(packOutput));
         generator.addProvider(true, new GameEventTagsProvider(packOutput, lookupProvider, existingFileHelper));
 
         CompletableFuture<HolderLookup.Provider> lookup0 =

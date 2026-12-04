@@ -43,7 +43,7 @@ public class DelayedTask {
     }
 
     @CanIgnoreReturnValue
-    public static DelayedTask scheduleNextTick(Runnable task) {
+    public static DelayedTask quickSchedule(Runnable task) {
         return new DelayedTask(0, task);
     }
 
