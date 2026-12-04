@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class InformantGuiScreen extends AbstractContainerScreen<InformantGuiMenu> {
+public class InformantScreen extends AbstractContainerScreen<InformantGuiMenu> {
 
     private static final ResourceLocation texture = ChangedAddonMod.textureLoc("textures/screens/informant_gui");
     public final EditBox form;
@@ -48,7 +48,7 @@ public class InformantGuiScreen extends AbstractContainerScreen<InformantGuiMenu
     private final List<String> filteredSuggestions = new ArrayList<>();
     private int suggestionIndex = -1;
 
-    public InformantGuiScreen(InformantGuiMenu container, Inventory inventory, Component title) {
+    public InformantScreen(InformantGuiMenu container, Inventory inventory, Component title) {
         super(container, inventory, title);
         this.player = container.player;
         this.imageWidth = 176;

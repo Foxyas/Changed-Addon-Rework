@@ -9,13 +9,13 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record TransfurSoundsGuiButtonPacket(int actionId) {
+public record TransfurSoundsButtonPacket(int actionId) {
 
-    public TransfurSoundsGuiButtonPacket(FriendlyByteBuf buf) {
+    public TransfurSoundsButtonPacket(FriendlyByteBuf buf) {
         this(buf.readVarInt());
     }
 
-    public static void handler(TransfurSoundsGuiButtonPacket msg, Supplier<NetworkEvent.Context> ctx) {
+    public static void handler(TransfurSoundsButtonPacket msg, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() ->
                 handleButtonAction(ctx.get().getSender(), msg.actionId)
         );

@@ -4,7 +4,7 @@ import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.event.TransfurEvents;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.foxyas.changedaddon.network.ChangedAddonVariables;
-import net.foxyas.changedaddon.network.packet.TransfurSoundsGuiButtonPacket;
+import net.foxyas.changedaddon.network.packet.TransfurSoundsButtonPacket;
 import net.foxyas.changedaddon.util.PlayerUtil;
 import net.foxyas.changedaddon.variant.TransfurSoundsDetails;
 import net.ltxprogrammer.changed.client.gui.VariantRadialScreen;
@@ -225,7 +225,7 @@ public class TransfurSoundsScreen extends VariantRadialScreen<AbstractContainerM
 
     protected void sendSoundPacket(TransfurSoundsDetails.TransfurSoundAction action) {
         ChangedAddonMod.PACKET_HANDLER.sendToServer(
-                new TransfurSoundsGuiButtonPacket(action.ordinal())
+                new TransfurSoundsButtonPacket(action.ordinal())
         );
     }
 
