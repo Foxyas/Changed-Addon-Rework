@@ -31,7 +31,7 @@ import java.util.Map;
 import static net.foxyas.changedaddon.client.gui.util.IconsUtils.DUST_ICON_ITEM;
 import static net.foxyas.changedaddon.client.gui.util.IconsUtils.SYRINGE_ICON_ITEM;
 
-public class UnifuserGuiScreen extends AbstractContainerScreen<UnifuserGuiMenu> {
+public class UnifuserScreen extends AbstractContainerScreen<UnifuserGuiMenu> {
 
     private static final ResourceLocation BACKGROUND_TEXTURE = ResourceLocation.parse("changed_addon:textures/screens/containers/unifuser_gui.png");
     public static final List<ResourceLocation> SYRINGE_ICONS = List.of(SYRINGE_ICON_ITEM);
@@ -50,7 +50,7 @@ public class UnifuserGuiScreen extends AbstractContainerScreen<UnifuserGuiMenu> 
     private final Level level;
     private final BlockPos pos;
 
-    public UnifuserGuiScreen(UnifuserGuiMenu container, Inventory inventory, Component text) {
+    public UnifuserScreen(UnifuserGuiMenu container, Inventory inventory, Component text) {
         super(container, inventory, text);
         this.menu = container;
         this.unifuser = menu.getUnifuser();
@@ -98,7 +98,7 @@ public class UnifuserGuiScreen extends AbstractContainerScreen<UnifuserGuiMenu> 
         ) {
             @Override
             public void renderWidget(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-                int guiIconsUOffset = UnifuserGuiScreen.this.imageWidth + 1;
+                int guiIconsUOffset = UnifuserScreen.this.imageWidth + 1;
                 // If startRecipe is true, use U offset (Green/On), else shift by 5 pixels (Red/Off)
                 int machineStateU = unifuser.startRecipe ? guiIconsUOffset : guiIconsUOffset + 5;
 

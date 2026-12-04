@@ -4,7 +4,7 @@ import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.event.TransfurEvents;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.foxyas.changedaddon.network.ChangedAddonVariables;
-import net.foxyas.changedaddon.network.packet.TransfurSoundsGuiButtonPacket;
+import net.foxyas.changedaddon.network.packet.TransfurSoundsButtonPacket;
 import net.foxyas.changedaddon.util.PlayerUtil;
 import net.foxyas.changedaddon.variant.TransfurSoundsDetails;
 import net.ltxprogrammer.changed.Changed;
@@ -30,12 +30,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class TransfurSoundsGuiScreen extends AbstractRadialScreen<AbstractContainerMenu> {
+public class TransfurSoundsScreen extends AbstractRadialScreen<AbstractContainerMenu> {
 
     private final Player player;
     private final List<Action> actions = new ArrayList<>();
 
-    public TransfurSoundsGuiScreen(TransfurVariantInstance<?> variant) {
+    public TransfurSoundsScreen(TransfurVariantInstance<?> variant) {
         super(
                 new AbstractContainerMenu(MenuType.GENERIC_9x1, 0) {
                     @Override
@@ -220,7 +220,7 @@ public class TransfurSoundsGuiScreen extends AbstractRadialScreen<AbstractContai
 
     protected void sendSoundPacket(TransfurSoundsDetails.TransfurSoundAction action) {
         ChangedAddonMod.PACKET_HANDLER.sendToServer(
-                new TransfurSoundsGuiButtonPacket(action.ordinal())
+                new TransfurSoundsButtonPacket(action.ordinal())
         );
     }
 

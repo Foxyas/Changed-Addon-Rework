@@ -128,8 +128,8 @@ public class CommonMod {
 
         ChangedAddonMod.addNetworkMessage(PatKeyPacket.class, PatKeyPacket::encode, PatKeyPacket::new, PatKeyPacket::handler);
 
-        ChangedAddonMod.addNetworkMessage(TransfurSoundsGuiButtonPacket.class, TransfurSoundsGuiButtonPacket::encode,
-                TransfurSoundsGuiButtonPacket::new, TransfurSoundsGuiButtonPacket::handler);
+        ChangedAddonMod.addNetworkMessage(TransfurSoundsButtonPacket.class, TransfurSoundsButtonPacket::encode,
+                TransfurSoundsButtonPacket::new, TransfurSoundsButtonPacket::handler);
 
         ChangedAddonMod.addNetworkMessage(TurnOffTransfurPacket.class, TurnOffTransfurPacket::encode,
                 TurnOffTransfurPacket::new, TurnOffTransfurPacket::handler);

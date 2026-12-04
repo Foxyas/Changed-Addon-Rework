@@ -15,8 +15,8 @@ import me.shedaniel.rei.api.common.transfer.info.stack.SlotAccessor;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.forge.REIPluginClient;
 import net.foxyas.changedaddon.ChangedAddonMod;
-import net.foxyas.changedaddon.client.gui.CatalyzerGuiScreen;
-import net.foxyas.changedaddon.client.gui.UnifuserGuiScreen;
+import net.foxyas.changedaddon.client.gui.CatalyzerScreen;
+import net.foxyas.changedaddon.client.gui.UnifuserScreen;
 import net.foxyas.changedaddon.enchantment.TransfurAspectEnchantment;
 import net.foxyas.changedaddon.init.ChangedAddonBlocks;
 import net.foxyas.changedaddon.init.ChangedAddonEnchantments;
@@ -68,8 +68,8 @@ public class ChangedAddonReiPlugin implements REIClientPlugin {
 
     @Override
     public void registerScreens(ScreenRegistry registry) {
-        registry.registerContainerClickArea(new Rectangle(75, 34, 29, 18), UnifuserGuiScreen.class, UNIFUSER);
-        registry.registerContainerClickArea(new Rectangle(75, 43, 29, 18), CatalyzerGuiScreen.class, CATALYZER);
+        registry.registerContainerClickArea(new Rectangle(75, 34, 29, 18), UnifuserScreen.class, UNIFUSER);
+        registry.registerContainerClickArea(new Rectangle(75, 43, 29, 18), CatalyzerScreen.class, CATALYZER);
     }
 
     @Override

@@ -24,7 +24,7 @@ import java.util.List;
 import static net.foxyas.changedaddon.client.gui.util.IconsUtils.DUST_ICON_ITEM;
 import static net.foxyas.changedaddon.client.gui.util.IconsUtils.SYRINGE_ICON_ITEM;
 
-public class CatalyzerGuiScreen extends AbstractContainerScreen<CatalyzerGuiMenu> {
+public class CatalyzerScreen extends AbstractContainerScreen<CatalyzerGuiMenu> {
 
     private static final ResourceLocation BACKGROUND_TEXTURE = ResourceLocation.parse("changed_addon:textures/screens/containers/catalyzer_gui.png");
     public static final List<ResourceLocation> EMPTY_ICONS = List.of(SYRINGE_ICON_ITEM, DUST_ICON_ITEM);
@@ -39,7 +39,7 @@ public class CatalyzerGuiScreen extends AbstractContainerScreen<CatalyzerGuiMenu
     private final CatalyzerBlockEntity catalyzer;
     private final BlockPos pos;
 
-    public CatalyzerGuiScreen(CatalyzerGuiMenu container, Inventory inventory, Component text) {
+    public CatalyzerScreen(CatalyzerGuiMenu container, Inventory inventory, Component text) {
         super(container, inventory, text);
         this.level = container.level;
         this.menu = container;
@@ -91,7 +91,7 @@ public class CatalyzerGuiScreen extends AbstractContainerScreen<CatalyzerGuiMenu
         ) {
             @Override
             public void renderWidget(@NotNull GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-                int guiIconsUOffset = CatalyzerGuiScreen.this.imageWidth + 1;
+                int guiIconsUOffset = CatalyzerScreen.this.imageWidth + 1;
                 // If startRecipe is true, use U offset (Green/On), else shift by 5 pixels (Red/Off)
                 int machineStateU = catalyzer.startRecipe ? guiIconsUOffset : guiIconsUOffset + 5;
 

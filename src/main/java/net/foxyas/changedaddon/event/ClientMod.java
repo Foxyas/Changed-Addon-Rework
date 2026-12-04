@@ -34,9 +34,9 @@ public class ClientMod {
         event.enqueueWork(() -> {
             Sheets.addWoodType(ChangedAddonBlocks.LUMINARA_WOOD_TYPE);
 
-            MenuScreens.register(ChangedAddonMenus.CATALYZER_MENU.get(), CatalyzerGuiScreen::new);
-            MenuScreens.register(ChangedAddonMenus.UNIFUSER_MENU.get(), UnifuserGuiScreen::new);
-            MenuScreens.register(ChangedAddonMenus.INFORMANT_MENU.get(), InformantGuiScreen::new);
+            MenuScreens.register(ChangedAddonMenus.CATALYZER_MENU.get(), CatalyzerScreen::new);
+            MenuScreens.register(ChangedAddonMenus.UNIFUSER_MENU.get(), UnifuserScreen::new);
+            MenuScreens.register(ChangedAddonMenus.INFORMANT_MENU.get(), InformantScreen::new);
             MenuScreens.register(ChangedAddonMenus.PROTOTYPE_MENU.get(), PrototypeMenuScreen::new);
             MenuScreens.register(ChangedAddonMenus.MERCHANT_MENU.get(), CustomMerchantScreen::new);
             MenuScreens.register(ChangedAddonMenus.FOXYAS_INVENTORY_MENU.get(), FoxyasInventoryMenuScreen::new);
