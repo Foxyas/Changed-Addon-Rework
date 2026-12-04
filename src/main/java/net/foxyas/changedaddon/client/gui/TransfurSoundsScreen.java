@@ -7,8 +7,7 @@ import net.foxyas.changedaddon.network.ChangedAddonVariables;
 import net.foxyas.changedaddon.network.packet.TransfurSoundsGuiButtonPacket;
 import net.foxyas.changedaddon.util.PlayerUtil;
 import net.foxyas.changedaddon.variant.TransfurSoundsDetails;
-import net.ltxprogrammer.changed.Changed;
-import net.ltxprogrammer.changed.client.gui.AbstractRadialScreen;
+import net.ltxprogrammer.changed.client.gui.VariantRadialScreen;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.util.SingleRunnable;
@@ -30,12 +29,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class TransfurSoundsGuiScreen extends AbstractRadialScreen<AbstractContainerMenu> {
+public class TransfurSoundsScreen extends VariantRadialScreen<AbstractContainerMenu> {
 
     private final Player player;
     private final List<Action> actions = new ArrayList<>();
 
-    public TransfurSoundsGuiScreen(TransfurVariantInstance<?> variant) {
+    public TransfurSoundsScreen(TransfurVariantInstance<?> variant) {
         super(
                 new AbstractContainerMenu(MenuType.GENERIC_9x1, 0) {
                     @Override
@@ -50,9 +49,7 @@ public class TransfurSoundsGuiScreen extends AbstractRadialScreen<AbstractContai
                 },
                 variant.getHost().getInventory(),
                 Component.literal("TransfurSoundsGui"),
-                getColors(variant).background(),
-                getColors(variant).foreground(),
-                variant.getHost()
+                variant
         );
         this.player = variant.getHost();
         populateActions();
@@ -88,11 +85,6 @@ public class TransfurSoundsGuiScreen extends AbstractRadialScreen<AbstractContai
         return ChangedAddonMod.textureLoc("textures/gui/radial/icons/" + path);
     }
 
-    protected ResourceLocation getTextureForSection(int section, boolean selected) {
-        String style = ProcessTransfur.isPlayerNotLatex(player) ? "organic" : "goo";
-        return Changed.modResource("textures/gui/radial/" + style + (selected ? "_selected/" : "/") + section + ".png");
-    }
-
     @Override
     public int getCount() {
         return actions.size();
@@ -107,9 +99,19 @@ public class TransfurSoundsGuiScreen extends AbstractRadialScreen<AbstractContai
         return null;
     }
 
+    /**
+     * The "selected" overlay is used here as a cooldown fill, so no section is ever fully selected.
+     */
+    @Override
+    public boolean isSelected(int section) {
+        return false;
+    }
+
     @Override
     public void renderSectionBackground(GuiGraphics graphics, int section, double x, double y, float partialTicks, int mouseX, int mouseY, float red, float green, float blue) {
-        boolean selected = this.getSectionAt(mouseX, mouseY).filter((index) -> index == section).isPresent();
+        Optional<Integer> hovered = this.getSectionAt(mouseX, mouseY);
+        boolean anyHovered = hovered.isPresent();
+        boolean thisHovered = anyHovered && hovered.get() == section;
 
         boolean onCooldown = false;
         if (section >= 0 && section < actions.size()) {
@@ -120,17 +122,19 @@ public class TransfurSoundsGuiScreen extends AbstractRadialScreen<AbstractContai
         }
 
         float alphaMultiplier = onCooldown ? 0.4F : 1.0F;
-        graphics.setColor(red, green, blue, alphaMultiplier);
+        int u = this.getSectionU(section);
+        int v = this.getSectionV(section);
+        int drawX = (int) x - 32 + this.leftPos - 8;
+        int drawY = (int) y - 32 + this.topPos - 8;
 
-        graphics.blit(getTextureForSection(section, false), (int) x - 32 + this.leftPos, (int) y - 32 + this.topPos, 0.0F, 0.0F, 64, 64, 64, 64);
+        graphics.setColor(red, green, blue, alphaMultiplier);
+        graphics.blit(this.getTextureForSection(section, thisHovered, anyHovered), drawX, drawY, (float) u, (float) v, 80, 80, 320, 160);
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        if (!selected && !ChangedAddonVariables.ofOrDefault(player).isActInCooldown())
+        if (!thisHovered && !ChangedAddonVariables.ofOrDefault(player).isActInCooldown())
             return;
 
         if (section > this.actions.size() - 1) return;
-
-        graphics.setColor(red, green, blue, alphaMultiplier);
 
         float maxCooldown = actions.stream()
                 .mapToInt(action -> {
@@ -145,21 +149,22 @@ public class TransfurSoundsGuiScreen extends AbstractRadialScreen<AbstractContai
 
         float actCooldownPercent = 1f - Mth.clamp((float) ChangedAddonVariables.ofOrDefault(player).actCooldown / maxCooldown, 0, 1);
 
+        // The sprite cell is 80x80 with the 64x64 artwork inset by 8px; fill it from the bottom up.
         int dynamicHeight = (int) (64 * actCooldownPercent);
         int verticalOffset = 64 - dynamicHeight;
 
+        graphics.setColor(red, green, blue, alphaMultiplier);
         graphics.blit(
-                getTextureForSection(section, true),
-                (int) x - 32 + this.leftPos,
-                (int) y - 32 + this.topPos + verticalOffset,
-                0.0F,
-                (float) verticalOffset,
+                this.getTextureForSelectedSection(),
+                drawX + 8,
+                drawY + 8 + verticalOffset,
+                (float) (u + 8),
+                (float) (v + 8 + verticalOffset),
                 64,
                 dynamicHeight,
-                64,
-                64
+                320,
+                160
         );
-
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

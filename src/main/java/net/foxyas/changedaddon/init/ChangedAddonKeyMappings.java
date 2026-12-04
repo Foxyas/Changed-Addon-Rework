@@ -2,7 +2,7 @@ package net.foxyas.changedaddon.init;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.foxyas.changedaddon.ChangedAddonMod;
-import net.foxyas.changedaddon.client.gui.TransfurSoundsGuiScreen;
+import net.foxyas.changedaddon.client.gui.TransfurSoundsScreen;
 import net.foxyas.changedaddon.configuration.ChangedAddonClientConfiguration;
 import net.foxyas.changedaddon.network.ChangedAddonVariables;
 import net.foxyas.changedaddon.network.packet.PatKeyPacket;
@@ -51,7 +51,7 @@ public class ChangedAddonKeyMappings {
                 if (player != null && !player.isDeadOrDying() && !player.isSpectator() && minecraft.screen == null) {
 
                     if (ProcessTransfur.isPlayerTransfurred(player)) {
-                        minecraft.setScreen(new TransfurSoundsGuiScreen(ProcessTransfur.getPlayerTransfurVariant(player)));
+                        minecraft.setScreen(new TransfurSoundsScreen(ProcessTransfur.getPlayerTransfurVariant(player)));
                     } else {
                         ChangedAddonVariables.PlayerVariables vars = ChangedAddonVariables.of(player);
                         if (vars != null && vars.showWarns) {
