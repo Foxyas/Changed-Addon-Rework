@@ -6,7 +6,7 @@
   "pointsPerLevel": 1,
   "titleId": "ability.tree.changed_addon.exp1_passives",
   "variants": [
-    "changed_addon:form_exp1/male",
-    "changed_addon:form_exp1/female"
+    "changed_addon:form_exp1/female",
+    "changed_addon:form_exp1/male"
   ]
 }
