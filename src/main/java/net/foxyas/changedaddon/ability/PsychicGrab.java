@@ -14,7 +14,7 @@ import java.util.function.Function;
 
 public class PsychicGrab extends AbstractAbility<PsychicGrabInstance> {
 
-    public static final Function<Boolean, Set<Integer>> Keys = isMouse -> isMouse ? Set.of(
+    public static final Function<Boolean, Set<Integer>> Keys = isMouse -> !isMouse ? Set.of(
             GLFW.GLFW_KEY_UP,
             GLFW.GLFW_KEY_DOWN,
             GLFW.GLFW_KEY_LEFT,
