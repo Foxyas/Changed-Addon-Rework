@@ -46,6 +46,7 @@
     "entity.changedEntity.DarkLatexWolfPupMixin",
     "entity.changedEntity.LivingEntityChangedEntityMixin",
     "entity.changedEntity.MobChangedEntityMixin",
+    "entity.changedEntity.SuitOwnerFavorMixin",
     "entity.goals.AvoidEntityGoalMixin",
     "entity.goals.ChangedEntityGoalsMixin",
     "entity.goals.MeleeAttackGoalMixin",
@@ -94,7 +95,6 @@
     "defaultRequire": 1
   },
   "client": [
-    "client.ColorDataMixin",
     "client.DeathScreenMixin",
     "client.EventHandlerClientMixin",
     "client.HumanoidModelMixin",
@@ -128,9 +128,7 @@
     "entity.projectiles.GasParticleMixin",
     "entity.variant.ClientTransfurVariantInstanceMixin",
     "entity.variant.LostControl$LocalTransfurVariantInstanceMixin",
-    "mods.changed.AbilityOverlayMixin",
     "mods.changed.AbilityRadialScreenMixin",
-    "mods.changed.AbstractRadialScreenMixin",
     "mods.changed.AccessoryLayerMixin",
     "mods.changed.ChangedClientMixin",
     "mods.changed.ExoskeletonModelAccessor",

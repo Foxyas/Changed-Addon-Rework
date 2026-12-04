@@ -4,7 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.foxyas.changedaddon.entity.bosses.AbstractLuminarcticLeopard;
 import net.foxyas.changedaddon.entity.bosses.AbstractLuminarcticLeopard.GlowState;
-import net.ltxprogrammer.changed.ability.HypnosisAbility;
+import net.ltxprogrammer.changed.ability.KeyReference;
+import net.ltxprogrammer.changed.ability.active.HypnosisAbility;
 import net.ltxprogrammer.changed.client.FormRenderHandler;
 import net.ltxprogrammer.changed.client.renderer.layers.CustomEyesLayer;
 import net.ltxprogrammer.changed.client.renderer.layers.EmissiveBodyLayer;
@@ -36,7 +37,7 @@ public class LuminarcticLeopardsConditionalLayers {
     private static boolean isUsingHypnosis(Player player) {
         var variant = ProcessTransfur.getPlayerTransfurVariant(player);
         if (variant == null) return false;
-        var ability = variant.getSelectedAbility();
+        var ability = variant.getSelectedAbilityInstance(KeyReference.ABILITY);
         return ability != null && ability.ability instanceof HypnosisAbility;
     }
 
@@ -46,7 +47,7 @@ public class LuminarcticLeopardsConditionalLayers {
     private static boolean isHypnosisActive(Player player) {
         var variant = ProcessTransfur.getPlayerTransfurVariant(player);
         if (variant == null) return false;
-        var ability = variant.getSelectedAbility();
+        var ability = variant.getSelectedAbilityInstance(KeyReference.ABILITY);
         return ability != null
                 && ability.ability instanceof HypnosisAbility
                 && ability.getController().getHoldTicks() > 0;

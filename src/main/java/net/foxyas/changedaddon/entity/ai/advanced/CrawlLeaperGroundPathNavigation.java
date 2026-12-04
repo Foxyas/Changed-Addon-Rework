@@ -133,7 +133,8 @@ public class CrawlLeaperGroundPathNavigation extends GroundPathNavigation {
         AABB boxAtTarget = entity.getBoundingBoxForPose(pose).move(targetPosition.subtract(entity.position()));
         AABB checkAt = boxAtTarget.deflate(1.0E-7D);
 
-        return (entity.overridePose == null || entity.overridePose == pose) &&
+        var overridePose = entity.getPoseExtension() != null ? entity.getPoseExtension().getUnderlyingPose() : null;
+        return (overridePose == null || overridePose == pose) &&
                 entity.level.noCollision(entity, checkAt);
     }
 }

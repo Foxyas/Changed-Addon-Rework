@@ -221,7 +221,7 @@ public class SprayItem extends Item {
         } else {
             LatexCoverState originalCover = LatexCoverState.getAt(context.getLevel(), positionToCover);
             SpreadingLatexType spreadingLatexType = (SpreadingLatexType) this.latexType.get();
-            SpreadingLatexType.CoveringBlockEvent event = new SpreadingLatexType.CoveringBlockEvent(spreadingLatexType, originalState, originalState, spreadingLatexType.spreadState(context.getLevel(), positionToCover, spreadingLatexType.sourceCoverState()), positionToCover, context.getLevel());
+            SpreadingLatexType.CoveringBlockEvent event = new SpreadingLatexType.CoveringBlockEvent(spreadingLatexType, originalState, originalState, spreadingLatexType.spreadState(context.getLevel(), positionToCover, spreadingLatexType.sourceCoverState(), 1), positionToCover, context.getLevel());
             spreadingLatexType.defaultCoverBehavior(event);
             if (Changed.postModEvent(event)) {
                 return false;

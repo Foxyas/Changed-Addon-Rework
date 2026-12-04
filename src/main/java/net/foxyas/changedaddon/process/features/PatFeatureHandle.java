@@ -12,7 +12,7 @@ import net.foxyas.changedaddon.network.ChangedAddonVariables.PlayerVariables;
 import net.foxyas.changedaddon.network.packet.PatKeyPacket.PatType;
 import net.foxyas.changedaddon.process.features.ProcessPatFeature.GlobalPatReactionEvent;
 import net.foxyas.changedaddon.util.PlayerUtil;
-import net.ltxprogrammer.changed.ability.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.beast.AbstractDarkLatexWolf;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;

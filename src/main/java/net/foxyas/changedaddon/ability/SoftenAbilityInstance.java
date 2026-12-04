@@ -3,10 +3,11 @@ package net.foxyas.changedaddon.ability;
 import net.foxyas.changedaddon.util.ChangedEntityUtil;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.init.ChangedAbilities;
+import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,7 +23,7 @@ public class SoftenAbilityInstance extends AbstractAbilityInstance {
 
     @Override
     public boolean canUse() {
-        return entity.getSelfVariant() != null && ChangedEntityUtil.isGoo(entity.getEntity());
+        return entity.getSelfVariant() != null && ProcessTransfur.isGoo(entity.getEntity());
     }
 
     @Override
@@ -79,7 +80,7 @@ public class SoftenAbilityInstance extends AbstractAbilityInstance {
             // Traverse down the grab chain
             while (currentEntity != null) {
                 // If we find ANY entity in the chain that is NOT goo, return true
-                if (!ChangedEntityUtil.isGoo(currentEntity)) {
+                if (!ProcessTransfur.isGoo(currentEntity)) {
                     return true;
                 }
 

@@ -1,7 +1,8 @@
 package net.foxyas.changedaddon.network.packet;
 
 import net.foxyas.changedaddon.ability.api.GrabEntityAbilityExtensor;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.KeyReference;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.network.FriendlyByteBuf;
@@ -28,7 +29,7 @@ public record ToggleSafeGrabPacket() {
 
         if (!ProcessTransfur.isPlayerTransfurred(player)) return;
         TransfurVariantInstance<?> tf = ProcessTransfur.getPlayerTransfurVariant(player);
-        if (tf.getSelectedAbility() instanceof GrabEntityAbilityInstance grabEntityAbilityInstance) {
+        if (tf.getSelectedAbilityInstance(KeyReference.ABILITY) instanceof GrabEntityAbilityInstance grabEntityAbilityInstance) {
             if (grabEntityAbilityInstance instanceof GrabEntityAbilityExtensor abilityExtensor) {
                 boolean safeMode = !abilityExtensor.isSafeMode();
                 abilityExtensor.setSafeModeAuthoritative(safeMode);

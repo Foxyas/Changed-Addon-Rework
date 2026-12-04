@@ -12,21 +12,20 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.Optional;
 
-@Mixin(value = WhiteLatexTransportInterface.EventSubscriber.class, remap = false)
-public class WhiteLatexTransportInterfaceMixin {
+@Mixin(value = WhiteLatexTransportInterface.class, remap = false)
+public interface WhiteLatexTransportInterfaceMixin {
 
-
-    @WrapOperation(method = "onPlayerTick", at = @At(value = "INVOKE", target = "Lnet/ltxprogrammer/changed/block/WhiteLatexTransportInterface;isBoundingBoxInWhiteLatex(Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/Optional;"))
-    private static Optional<BlockPos> cancelAutoTravel(LivingEntity entity, Operation<Optional<BlockPos>> original) {
-        Optional<BlockPos> call = original.call(entity);
-        if (call.isPresent()) {
-            BlockPos blockPos = call.get();
-            BlockState blockState = entity.level.getBlockState(blockPos);
-            if (blockState.getBlock() instanceof WhiteLatexCoverBlock) {
-                return Optional.empty();
-            }
-        }
-
-        return call;
-    }
+//    @WrapOperation(method = "handlePlayerTick", at = @At(value = "INVOKE", target = "Lnet/ltxprogrammer/changed/block/WhiteLatexTransportInterface;isBoundingBoxInWhiteLatex(Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/Optional;"))
+//    private static Optional<BlockPos> cancelAutoTravel(LivingEntity entity, Operation<Optional<BlockPos>> original) {
+//        Optional<BlockPos> call = original.call(entity);
+//        if (call.isPresent()) {
+//            BlockPos blockPos = call.get();
+//            BlockState blockState = entity.level.getBlockState(blockPos);
+//            if (blockState.getBlock() instanceof WhiteLatexCoverBlock) {
+//                return Optional.empty();
+//            }
+//        }
+//
+//        return call;
+//    }
 }

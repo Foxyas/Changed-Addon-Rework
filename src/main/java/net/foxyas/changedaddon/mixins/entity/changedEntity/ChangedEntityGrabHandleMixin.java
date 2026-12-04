@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.foxyas.changedaddon.configuration.ChangedAddonServerConfiguration;
 import net.foxyas.changedaddon.entity.ai.goals.abilities.MayCauseGrabDamageGoal;
 import net.foxyas.changedaddon.entity.ai.goals.abilities.MayDropGrabbedEntityGoal;
-import net.foxyas.changedaddon.entity.ai.goals.abilities.MayGrabTargetGoal;
 import net.foxyas.changedaddon.entity.api.IAlphaAbleEntity;
 import net.foxyas.changedaddon.entity.api.IGrabberEntity;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
@@ -12,7 +11,7 @@ import net.foxyas.changedaddon.mixins.abilities.AbilityControllerAccessor;
 import net.foxyas.changedaddon.process.ProcessGrabbyEntities;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.EntityShape;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
@@ -29,19 +28,16 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 // Grab Mixin should only declare IGrabberEntity
 @Mixin(value = ChangedEntity.class, remap = false)
 public abstract class ChangedEntityGrabHandleMixin extends Monster implements IGrabberEntity, IAlphaAbleEntity {
-
-    @Unique
-    protected GrabEntityAbilityInstance grabEntityAbilityInstance = null;
 
     protected ChangedEntityGrabHandleMixin(EntityType<? extends Monster> type, Level pLevel) {
         super(type, pLevel);
@@ -57,7 +53,7 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
     public abstract LivingEntity maybeGetUnderlying();
 
     @Shadow
-    private @Nullable Player underlyingPlayer;
+    public abstract <A extends AbstractAbilityInstance> A getAbilityInstance(AbstractAbility<A> ability);
 
     @Inject(at = @At("TAIL"), method = "<init>")
     // Todo: Remove This in 0.16.0
@@ -69,17 +65,19 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
                     return;
                 }
 
-                List<? extends AbstractAbility<?>> listOfAbilities = this.getSelfVariant().abilities.stream().map((entityTypeFunction -> entityTypeFunction.apply(type))).toList();
+                List<? extends AbstractAbility<?>> listOfAbilities = this.getSelfVariant().getDefaultAbilities().stream().map((Supplier::get)).toList();
                 if (listOfAbilities.contains(ChangedAbilities.GRAB_ENTITY_ABILITY.get())) {
                     this.setCanUseGrab(level.getRandom().nextFloat() <= ChangedAddonServerConfiguration.GRABBY_ENTITIES_SPAWN_CHANCE.get()); // Just for fail-safe
                 }
             }
         }
-
-        if (canEntityGrab(type, level)) {
-            this.grabEntityAbilityInstance = this.makeGrabAbility();
-        }
     }
+
+    @ModifyReturnValue(method = "makeGrabAbility", at = @At("RETURN"))
+    private GrabEntityAbilityInstance modifyDefaultAbilityInstance(GrabEntityAbilityInstance original) {
+        return this.applyModificationOnGrabAbility(original);
+    }
+
 
     @Override
     public void setCanUseGrab(boolean value) {
@@ -93,17 +91,12 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
 
     @Override
     public @Nullable GrabEntityAbilityInstance getGrabAbilityInstance() {
-        return this.grabEntityAbilityInstance;
-    }
-
-    @Override
-    public void setGrabAbilityInstance(GrabEntityAbilityInstance instance) {
-        this.grabEntityAbilityInstance = instance;
+        return this.getAbilityInstance(ChangedAbilities.GRAB_ENTITY_ABILITY.get());
     }
 
     @Override
     public LivingEntity getGrabbedEntity() {
-        return this.grabEntityAbilityInstance != null ? this.grabEntityAbilityInstance.grabbedEntity : null;
+        return this.getGrabAbilityInstance() != null ? this.getGrabAbilityInstance().grabbedEntity : null;
     }
 
     @Override
@@ -125,14 +118,15 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
 
         this.goalSelector.addGoal(10, new MayDropGrabbedEntityGoal(this));
         this.goalSelector.addGoal(10, new MayCauseGrabDamageGoal(this));
+    }
 
-        // Todo: Remove This in 0.16.0
-        this.goalSelector.addGoal(10, new MayGrabTargetGoal(this));
+    @ModifyReturnValue(method = "wantsToGrab", at = @At("RETURN"))
+    public boolean changedaddon$grabHandleWantsToGrab(boolean original, GrabEntityAbilityInstance abilityInstance) {
+        return original || canEntityGrab(this.getType(), this.level());
     }
 
     @Override
     public boolean canEntityGrab(EntityType<?> selfType, Level level) {
-        // Todo: Remove This in 0.16.0
         ChangedEntity self = (ChangedEntity) (Object) this;
         if (!ProcessGrabbyEntities.isAffectedByGrabAbility(self)) {
             return false;
@@ -150,20 +144,6 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
     @Override
     public void baseTick() {
         super.baseTick();
-
-        // Todo: Remove This in 0.16.0
-        if (canEntityGrab(this.getType(), level)) {
-            if (grabEntityAbilityInstance == null) {
-                this.grabEntityAbilityInstance = makeGrabAbility(); // fail-safe
-                return;
-            }
-            if (!this.level.isClientSide()) {
-                if (this.getGrabbedEntity() == null) {
-                    if (this.getGrabCooldown() > 0) this.setGrabCooldown(this.getGrabCooldown() - 1);
-                }
-            }
-            this.mayTickGrabAbility();
-        }
 
         ChangedEntity self = (ChangedEntity) (Object) this;
         if (self.getDimensions(self.getPose()).makeBoundingBox(self.position()) != self.getBoundingBox()) {
@@ -226,13 +206,6 @@ public abstract class ChangedEntityGrabHandleMixin extends Monster implements IG
     public boolean isAbleToGrab() {
         ChangedEntity self = (ChangedEntity) (Object) this;
         return this.canUseGrab() || ProcessGrabbyEntities.isAbleToUseGrab(self);
-    }
-
-    @ModifyReturnValue(method = "getAbilityInstance", at = @At("RETURN"))
-    private <A extends AbstractAbilityInstance> A getAbilityInstanceHook(A original, AbstractAbility<A> ability) {
-        if (canEntityGrab(this.getType(), level) && original == null)
-            return (A) (this.grabEntityAbilityInstance != null && ability == this.grabEntityAbilityInstance.ability ? this.grabEntityAbilityInstance : original);
-        return original;
     }
 
     @Inject(method = "defineSynchedData", at = @At("HEAD"), remap = true)

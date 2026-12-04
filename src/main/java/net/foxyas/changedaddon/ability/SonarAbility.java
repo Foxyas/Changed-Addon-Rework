@@ -5,7 +5,7 @@ import net.foxyas.changedaddon.init.ChangedAddonTransfurVariants;
 import net.foxyas.changedaddon.network.PacketUtil;
 import net.foxyas.changedaddon.network.packet.ClientboundSonarUpdatePacket;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
-import net.ltxprogrammer.changed.ability.SimpleAbility;
+import net.ltxprogrammer.changed.ability.active.SimpleAbility;
 import net.ltxprogrammer.changed.entity.VisionType;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.minecraft.network.chat.Component;

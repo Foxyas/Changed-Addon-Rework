@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.foxyas.changedaddon.ability.api.GrabEntityAbilityExtensor;
 import net.foxyas.changedaddon.init.ChangedAddonSoundEvents;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.init.ChangedAbilities;
@@ -35,7 +35,7 @@ public class GrabEntityPacketMixin {
             method = "lambda$handle$4",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/ltxprogrammer/changed/process/ProcessTransfur;isPlayerNotLatex(Lnet/minecraft/world/entity/player/Player;)Z"
+                    target = "Lnet/ltxprogrammer/changed/process/ProcessTransfur;isNonGoo(Lnet/minecraft/world/entity/LivingEntity;)Z"
             )
     )
     private boolean changedAddon$overrideIsPlayerNotLatex(boolean original) {

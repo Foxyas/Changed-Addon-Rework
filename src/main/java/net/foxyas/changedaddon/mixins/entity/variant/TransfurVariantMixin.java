@@ -11,6 +11,9 @@ import net.foxyas.changedaddon.util.DelayedTask;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
+import net.ltxprogrammer.changed.init.ChangedTags;
+import net.ltxprogrammer.changed.process.ProcessTransfur;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,9 +23,9 @@ public class TransfurVariantMixin {
 
     @ModifyReturnValue(method = "shouldScareVillager", at = @At("RETURN"))
     private static boolean shouldScareVillagersHook(boolean original, ChangedEntity entity, AbstractVillager villager) {
-        if (ChangedEntityUtil.isGoo(entity) && entity.hasEffect(ChangedAddonMobEffects.PACIFIED.get())) {
+        if (ProcessTransfur.isGoo(entity) && entity.hasEffect(ChangedAddonMobEffects.PACIFIED.get())) {
             return false;
-        } else if (ChangedEntityUtil.isGoo(entity) && ChangedEntityExtension.of(entity).isPacified()) {
+        } else if (ProcessTransfur.isGoo(entity) && ChangedEntityExtension.of(entity).isPacified()) {
             return false;
         } else if (entity instanceof ISafeChangedEntity safeChanged) {
             boolean flag = safeChanged.shouldScareVillagers(entity, villager);

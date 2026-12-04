@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 
 public interface IBestiaryEntityData {
 
@@ -75,8 +76,8 @@ public interface IBestiaryEntityData {
 
     default List<AbstractAbility<?>> getAbilities() {
         if (this instanceof ChangedEntity changedEntity) {
-            return changedEntity.getSelfVariant().abilities.stream()
-                    .<AbstractAbility<?>>map((typeFunction) -> typeFunction.apply(changedEntity.getType()))
+            return changedEntity.getSelfVariant().getDefaultAbilities().stream()
+                    .<AbstractAbility<?>>map(Supplier::get)
                     .toList();
         }
 

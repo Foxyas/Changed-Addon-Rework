@@ -125,7 +125,7 @@ public class SyringeWithLitixCammoniaItem extends AbstractSyringeItem {
             if (isOrganic && ChangedAddonVariables.ofOrDefault(player).showWarns) {
                 player.displayClientMessage(Component.literal("For some reason, this seems to have a slowed effect"), true);
             }
-        } else if (ChangedEntityUtil.isGoo(entity)) {
+        } else if (ProcessTransfur.isGoo(entity)) {
             applyUntransfurEffect(player, 400);
         }
 
