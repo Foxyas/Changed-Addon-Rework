@@ -125,6 +125,7 @@ public class HULanguageProvider extends LanguageProvider {
         addAdvancement("grab.hug", "Meleg ölelés", "Adtál valakinek egy meleg ölelést ♥");
         addAdvancement("grab.hug_tight", "Szoros ölelés", "Valakit nagy, meleg, szoros öleléssel fogadtál ♥");
         addAdvancement("transfur_alpha", "A falka élén", "Transzfurálj alfára.");
+        addAdvancement("tiny_alpha", "Zsebalfa", "Transzfurálj kis méretű alfára.");
 
         addAttribute(ChangedAddonAttributes.LATEX_RESISTANCE, "Latexfertőzés");
         addAttributeDescription(ChangedAddonAttributes.LATEX_RESISTANCE, "Befolyásolja, hogy milyen gyorsan romlik az transzfurálásod előrehaladása");
