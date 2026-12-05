@@ -253,6 +253,7 @@ public class ChangedAddonItems {
     public static final RegistryObject<SpawnEggItem> DARK_LATEX_YUFENG_QUEEN_SPAWN_EGG = registerSpawnEgg("dark_latex_yufeng_queen_spawn_egg", ChangedAddonEntities.DARK_LATEX_YUFENG_QUEEN, 0x393939, 0xFAFAFA);
     public static final RegistryObject<SpawnEggItem> LUMINARA_CRYSTAL_BEING_FEMALE_SPAWN_EGG = registerSpawnEgg("luminara_crystal_being_female_spawn_egg", ChangedAddonEntities.LUMINARA_CRYSTAL_BEING_FEMALE, 0x06040a, 0xf7d6f1);
     public static final RegistryObject<SpawnEggItem> LUMINARA_CRYSTAL_BEING_MALE_SPAWN_EGG = registerSpawnEgg("luminara_crystal_being_male_spawn_egg", ChangedAddonEntities.LUMINARA_CRYSTAL_BEING_MALE, 0x06040a, 0xf7d6f1);
+    public static final RegistryObject<SpawnEggItem> PHOENIX_FOX_HYBRID_SPAWN_EGG = registerSpawnEgg("phoenix_fox_hybrid_spawn_egg", ChangedAddonEntities.PHOENIX_FOX_HYBRID, 0x620f0f, 0xc94318);
     // MISC ITEMS
     public static final RegistryObject<Item> DARK_LATEX_COAT = REGISTRY.register("dark_latex_coat",
             () -> new DarkLatexCoatItem(ArmorItem.Type.CHESTPLATE, new Item.Properties()));

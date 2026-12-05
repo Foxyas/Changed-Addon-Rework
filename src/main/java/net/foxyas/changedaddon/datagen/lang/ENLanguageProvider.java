@@ -505,6 +505,7 @@ public class ENLanguageProvider extends LanguageProvider {
         addEntityType(PARTICLE_PROJECTILE, "Light Particle");
         addEntityType(WITHER_PARTICLE_PROJECTILE, "Wither Particle");
         addEntityType(ChangedAddonEntities.LUMINAR_CRYSTAL_SHARD, "Crystal Shard");
+        addEntityFromId(PHOENIX_FOX_HYBRID);
         add(EntityType.VILLAGER.getDescriptionId() + ".changed_addon.scientist", "Scientist");
 
         add("fluid." + modid + ".litix_cammonia_fluid", "Litix Cammonia Fluid");
@@ -792,6 +793,7 @@ public class ENLanguageProvider extends LanguageProvider {
         addItem(DARK_LATEX_YUFENG_QUEEN_SPAWN_EGG, "Dark Latex Yufeng Queen Spawn Egg");
         addItem(LUMINARA_CRYSTAL_BEING_FEMALE_SPAWN_EGG, "Female Luminara Crystal Being Spawn Egg");
         addItem(LUMINARA_CRYSTAL_BEING_MALE_SPAWN_EGG, "Male Luminara Crystal Being Spawn Egg");
+        addItemFromId(PHOENIX_FOX_HYBRID_SPAWN_EGG);
 
         add("key.categories." + modid, "Changed Addon Keybinds");
         addKey(ChangedAddonKeyMappings.OPEN_EXTRA_DETAILS, "Open Transfur Extra");

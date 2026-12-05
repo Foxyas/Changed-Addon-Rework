@@ -7,14 +7,13 @@ import net.foxyas.changedaddon.entity.bosses.*;
 import net.foxyas.changedaddon.entity.partials.SnowLeopardPartialEntity;
 import net.foxyas.changedaddon.entity.projectile.*;
 import net.foxyas.changedaddon.entity.simple.*;
+import net.foxyas.changedaddon.util.EntityRegistrar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraftforge.data.loading.DatagenModLoader;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -24,154 +23,66 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 
 @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ChangedAddonEntities {
 
+    // Order matters: REGISTRY -> ENTITIES -> everything that registers something.
+    public static final DeferredRegister<EntityType<?>> REGISTRY = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ChangedAddonMod.MODID);
+    private static final EntityRegistrar ENTITIES = new EntityRegistrar(REGISTRY);
+
+    // ========================================================== Groups =========================================================== //
+    private static final String PROTOGENS = "protogens";
+    private static final String NO_EXOSKELETON = "no_exoskeleton";
+
     // ========================================================== Datagen ========================================================== //
-    /**
-     * Todo: Make this Class Use HashMaps to make it registration more dynamic
-     * example -> ATTRIBUTES.put(PROTOTYPE, PrototypeEntity::createAttributes);
-     */
+    public static final List<Supplier<EntityType<?>>> LatexEntities = ENTITIES.latexEntities();
+    public static final List<Supplier<EntityType<?>>> LatexEntitiesThatCanUseAccessories = ENTITIES.accessoryEntities();
+    public static final List<Pair<Supplier<EntityType<? extends LivingEntity>>, Supplier<AttributeSupplier.Builder>>> EntitiesWithDefaultAttributes = ENTITIES.attributeEntries();
+    public static final List<Pair<Supplier<EntityType<?>>, Supplier<LootTable.Builder>>> EntitiesWithLoot = ENTITIES.lootEntries();
 
     public static @NotNull List<EntityType<?>> canUseAccessories() {
-        //final List<EntityType<?>> ADDON_CHANGED_ENTITIES = getAddonHumanoidsChangedEntities();
-        //ADDON_CHANGED_ENTITIES.remove(REYN.get());
-        //ADDON_CHANGED_ENTITIES.remove(BUNY.get());
         return getAddonHumanoidsChangedEntities();
     }
 
     public static @NotNull List<EntityType<?>> canUseExoskeleton() {
-        final List<EntityType<?>> addonHumanoidsChangedEntities = getAddonHumanoidsChangedEntities();
-        addonHumanoidsChangedEntities.remove(DARK_LATEX_YUFENG_QUEEN.get());
-        return addonHumanoidsChangedEntities;
+        List<EntityType<?>> entityTypes = getAddonHumanoidsChangedEntities();
+        entityTypes.removeAll(ENTITIES.group(NO_EXOSKELETON));
+        return entityTypes;
     }
 
     public static @NotNull List<EntityType<?>> getProtogensEntities() {
-        final List<EntityType<?>> entityTypes = new ArrayList<>();
-//        entityTypes.removeIf(entityType -> !ForgeRegistries.ENTITY_TYPES.getKey(entityType).getPath().contains("protogen"));
-        entityTypes.add(PROTOGEN_0SENIA0.get());
-        entityTypes.add(PROTOGEN.get());
-        entityTypes.add(BOREALIS_MALE.get());
-        entityTypes.add(BOREALIS_FEMALE.get());
-        return entityTypes;
+        return ENTITIES.group(PROTOGENS);
     }
 
     @Contract(" -> new")
     public static @NotNull List<EntityType<?>> getAddonHumanoidsChangedEntities() {
-        ArrayList<EntityType<?>> entityTypes = new ArrayList<>();
-        LatexEntitiesThatCanUseAccessories.stream().map(Supplier::get)
-                .sorted(Comparator.comparing(entityType -> ForgeRegistries.ENTITY_TYPES.getKey(entityType).getPath()))
-                .forEach(entityTypes::add);
-        return entityTypes;
-    }
-
-    public static final List<Supplier<EntityType<?>>> LatexEntities;
-    public static final List<Supplier<EntityType<?>>> LatexEntitiesThatCanUseAccessories;
-    public static final List<Pair<Supplier<EntityType<? extends LivingEntity>>, Supplier<AttributeSupplier.Builder>>> EntitiesWithDefaultAttributes = new ArrayList<>();
-    public static final List<Pair<Supplier<EntityType<?>>, Supplier<LootTable.Builder>>> EntitiesWithLoot;
-
-    static {
-        if(DatagenModLoader.isRunningDataGen()){
-            LatexEntities = new ArrayList<>();
-            LatexEntitiesThatCanUseAccessories = new ArrayList<>();
-            EntitiesWithLoot = new ArrayList<>();
-        } else {
-            LatexEntities = null;
-            LatexEntitiesThatCanUseAccessories = null;
-            EntitiesWithLoot = null;
-        }
+        return EntityRegistrar.resolveSorted(LatexEntitiesThatCanUseAccessories);
     }
     // ========================================================== /Datagen ========================================================= //
 
-    //Todo: Make this Class a bit less Chaotic
-    public static final DeferredRegister<EntityType<?>> REGISTRY = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ChangedAddonMod.MODID);
-
-    /// Latex Changed Entity Registers
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerChangedEntity(String registryName, EntityType.Builder<T> entityTypeBuilder) {
-        return registerChangedEntity(registryName, entityTypeBuilder, true, true);
+    // Shorthands so declarations below stay readable.
+    private static <T extends LivingEntity> EntityRegistrar.Entry<T> latex(String name, Class<T> type, EntityType.EntityFactory<T> factory) {
+        return ENTITIES.latex(name, type, factory);
     }
 
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerChangedEntity(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean canUseAccessories) {
-        return registerChangedEntity(registryName, entityTypeBuilder, true, canUseAccessories);
+    private static <T extends LivingEntity> EntityRegistrar.Entry<T> organic(String name, Class<T> type, EntityType.EntityFactory<T> factory) {
+        return ENTITIES.organic(name, type, factory);
     }
 
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerChangedEntityWithLoot(String registryName, EntityType.Builder<T> entityTypeBuilder, Supplier<LootTable.Builder> lootDataBuilder) {
-        return registerChangedEntityWithLoot(registryName, entityTypeBuilder, true, true, lootDataBuilder);
+    private static <T extends LivingEntity> EntityRegistrar.Entry<T> latex(String name, EntityType.EntityFactory<T> factory) {
+        return ENTITIES.latex(name, factory);
     }
 
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerChangedEntityWithLoot(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean canUseAccessories, Supplier<LootTable.Builder> lootDataBuilder) {
-        return registerChangedEntityWithLoot(registryName, entityTypeBuilder, true, canUseAccessories, lootDataBuilder);
+    private static <T extends LivingEntity> EntityRegistrar.Entry<T> organic(String name, EntityType.EntityFactory<T> factory) {
+        return ENTITIES.organic(name, factory);
     }
 
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerChangedEntityWithAttributes(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean canUseAccessories, @Nullable Supplier<AttributeSupplier.Builder> builderSupplier) {
-        return registerChangedEntityWithLootAndAttributes(registryName, entityTypeBuilder, true, canUseAccessories, null, builderSupplier);
-    }
-
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerChangedEntityWithLootAndAttributes(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean canUseAccessories, Supplier<LootTable.Builder> lootDataBuilder, @Nullable Supplier<AttributeSupplier.Builder> builderSupplier) {
-        return registerChangedEntityWithLootAndAttributes(registryName, entityTypeBuilder, true, canUseAccessories, lootDataBuilder, builderSupplier);
-    }
-
-    /// Non Latex Changed Entity Registers
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerOrganicChangedEntity(String registryName, EntityType.Builder<T> entityTypeBuilder) {
-        return registerChangedEntity(registryName, entityTypeBuilder, false, true);
-    }
-
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerOrganicChangedEntity(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean canUseAccessories) {
-        return registerChangedEntity(registryName, entityTypeBuilder, false, canUseAccessories);
-    }
-
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerOrganicChangedEntityWithLoot(String registryName, EntityType.Builder<T> entityTypeBuilder, Supplier<LootTable.Builder> lootDataBuilder) {
-        return registerChangedEntityWithLoot(registryName, entityTypeBuilder, false, true, lootDataBuilder);
-    }
-
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerOrganicChangedEntityWithLoot(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean canUseAccessories, Supplier<LootTable.Builder> lootDataBuilder) {
-        return registerChangedEntityWithLoot(registryName, entityTypeBuilder, false, canUseAccessories, lootDataBuilder);
-    }
-
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerOrganicChangedEntityWithAttributes(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean canUseAccessories, @Nullable Supplier<AttributeSupplier.Builder> builderSupplier) {
-        return registerChangedEntityWithLootAndAttributes(registryName, entityTypeBuilder, false, canUseAccessories, null, builderSupplier);
-    }
-
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerOrganicChangedEntityWithLootAndAttributes(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean canUseAccessories, Supplier<LootTable.Builder> lootDataBuilder, @Nullable Supplier<AttributeSupplier.Builder> builderSupplier) {
-        return registerChangedEntityWithLootAndAttributes(registryName, entityTypeBuilder, false, canUseAccessories, lootDataBuilder, builderSupplier);
-    }
-
-    /// Generic/Manual Changed Entity Registers
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerChangedEntity(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean latex, boolean canUseAccessories) {
-        return registerChangedEntityWithLoot(registryName, entityTypeBuilder, latex, canUseAccessories, null);
-    }
-
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerChangedEntityWithLoot(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean latex, boolean canUseAccessories, @Nullable Supplier<LootTable.Builder> lootDataBuilder) {
-        return registerChangedEntityWithLootAndAttributes(registryName, entityTypeBuilder, latex, canUseAccessories, lootDataBuilder, null);
-    }
-
-    private static <T extends LivingEntity> RegistryObject<EntityType<T>> registerChangedEntityWithLootAndAttributes(String registryName, EntityType.Builder<T> entityTypeBuilder, boolean latex, boolean canUseAccessories, @Nullable Supplier<LootTable.Builder> lootDataBuilder, @Nullable Supplier<AttributeSupplier.Builder> builderSupplier) {
-        RegistryObject<EntityType<T>> register = REGISTRY.register(registryName, () -> entityTypeBuilder.build(registryName));
-        if (builderSupplier != null) {
-            EntitiesWithDefaultAttributes.add(Pair.of(register::get, builderSupplier));
-        }
-        if(DatagenModLoader.isRunningDataGen()){
-            if (latex) LatexEntities.add(register::get);
-            if (canUseAccessories) LatexEntitiesThatCanUseAccessories.add(register::get);
-            if (lootDataBuilder != null) EntitiesWithLoot.add(Pair.of(register::get, lootDataBuilder));
-        }
-        return register;
-    }
-
-    // Basic Registers
-    private static <T extends Entity> RegistryObject<EntityType<T>> register(String registryName, EntityType.Builder<T> entityTypeBuilder) {
-        return REGISTRY.register(registryName, () -> entityTypeBuilder.build(registryName));
-    }
-
-    private static <T extends Entity> RegistryObject<EntityType<T>> registerMob(String registryName, EntityType.Builder<T> entityTypeBuilder) {
-        return REGISTRY.register(registryName, () -> entityTypeBuilder.build(registryName));
+    private static <T extends Entity> RegistryObject<EntityType<T>> register(String name, EntityType.Builder<T> builder) {
+        return ENTITIES.simple(name, builder);
     }
 
     // --- PROJECTILES ---
@@ -180,7 +91,6 @@ public class ChangedAddonEntities {
                     .setShouldReceiveVelocityUpdates(true)
                     .clientTrackingRange(64)
                     .updateInterval(1)
-
                     .sized(0.25F, 0.25F));
 
     public static final RegistryObject<EntityType<WitherParticleProjectile>> WITHER_PARTICLE_PROJECTILE = register("wither_particle_projectile",
@@ -188,7 +98,6 @@ public class ChangedAddonEntities {
                     .setShouldReceiveVelocityUpdates(true)
                     .clientTrackingRange(64)
                     .updateInterval(1)
-
                     .sized(0.25F, 0.25F));
 
     public static final RegistryObject<EntityType<LuminarCrystalSpearProjectile>> LUMINAR_CRYSTAL_SPEAR = register("luminar_crystal_spear",
@@ -197,571 +106,440 @@ public class ChangedAddonEntities {
                     .setShouldReceiveVelocityUpdates(true)
                     .setTrackingRange(64)
                     .setUpdateInterval(1)
-
                     .sized(0.5f, 0.5f));
 
     public static final RegistryObject<EntityType<LuminarCrystalShardProjectile>> LUMINAR_CRYSTAL_SHARD = register("luminar_crystal_shard",
             EntityType.Builder.<LuminarCrystalShardProjectile>of(LuminarCrystalShardProjectile::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f));
 
-
     // --- CHANGED ENTITIES ---
-    public static final RegistryObject<EntityType<LatexSnowFoxMaleEntity>> LATEX_SNOW_FOX_MALE = registerChangedEntity("latex_snow_fox_male",
-            EntityType.Builder.<LatexSnowFoxMaleEntity>of(LatexSnowFoxMaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexSnowFoxMaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LatexSnowFoxMaleEntity>> LATEX_SNOW_FOX_MALE =
+            latex("latex_snow_fox_male", LatexSnowFoxMaleEntity.class, LatexSnowFoxMaleEntity::new)
+                    .clientFactory(LatexSnowFoxMaleEntity::new)
+                    .attributes(LatexSnowFoxMaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexSnowFoxFemaleEntity>> LATEX_SNOW_FOX_FEMALE = registerChangedEntity("latex_snow_fox_female",
-            EntityType.Builder.<LatexSnowFoxFemaleEntity>of(LatexSnowFoxFemaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexSnowFoxFemaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LatexSnowFoxFemaleEntity>> LATEX_SNOW_FOX_FEMALE =
+            latex("latex_snow_fox_female", LatexSnowFoxFemaleEntity.class, LatexSnowFoxFemaleEntity::new)
+                    .clientFactory(LatexSnowFoxFemaleEntity::new)
+                    .attributes(LatexSnowFoxFemaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<WhiteFoxEntity>> WHITE_FOX = registerOrganicChangedEntity("white_fox",
-            EntityType.Builder.<WhiteFoxEntity>of(WhiteFoxEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(WhiteFoxEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<WhiteFoxEntity>> WHITE_FOX =
+            organic("white_fox", WhiteFoxEntity.class, WhiteFoxEntity::new)
+                    .clientFactory(WhiteFoxEntity::new)
+                    .attributes(WhiteFoxEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<DazedLatexEntity>> DAZED_LATEX = registerChangedEntity("latex_dazed",
-            EntityType.Builder.of(DazedLatexEntity::new, MobCategory.MONSTER)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<DazedLatexEntity>> DAZED_LATEX =
+            latex("latex_dazed", DazedLatexEntity.class, DazedLatexEntity::new)
+                    .vanillaTracking()
+                    .attributes(DazedLatexEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<BuffDazedLatexEntity>> BUFF_DAZED_LATEX = registerChangedEntityWithLoot("buff_latex_dazed",
-            EntityType.Builder.of(BuffDazedLatexEntity::new, MobCategory.MONSTER)
-                    .sized(0.7f, 1.93f), BuffDazedLatexEntity::getLoot);
+    public static final RegistryObject<EntityType<BuffDazedLatexEntity>> BUFF_DAZED_LATEX =
+            latex("buff_latex_dazed", BuffDazedLatexEntity.class, BuffDazedLatexEntity::new)
+                    .vanillaTracking()
+                    .loot(BuffDazedLatexEntity::getLoot)
+                    .attributes(BuffDazedLatexEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<PuroKindMaleEntity>> PURO_KIND_MALE = registerChangedEntity("puro_kind_male",
-            EntityType.Builder.<PuroKindMaleEntity>of(PuroKindMaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(PuroKindMaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<PuroKindMaleEntity>> PURO_KIND_MALE =
+            latex("puro_kind_male", PuroKindMaleEntity.class, PuroKindMaleEntity::new)
+                    .clientFactory(PuroKindMaleEntity::new)
+                    .attributes(PuroKindMaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<PuroKindFemaleEntity>> PURO_KIND_FEMALE = registerChangedEntity("puro_kind_female",
-            EntityType.Builder.<PuroKindFemaleEntity>of(PuroKindFemaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(PuroKindFemaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<PuroKindFemaleEntity>> PURO_KIND_FEMALE =
+            latex("puro_kind_female", PuroKindFemaleEntity.class, PuroKindFemaleEntity::new)
+                    .clientFactory(PuroKindFemaleEntity::new)
+                    .attributes(PuroKindFemaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<BioSynthSnowLeopardFemaleEntity>> BIOSYNTH_SNOW_LEOPARD_FEMALE = registerChangedEntity("biosynth_snow_leopard_female",
-            EntityType.Builder.<BioSynthSnowLeopardFemaleEntity>of(BioSynthSnowLeopardFemaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(BioSynthSnowLeopardFemaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<BioSynthSnowLeopardFemaleEntity>> BIOSYNTH_SNOW_LEOPARD_FEMALE =
+            latex("biosynth_snow_leopard_female", BioSynthSnowLeopardFemaleEntity.class, BioSynthSnowLeopardFemaleEntity::new)
+                    .clientFactory(BioSynthSnowLeopardFemaleEntity::new)
+                    .attributes(BioSynthSnowLeopardFemaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<BioSynthSnowLeopardMaleEntity>> BIOSYNTH_SNOW_LEOPARD_MALE = registerChangedEntity("biosynth_snow_leopard_male",
-            EntityType.Builder.<BioSynthSnowLeopardMaleEntity>of(BioSynthSnowLeopardMaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(BioSynthSnowLeopardMaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<BioSynthSnowLeopardMaleEntity>> BIOSYNTH_SNOW_LEOPARD_MALE =
+            latex("biosynth_snow_leopard_male", BioSynthSnowLeopardMaleEntity.class, BioSynthSnowLeopardMaleEntity::new)
+                    .clientFactory(BioSynthSnowLeopardMaleEntity::new)
+                    .attributes(BioSynthSnowLeopardMaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<MirrorWhiteTigerEntity>> MIRROR_WHITE_TIGER = registerOrganicChangedEntity("mirror_white_tiger",
-            EntityType.Builder.<MirrorWhiteTigerEntity>of(MirrorWhiteTigerEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(MirrorWhiteTigerEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<MirrorWhiteTigerEntity>> MIRROR_WHITE_TIGER =
+            organic("mirror_white_tiger", MirrorWhiteTigerEntity.class, MirrorWhiteTigerEntity::new)
+                    .clientFactory(MirrorWhiteTigerEntity::new)
+                    .attributes(MirrorWhiteTigerEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<Exp1MaleEntity>> EXP_1_MALE = registerChangedEntity("exp_1_male",
-            EntityType.Builder.<Exp1MaleEntity>of(Exp1MaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(Exp1MaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<Exp1MaleEntity>> EXP_1_MALE =
+            latex("exp_1_male", Exp1MaleEntity.class, Exp1MaleEntity::new)
+                    .clientFactory(Exp1MaleEntity::new)
+                    .attributes(Exp1MaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<Exp1FemaleEntity>> EXP_1_FEMALE = registerChangedEntity("exp_1_female",
-            EntityType.Builder.<Exp1FemaleEntity>of(Exp1FemaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(Exp1FemaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<Exp1FemaleEntity>> EXP_1_FEMALE =
+            latex("exp_1_female", Exp1FemaleEntity.class, Exp1FemaleEntity::new)
+                    .clientFactory(Exp1FemaleEntity::new)
+                    .attributes(Exp1FemaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<Exp2MaleEntity>> EXP_2_MALE = registerChangedEntity("exp_2_male",
-            EntityType.Builder.<Exp2MaleEntity>of(Exp2MaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(Exp2MaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<Exp2MaleEntity>> EXP_2_MALE =
+            latex("exp_2_male", Exp2MaleEntity.class, Exp2MaleEntity::new)
+                    .clientFactory(Exp2MaleEntity::new)
+                    .attributes(Exp2MaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<Exp2FemaleEntity>> EXP_2_FEMALE = registerChangedEntity("exp_2_female",
-            EntityType.Builder.<Exp2FemaleEntity>of(Exp2FemaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(Exp2FemaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<Exp2FemaleEntity>> EXP_2_FEMALE =
+            latex("exp_2_female", Exp2FemaleEntity.class, Exp2FemaleEntity::new)
+                    .clientFactory(Exp2FemaleEntity::new)
+                    .attributes(Exp2FemaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<Exp6Entity>> EXP_6 = registerChangedEntity("exp_6",
-            EntityType.Builder.<Exp6Entity>of(Exp6Entity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(Exp6Entity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<Exp6Entity>> EXP_6 =
+            latex("exp_6", Exp6Entity.class, Exp6Entity::new)
+                    .clientFactory(Exp6Entity::new)
+                    .attributes(Exp6Entity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<Experiment009Entity>> EXPERIMENT_009 = registerChangedEntity("experiment_009",
-            EntityType.Builder.<Experiment009Entity>of(Experiment009Entity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(Experiment009Entity::new)
+    public static final RegistryObject<EntityType<Experiment009Entity>> EXPERIMENT_009 =
+            latex("experiment_009", Experiment009Entity.class, Experiment009Entity::new)
+                    .clientFactory(Experiment009Entity::new)
+                    .velocityUpdates()
                     .fireImmune()
-                    .sized(0.7f, 1.93f));
+                    .attributes(Experiment009Entity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<Experiment009BossEntity>> EXPERIMENT_009_BOSS = registerChangedEntity("experiment_009_boss",
-            EntityType.Builder.<Experiment009BossEntity>of(Experiment009BossEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(Experiment009BossEntity::new)
+    public static final RegistryObject<EntityType<Experiment009BossEntity>> EXPERIMENT_009_BOSS =
+            latex("experiment_009_boss", Experiment009BossEntity.class, Experiment009BossEntity::new)
+                    .clientFactory(Experiment009BossEntity::new)
+                    .velocityUpdates()
                     .fireImmune()
-                    .sized(0.7f, 1.93f));
+                    .attributes(Experiment009BossEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<Experiment10Entity>> EXPERIMENT_10 = registerChangedEntity("experiment_10",
-            EntityType.Builder.<Experiment10Entity>of(Experiment10Entity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(Experiment10Entity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<Experiment10Entity>> EXPERIMENT_10 =
+            latex("experiment_10", Experiment10Entity.class, Experiment10Entity::new)
+                    .clientFactory(Experiment10Entity::new)
+                    .velocityUpdates()
+                    .attributes(Experiment10Entity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<Experiment10BossEntity>> EXPERIMENT_10_BOSS = registerChangedEntity("experiment_10_boss",
-            EntityType.Builder.<Experiment10BossEntity>of(Experiment10BossEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(Experiment10BossEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<Experiment10BossEntity>> EXPERIMENT_10_BOSS =
+            latex("experiment_10_boss", Experiment10BossEntity.class, Experiment10BossEntity::new)
+                    .clientFactory(Experiment10BossEntity::new)
+                    .velocityUpdates()
+                    .attributes(Experiment10BossEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexSnepFeralEntity>> LATEX_FERAL_SNEP = registerChangedEntity("latex_snep_feral",
-            EntityType.Builder.<LatexSnepFeralEntity>of(LatexSnepFeralEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexSnepFeralEntity::new)
-                    .sized(0.6f, 0.7f), false);
+    public static final RegistryObject<EntityType<LatexSnepFeralEntity>> LATEX_FERAL_SNEP =
+            latex("latex_snep_feral", LatexSnepFeralEntity.class, LatexSnepFeralEntity::new)
+                    .clientFactory(LatexSnepFeralEntity::new)
+                    .size(0.6f, 0.7f)
+                    .noAccessories()
+                    .attributes(LatexSnepFeralEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LuminarcticLeopardMaleEntity>> LUMINARCTIC_LEOPARD_MALE = registerChangedEntity("luminarctic_leopard_male",
-            EntityType.Builder.<LuminarcticLeopardMaleEntity>of(LuminarcticLeopardMaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LuminarcticLeopardMaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LuminarcticLeopardMaleEntity>> LUMINARCTIC_LEOPARD_MALE =
+            latex("luminarctic_leopard_male", LuminarcticLeopardMaleEntity.class, LuminarcticLeopardMaleEntity::new)
+                    .clientFactory(LuminarcticLeopardMaleEntity::new)
+                    .attributes(LuminarcticLeopardMaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LuminarcticLeopardFemaleEntity>> LUMINARCTIC_LEOPARD_FEMALE = registerChangedEntity("luminarctic_leopard_female",
-            EntityType.Builder.<LuminarcticLeopardFemaleEntity>of(LuminarcticLeopardFemaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LuminarcticLeopardFemaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LuminarcticLeopardFemaleEntity>> LUMINARCTIC_LEOPARD_FEMALE =
+            latex("luminarctic_leopard_female", LuminarcticLeopardFemaleEntity.class, LuminarcticLeopardFemaleEntity::new)
+                    .clientFactory(LuminarcticLeopardFemaleEntity::new)
+                    .attributes(LuminarcticLeopardFemaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexSquidTigerSharkEntity>> LATEX_SQUID_TIGER_SHARK = registerChangedEntity("latex_squid_tiger_shark",
-            EntityType.Builder.<LatexSquidTigerSharkEntity>of(LatexSquidTigerSharkEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexSquidTigerSharkEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LatexSquidTigerSharkEntity>> LATEX_SQUID_TIGER_SHARK =
+            latex("latex_squid_tiger_shark", LatexSquidTigerSharkEntity.class, LatexSquidTigerSharkEntity::new)
+                    .clientFactory(LatexSquidTigerSharkEntity::new)
+                    .attributes(LatexSquidTigerSharkEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LynxEntity>> LYNX = registerChangedEntity("lynx",
-            EntityType.Builder.<LynxEntity>of(LynxEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LynxEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LynxEntity>> LYNX =
+            latex("lynx", LynxEntity.class, LynxEntity::new)
+                    .clientFactory(LynxEntity::new)
+                    .attributes(LynxEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<FoxtaFoxyEntity>> FOXTA_FOXY = registerOrganicChangedEntity("foxta_foxy",
-            EntityType.Builder.<FoxtaFoxyEntity>of(FoxtaFoxyEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(FoxtaFoxyEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<FoxtaFoxyEntity>> FOXTA_FOXY =
+            organic("foxta_foxy", FoxtaFoxyEntity.class, FoxtaFoxyEntity::new)
+                    .clientFactory(FoxtaFoxyEntity::new)
+                    .attributes(FoxtaFoxyEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<SnepsiLeopardEntity>> SNEPSI_LEOPARD = registerOrganicChangedEntity("snepsi_leopard",
-            EntityType.Builder.<SnepsiLeopardEntity>of(SnepsiLeopardEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(SnepsiLeopardEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<SnepsiLeopardEntity>> SNEPSI_LEOPARD =
+            organic("snepsi_leopard", SnepsiLeopardEntity.class, SnepsiLeopardEntity::new)
+                    .clientFactory(SnepsiLeopardEntity::new)
+                    .attributes(SnepsiLeopardEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexDragonSnowLeopardSharkEntity>> LATEX_DRAGON_SNOW_LEOPARD_SHARK = registerChangedEntity("latex_dragon_snow_leopard_shark",
-            EntityType.Builder.<LatexDragonSnowLeopardSharkEntity>of(LatexDragonSnowLeopardSharkEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexDragonSnowLeopardSharkEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LatexDragonSnowLeopardSharkEntity>> LATEX_DRAGON_SNOW_LEOPARD_SHARK =
+            latex("latex_dragon_snow_leopard_shark", LatexDragonSnowLeopardSharkEntity.class, LatexDragonSnowLeopardSharkEntity::new)
+                    .clientFactory(LatexDragonSnowLeopardSharkEntity::new)
+                    .attributes(LatexDragonSnowLeopardSharkEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<CrystalGasCatMaleEntity>> CRYSTAL_GAS_CAT_MALE = registerChangedEntity("crystal_gas_cat_male",
-            EntityType.Builder.<CrystalGasCatMaleEntity>of(CrystalGasCatMaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(CrystalGasCatMaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<CrystalGasCatMaleEntity>> CRYSTAL_GAS_CAT_MALE =
+            latex("crystal_gas_cat_male", CrystalGasCatMaleEntity.class, CrystalGasCatMaleEntity::new)
+                    .clientFactory(CrystalGasCatMaleEntity::new)
+                    .attributes(CrystalGasCatMaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<CrystalGasCatFemaleEntity>> CRYSTAL_GAS_CAT_FEMALE = registerChangedEntity("crystal_gas_cat_female",
-            EntityType.Builder.<CrystalGasCatFemaleEntity>of(CrystalGasCatFemaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(CrystalGasCatFemaleEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<CrystalGasCatFemaleEntity>> CRYSTAL_GAS_CAT_FEMALE =
+            latex("crystal_gas_cat_female", CrystalGasCatFemaleEntity.class, CrystalGasCatFemaleEntity::new)
+                    .clientFactory(CrystalGasCatFemaleEntity::new)
+                    .attributes(CrystalGasCatFemaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<VoidFoxEntity>> VOID_FOX = registerChangedEntity("void_fox",
-            EntityType.Builder.<VoidFoxEntity>of(VoidFoxEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(VoidFoxEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<VoidFoxEntity>> VOID_FOX =
+            latex("void_fox", VoidFoxEntity.class, VoidFoxEntity::new)
+                    .clientFactory(VoidFoxEntity::new)
+                    .attributes(VoidFoxEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<FengQIWolfEntity>> FENGQI_WOLF = registerOrganicChangedEntity("fengqi_wolf",
-            EntityType.Builder.<FengQIWolfEntity>of(FengQIWolfEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(FengQIWolfEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<FengQIWolfEntity>> FENGQI_WOLF =
+            organic("fengqi_wolf", FengQIWolfEntity.class, FengQIWolfEntity::new)
+                    .clientFactory(FengQIWolfEntity::new)
+                    .attributes(FengQIWolfEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<HaydenFennecFoxEntity>> HAYDEN_FENNEC_FOX = registerOrganicChangedEntity("hayden_fennec_fox",
-            EntityType.Builder.<HaydenFennecFoxEntity>of(HaydenFennecFoxEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(HaydenFennecFoxEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<HaydenFennecFoxEntity>> HAYDEN_FENNEC_FOX =
+            organic("hayden_fennec_fox", HaydenFennecFoxEntity.class, HaydenFennecFoxEntity::new)
+                    .clientFactory(HaydenFennecFoxEntity::new)
+                    .attributes(HaydenFennecFoxEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<SnowLeopardPartialEntity>> SNOW_LEOPARD_PARTIAL = registerChangedEntity("latex_snow_leopard_partial",
-            EntityType.Builder.<SnowLeopardPartialEntity>of(SnowLeopardPartialEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(SnowLeopardPartialEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<SnowLeopardPartialEntity>> SNOW_LEOPARD_PARTIAL =
+            latex("latex_snow_leopard_partial", SnowLeopardPartialEntity.class, SnowLeopardPartialEntity::new)
+                    .clientFactory(SnowLeopardPartialEntity::new)
+                    .attributes(SnowLeopardPartialEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<AvaliEntity>> AVALI = registerOrganicChangedEntity("avali",
-            EntityType.Builder.<AvaliEntity>of(AvaliEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(AvaliEntity::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<AvaliEntity>> AVALI =
+            organic("avali", AvaliEntity.class, AvaliEntity::new)
+                    .clientFactory(AvaliEntity::new)
+                    .clientTracking(10)
+                    .attributes(AvaliEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<AvaliZerGodMasterEntity>> AVALI_ZERGODMASTER = registerChangedEntity("avali_zergodmaster",
-            EntityType.Builder.<AvaliZerGodMasterEntity>of(AvaliZerGodMasterEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(AvaliZerGodMasterEntity::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<AvaliZerGodMasterEntity>> AVALI_ZERGODMASTER =
+            latex("avali_zergodmaster", AvaliZerGodMasterEntity.class, AvaliZerGodMasterEntity::new)
+                    .clientFactory(AvaliZerGodMasterEntity::new)
+                    .clientTracking(10)
+                    .attributes(AvaliEntity::createAttributes) // same as the original: uses AvaliEntity's attributes
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexKitsuneMaleEntity>> LATEX_KITSUNE_MALE = registerChangedEntity("latex_kitsune_male",
-            EntityType.Builder.<LatexKitsuneMaleEntity>of(LatexKitsuneMaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexKitsuneMaleEntity::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LatexKitsuneMaleEntity>> LATEX_KITSUNE_MALE =
+            latex("latex_kitsune_male", LatexKitsuneMaleEntity.class, LatexKitsuneMaleEntity::new)
+                    .clientFactory(LatexKitsuneMaleEntity::new)
+                    .clientTracking(10)
+                    .attributes(LatexKitsuneMaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexKitsuneFemaleEntity>> LATEX_KITSUNE_FEMALE = registerChangedEntity("latex_kitsune_female",
-            EntityType.Builder.<LatexKitsuneFemaleEntity>of(LatexKitsuneFemaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexKitsuneFemaleEntity::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LatexKitsuneFemaleEntity>> LATEX_KITSUNE_FEMALE =
+            latex("latex_kitsune_female", LatexKitsuneFemaleEntity.class, LatexKitsuneFemaleEntity::new)
+                    .clientFactory(LatexKitsuneFemaleEntity::new)
+                    .clientTracking(10)
+                    .attributes(LatexKitsuneFemaleEntity::createAttributes)
+                    .register();
 
+    public static final RegistryObject<EntityType<LatexCalicoCatEntity>> LATEX_CALICO_CAT =
+            latex("latex_calico_cat", LatexCalicoCatEntity.class, LatexCalicoCatEntity::new)
+                    .clientFactory(LatexCalicoCatEntity::new)
+                    .clientTracking(10)
+                    .attributes(LatexCalicoCatEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexCalicoCatEntity>> LATEX_CALICO_CAT = registerChangedEntity("latex_calico_cat",
-            EntityType.Builder.<LatexCalicoCatEntity>of(LatexCalicoCatEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexCalicoCatEntity::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<ProtogenEntity>> PROTOGEN =
+            organic("protogen", ProtogenEntity.class, ProtogenEntity::new)
+                    .clientFactory(ProtogenEntity::new)
+                    .clientTracking(10)
+                    .group(PROTOGENS)
+                    .attributes(ProtogenEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<ProtogenEntity>> PROTOGEN = registerOrganicChangedEntity("protogen",
-            EntityType.Builder.<ProtogenEntity>of(ProtogenEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(ProtogenEntity::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<MongooseEntity>> MONGOOSE =
+            organic("mongoose", MongooseEntity.class, MongooseEntity::new)
+                    .clientFactory(MongooseEntity::new)
+                    .clientTracking(10)
+                    .attributes(MongooseEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<MongooseEntity>> MONGOOSE = registerOrganicChangedEntity("mongoose",
-            EntityType.Builder.<MongooseEntity>of(MongooseEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(MongooseEntity::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LatexWindCatMaleEntity>> LATEX_WIND_CAT_MALE =
+            latex("latex_wind_cat_male", LatexWindCatMaleEntity.class, LatexWindCatMaleEntity::new)
+                    .vanillaTracking()
+                    .clientTracking(10)
+                    .attributes(LatexWindCatMaleEntity::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexWindCatMaleEntity>> LATEX_WIND_CAT_MALE = registerChangedEntity("latex_wind_cat_male",
-            EntityType.Builder.of(LatexWindCatMaleEntity::new, MobCategory.MONSTER)
-                    .clientTrackingRange(10)
-                    .sized(0.7F, 1.93F));
+    public static final RegistryObject<EntityType<LatexWindCatFemaleEntity>> LATEX_WIND_CAT_FEMALE =
+            latex("latex_wind_cat_female", LatexWindCatFemaleEntity.class, LatexWindCatFemaleEntity::new)
+                    .vanillaTracking()
+                    .clientTracking(10)
+                    .attributes(LatexWindCatFemaleEntity::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexWindCatFemaleEntity>> LATEX_WIND_CAT_FEMALE = registerChangedEntity("latex_wind_cat_female",
-            EntityType.Builder.of(LatexWindCatFemaleEntity::new, MobCategory.MONSTER)
-                    .clientTrackingRange(10)
-                    .sized(0.7F, 1.93F));
+    public static final RegistryObject<EntityType<LatexWhiteSnowLeopardMale>> LATEX_WHITE_SNOW_LEOPARD_MALE =
+            latex("latex_white_snow_leopard_male", LatexWhiteSnowLeopardMale.class, LatexWhiteSnowLeopardMale::new)
+                    .vanillaTracking()
+                    .clientTracking(10)
+                    .attributes(LatexWhiteSnowLeopardMale::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexWhiteSnowLeopardMale>> LATEX_WHITE_SNOW_LEOPARD_MALE = registerChangedEntity("latex_white_snow_leopard_male",
-            EntityType.Builder.of(LatexWhiteSnowLeopardMale::new, MobCategory.MONSTER)
-                    .clientTrackingRange(10)
-                    .sized(0.7F, 1.93F));
+    public static final RegistryObject<EntityType<LatexWhiteSnowLeopardFemale>> LATEX_WHITE_SNOW_LEOPARD_FEMALE =
+            latex("latex_white_snow_leopard_female", LatexWhiteSnowLeopardFemale.class, LatexWhiteSnowLeopardFemale::new)
+                    .vanillaTracking()
+                    .clientTracking(10)
+                    .attributes(LatexWhiteSnowLeopardFemale::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexWhiteSnowLeopardFemale>> LATEX_WHITE_SNOW_LEOPARD_FEMALE = registerChangedEntity("latex_white_snow_leopard_female",
-            EntityType.Builder.of(LatexWhiteSnowLeopardFemale::new, MobCategory.MONSTER)
-                    .clientTrackingRange(10)
-                    .sized(0.7F, 1.93F));
+    public static final RegistryObject<EntityType<LatexCheetahFemale>> LATEX_CHEETAH_FEMALE =
+            latex("latex_cheetah_female", LatexCheetahFemale.class, LatexCheetahFemale::new)
+                    .vanillaTracking()
+                    .clientTracking(10)
+                    .attributes(LatexCheetahFemale::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexCheetahFemale>> LATEX_CHEETAH_FEMALE = registerChangedEntity("latex_cheetah_female",
-            EntityType.Builder.of(LatexCheetahFemale::new, MobCategory.MONSTER)
-                    .clientTrackingRange(10)
-                    .sized(0.7F, 1.93F));
+    public static final RegistryObject<EntityType<LatexCheetahMale>> LATEX_CHEETAH_MALE =
+            latex("latex_cheetah_male", LatexCheetahMale.class, LatexCheetahMale::new)
+                    .vanillaTracking()
+                    .clientTracking(10)
+                    .attributes(LatexCheetahMale::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexCheetahMale>> LATEX_CHEETAH_MALE = registerChangedEntity("latex_cheetah_male",
-            EntityType.Builder.of(LatexCheetahMale::new, MobCategory.MONSTER)
-                    .clientTrackingRange(10)
-                    .sized(0.7F, 1.93F));
+    public static final RegistryObject<EntityType<LuminaraFlowerBeastEntity>> LUMINARA_FLOWER_BEAST =
+            organic("luminara_flower_beast", LuminaraFlowerBeastEntity.class, LuminaraFlowerBeastEntity::new)
+                    .vanillaTracking()
+                    .clientTracking(10)
+                    .attributes(LuminaraFlowerBeastEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LuminaraFlowerBeastEntity>> LUMINARA_FLOWER_BEAST = registerOrganicChangedEntity("luminara_flower_beast",
-            EntityType.Builder.<LuminaraFlowerBeastEntity>of(LuminaraFlowerBeastEntity::new, MobCategory.MONSTER)
-                    .clientTrackingRange(10)
-                    .sized(0.7F, 1.93F));
+    public static final RegistryObject<EntityType<DarkLatexYufengQueenEntity>> DARK_LATEX_YUFENG_QUEEN =
+            latex("dark_latex_yufeng_queen", DarkLatexYufengQueenEntity.class, DarkLatexYufengQueenEntity::new)
+                    .vanillaTracking()
+                    .trackingRange(64)
+                    .size(0.91F, 2.6F) // 0.7F * 1.3F, 2F * 1.3F
+                    .group(NO_EXOSKELETON)
+                    .attributes(DarkLatexYufengQueenEntity::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<DarkLatexYufengQueenEntity>> DARK_LATEX_YUFENG_QUEEN = registerChangedEntity("dark_latex_yufeng_queen",
-            EntityType.Builder.of(DarkLatexYufengQueenEntity::new, MobCategory.MONSTER)
-                    .setTrackingRange(64)
-                    .sized(0.91F, 2.6F)); // 0.7F *1.3F, 2F *1.3F
+    public static final RegistryObject<EntityType<FemaleLuminaraCrystalBeing>> LUMINARA_CRYSTAL_BEING_FEMALE =
+            latex("luminara_crystal_being_female", FemaleLuminaraCrystalBeing.class, FemaleLuminaraCrystalBeing::new)
+                    .vanillaTracking()
+                    .attributes(FemaleLuminaraCrystalBeing::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<FemaleLuminaraCrystalBeing>> LUMINARA_CRYSTAL_BEING_FEMALE = registerChangedEntity("luminara_crystal_being_female",
-            EntityType.Builder.of(FemaleLuminaraCrystalBeing::new, MobCategory.MONSTER)
-                    .sized(0.7f, 1.93f));
-
-    public static final RegistryObject<EntityType<MaleLuminaraCrystalBeing>> LUMINARA_CRYSTAL_BEING_MALE = registerChangedEntity("luminara_crystal_being_male",
-            EntityType.Builder.of(MaleLuminaraCrystalBeing::new, MobCategory.MONSTER)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<MaleLuminaraCrystalBeing>> LUMINARA_CRYSTAL_BEING_MALE =
+            latex("luminara_crystal_being_male", MaleLuminaraCrystalBeing.class, MaleLuminaraCrystalBeing::new)
+                    .vanillaTracking()
+                    .attributes(MaleLuminaraCrystalBeing::createLatexAttributes)
+                    .register();
 
     /// OCs
 
-    public static final RegistryObject<EntityType<BorealisMaleEntity>> BOREALIS_MALE = registerOrganicChangedEntity("borealis_male",
-            EntityType.Builder.<BorealisMaleEntity>of(BorealisMaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(BorealisMaleEntity::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<BorealisMaleEntity>> BOREALIS_MALE =
+            organic("borealis_male", BorealisMaleEntity.class, BorealisMaleEntity::new)
+                    .clientFactory(BorealisMaleEntity::new)
+                    .clientTracking(10)
+                    .group(PROTOGENS)
+                    .attributes(BorealisMaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<BorealisFemaleEntity>> BOREALIS_FEMALE = registerOrganicChangedEntity("borealis_female",
-            EntityType.Builder.<BorealisFemaleEntity>of(BorealisFemaleEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(BorealisFemaleEntity::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<BorealisFemaleEntity>> BOREALIS_FEMALE =
+            organic("borealis_female", BorealisFemaleEntity.class, BorealisFemaleEntity::new)
+                    .clientFactory(BorealisFemaleEntity::new)
+                    .clientTracking(10)
+                    .group(PROTOGENS)
+                    .attributes(BorealisFemaleEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<BlueLizard>> BLUE_LIZARD = registerOrganicChangedEntity("blue_lizard",
-            EntityType.Builder.<BlueLizard>of(BlueLizard::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(BlueLizard::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<BlueLizard>> BLUE_LIZARD =
+            organic("blue_lizard", BlueLizard.class, BlueLizard::new)
+                    .clientFactory(BlueLizard::new)
+                    .clientTracking(10)
+                    .attributes(BlueLizard::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<BagelEntity>> BAGEL = registerOrganicChangedEntity("bagel",
-            EntityType.Builder.<BagelEntity>of(BagelEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(BagelEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<BagelEntity>> BAGEL =
+            organic("bagel", BagelEntity.class, BagelEntity::new)
+                    .clientFactory(BagelEntity::new)
+                    .attributes(BagelEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<BunyEntity>> BUNY = registerOrganicChangedEntity("buny",
-            EntityType.Builder.<BunyEntity>of(BunyEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(BunyEntity::new)
-                    .sized(0.7f, 1.93f), false);
+    public static final RegistryObject<EntityType<BunyEntity>> BUNY =
+            organic("buny", BunyEntity.class, BunyEntity::new)
+                    .clientFactory(BunyEntity::new)
+                    .noAccessories()
+                    .attributes(BunyEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<WolfyEntity>> WOLFY = registerChangedEntity("wolfy",
-            EntityType.Builder.<WolfyEntity>of(WolfyEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(WolfyEntity::new)
+    public static final RegistryObject<EntityType<WolfyEntity>> WOLFY =
+            latex("wolfy", WolfyEntity.class, WolfyEntity::new)
+                    .clientFactory(WolfyEntity::new)
                     .fireImmune()
-                    .sized(0.7f, 1.93f));
+                    .attributes(WolfyEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<ReynEntity>> REYN = registerOrganicChangedEntity("reyn",
-            EntityType.Builder.<ReynEntity>of(ReynEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(ReynEntity::new)
-                    .sized(0.7f, 1.93f), false);
+    public static final RegistryObject<EntityType<ReynEntity>> REYN =
+            organic("reyn", ReynEntity.class, ReynEntity::new)
+                    .clientFactory(ReynEntity::new)
+                    .noAccessories()
+                    .attributes(ReynEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<PinkCyanSkunkEntity>> PINK_CYAN_SKUNK = registerOrganicChangedEntity("pink_cyan_skunk",
-            EntityType.Builder.of(PinkCyanSkunkEntity::new, MobCategory.MONSTER)
-                    .clientTrackingRange(10)
-                    .sized(0.7F, 1.93F));
+    public static final RegistryObject<EntityType<PinkCyanSkunkEntity>> PINK_CYAN_SKUNK =
+            organic("pink_cyan_skunk", PinkCyanSkunkEntity.class, PinkCyanSkunkEntity::new)
+                    .vanillaTracking()
+                    .clientTracking(10)
+                    .attributes(PinkCyanSkunkEntity::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<Protogen0senia0Entity>> PROTOGEN_0SENIA0 = registerOrganicChangedEntity("protogen_0senia0",
-            EntityType.Builder.<Protogen0senia0Entity>of(Protogen0senia0Entity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(Protogen0senia0Entity::new)
-                    .clientTrackingRange(10)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<Protogen0senia0Entity>> PROTOGEN_0SENIA0 =
+            organic("protogen_0senia0", Protogen0senia0Entity.class, Protogen0senia0Entity::new)
+                    .clientFactory(Protogen0senia0Entity::new)
+                    .clientTracking(10)
+                    .group(PROTOGENS)
+                    .attributes(Protogen0senia0Entity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexKaylaSharkEntity>> LATEX_KAYLA_SHARK = registerChangedEntityWithLoot("latex_kayla_shark",
-            EntityType.Builder.<LatexKaylaSharkEntity>of(LatexKaylaSharkEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexKaylaSharkEntity::new)
-                    .sized(0.7f, 1.93f), LatexKaylaSharkEntity::getLoot
-    );
+    public static final RegistryObject<EntityType<LatexKaylaSharkEntity>> LATEX_KAYLA_SHARK =
+            latex("latex_kayla_shark", LatexKaylaSharkEntity.class, LatexKaylaSharkEntity::new)
+                    .clientFactory(LatexKaylaSharkEntity::new)
+                    .loot(LatexKaylaSharkEntity::getLoot)
+                    .attributes(LatexKaylaSharkEntity::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<PrototypeEntity>> PROTOTYPE = registerOrganicChangedEntity("prototype",
-            EntityType.Builder.of(PrototypeEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<PrototypeEntity>> PROTOTYPE =
+            organic("prototype", PrototypeEntity.class, PrototypeEntity::new)
+                    .attributes(PrototypeEntity::createAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexSnowFoxFoxyasEntity>> LATEX_SNOW_FOX_FOXYAS = registerChangedEntity("latex_snow_fox_foxyas",
-            EntityType.Builder.<LatexSnowFoxFoxyasEntity>of(LatexSnowFoxFoxyasEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexSnowFoxFoxyasEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<LatexSnowFoxFoxyasEntity>> LATEX_SNOW_FOX_FOXYAS =
+            latex("latex_snow_fox_foxyas", LatexSnowFoxFoxyasEntity.class, LatexSnowFoxFoxyasEntity::new)
+                    .clientFactory(LatexSnowFoxFoxyasEntity::new)
+                    .attributes(LatexSnowFoxFoxyasEntity::createAttributes)
+                    .register();
 
+    public static final RegistryObject<EntityType<LatexBorderCollieEntity>> LATEX_BORDER_COLLIE =
+            latex("latex_border_collie", LatexBorderCollieEntity.class, LatexBorderCollieEntity::new)
+                    .clientFactory(LatexBorderCollieEntity::new)
+                    .attributes(LatexBorderCollieEntity::createLatexAttributes)
+                    .register();
 
-    public static final RegistryObject<EntityType<LatexBorderCollieEntity>> LATEX_BORDER_COLLIE = registerChangedEntity("latex_border_collie",
-            EntityType.Builder.<LatexBorderCollieEntity>of(LatexBorderCollieEntity::new, MobCategory.MONSTER)
-                    .setShouldReceiveVelocityUpdates(true)
-                    .setTrackingRange(64)
-                    .setUpdateInterval(3)
-                    .setCustomClientFactory(LatexBorderCollieEntity::new)
-                    .sized(0.7f, 1.93f));
+    public static final RegistryObject<EntityType<PhoenixFoxHybridEntity>> PHOENIX_FOX_HYBRID =
+            organic("phoenix_fox_hybrid", PhoenixFoxHybridEntity.class, PhoenixFoxHybridEntity::new)
+                    .clientFactory(PhoenixFoxHybridEntity::new)
+                    .attributes(PhoenixFoxHybridEntity::createLatexAttributes)
+                    .register();
 
     @SubscribeEvent
     public static void registerAttributes(@NotNull EntityAttributeCreationEvent event) {
-
-        for (Pair<Supplier<EntityType<? extends LivingEntity>>, Supplier<AttributeSupplier.Builder>> entitiesWithDefaultAttribute : EntitiesWithDefaultAttributes) {
-            Supplier<EntityType<? extends LivingEntity>> entityTypeSupplier = entitiesWithDefaultAttribute.getFirst();
-            if (DefaultAttributes.hasSupplier(entityTypeSupplier.get())) {
-                continue;
-            } else {
-                Supplier<AttributeSupplier.Builder> second = entitiesWithDefaultAttribute.getSecond();
-                event.put(entityTypeSupplier.get(), second.get().build());
-            }
-        }
-
-
-        event.put(PROTOTYPE.get(), PrototypeEntity.createAttributes().build());
-        event.put(LATEX_SNOW_FOX_FOXYAS.get(), LatexSnowFoxFoxyasEntity.createAttributes().build());
-        event.put(LATEX_SNOW_FOX_MALE.get(), LatexSnowFoxMaleEntity.createAttributes().build());
-        event.put(WHITE_FOX.get(), WhiteFoxEntity.createAttributes().build());
-        event.put(LATEX_SNOW_FOX_FEMALE.get(), LatexSnowFoxFemaleEntity.createAttributes().build());
-        event.put(DAZED_LATEX.get(), DazedLatexEntity.createAttributes().build());
-        event.put(BUFF_DAZED_LATEX.get(), BuffDazedLatexEntity.createAttributes().build());
-        event.put(PURO_KIND_MALE.get(), PuroKindMaleEntity.createAttributes().build());
-        event.put(PURO_KIND_FEMALE.get(), PuroKindFemaleEntity.createAttributes().build());
-        event.put(BUNY.get(), BunyEntity.createAttributes().build());
-        event.put(BIOSYNTH_SNOW_LEOPARD_FEMALE.get(), BioSynthSnowLeopardFemaleEntity.createAttributes().build());
-        event.put(EXPERIMENT_009.get(), Experiment009Entity.createAttributes().build());
-        event.put(MIRROR_WHITE_TIGER.get(), MirrorWhiteTigerEntity.createAttributes().build());
-        event.put(BIOSYNTH_SNOW_LEOPARD_MALE.get(), BioSynthSnowLeopardMaleEntity.createAttributes().build());
-        event.put(EXPERIMENT_10.get(), Experiment10Entity.createAttributes().build());
-        event.put(EXP_2_MALE.get(), Exp2MaleEntity.createAttributes().build());
-        event.put(EXP_2_FEMALE.get(), Exp2FemaleEntity.createAttributes().build());
-        event.put(WOLFY.get(), WolfyEntity.createAttributes().build());
-        event.put(EXP_6.get(), Exp6Entity.createAttributes().build());
-        event.put(REYN.get(), ReynEntity.createAttributes().build());
-        event.put(EXPERIMENT_009_BOSS.get(), Experiment009BossEntity.createAttributes().build());
-        event.put(EXPERIMENT_10_BOSS.get(), Experiment10BossEntity.createAttributes().build());
-        event.put(EXP_1_MALE.get(), Exp1MaleEntity.createAttributes().build());
-        event.put(EXP_1_FEMALE.get(), Exp1FemaleEntity.createAttributes().build());
-        event.put(LATEX_FERAL_SNEP.get(), LatexSnepFeralEntity.createAttributes().build());
-        event.put(LUMINARCTIC_LEOPARD_MALE.get(), LuminarcticLeopardMaleEntity.createAttributes().build());
-        event.put(LUMINARCTIC_LEOPARD_FEMALE.get(), LuminarcticLeopardFemaleEntity.createAttributes().build());
-        event.put(LATEX_SQUID_TIGER_SHARK.get(), LatexSquidTigerSharkEntity.createAttributes().build());
-        event.put(LYNX.get(), LynxEntity.createAttributes().build());
-        event.put(FOXTA_FOXY.get(), FoxtaFoxyEntity.createAttributes().build());
-        event.put(SNEPSI_LEOPARD.get(), SnepsiLeopardEntity.createAttributes().build());
-        event.put(BAGEL.get(), BagelEntity.createAttributes().build());
-        event.put(LATEX_DRAGON_SNOW_LEOPARD_SHARK.get(), LatexDragonSnowLeopardSharkEntity.createAttributes().build());
-        event.put(CRYSTAL_GAS_CAT_MALE.get(), CrystalGasCatMaleEntity.createAttributes().build());
-        event.put(CRYSTAL_GAS_CAT_FEMALE.get(), CrystalGasCatFemaleEntity.createAttributes().build());
-        event.put(VOID_FOX.get(), VoidFoxEntity.createAttributes().build());
-        event.put(FENGQI_WOLF.get(), FengQIWolfEntity.createAttributes().build());
-        event.put(HAYDEN_FENNEC_FOX.get(), HaydenFennecFoxEntity.createAttributes().build());
-        event.put(SNOW_LEOPARD_PARTIAL.get(), SnowLeopardPartialEntity.createAttributes().build());
-        event.put(BLUE_LIZARD.get(), BlueLizard.createAttributes().build());
-        event.put(AVALI.get(), AvaliEntity.createAttributes().build());
-        event.put(AVALI_ZERGODMASTER.get(), AvaliEntity.createAttributes().build());
-        event.put(LATEX_KITSUNE_MALE.get(), LatexKitsuneMaleEntity.createAttributes().build());
-        event.put(LATEX_KITSUNE_FEMALE.get(), LatexKitsuneFemaleEntity.createAttributes().build());
-        event.put(LATEX_CALICO_CAT.get(), LatexCalicoCatEntity.createAttributes().build());
-        event.put(PROTOGEN.get(), ProtogenEntity.createAttributes().build());
-        event.put(MONGOOSE.get(), MongooseEntity.createAttributes().build());
-        event.put(BOREALIS_MALE.get(), BorealisMaleEntity.createAttributes().build());
-        event.put(BOREALIS_FEMALE.get(), BorealisFemaleEntity.createAttributes().build());
-        event.put(PINK_CYAN_SKUNK.get(), PinkCyanSkunkEntity.createLatexAttributes().build());
-        event.put(LATEX_WIND_CAT_FEMALE.get(), LatexWindCatFemaleEntity.createLatexAttributes().build());
-        event.put(LATEX_WIND_CAT_MALE.get(), LatexWindCatMaleEntity.createLatexAttributes().build());
-        event.put(LATEX_WHITE_SNOW_LEOPARD_MALE.get(), LatexWhiteSnowLeopardMale.createLatexAttributes().build());
-        event.put(LATEX_WHITE_SNOW_LEOPARD_FEMALE.get(), LatexWhiteSnowLeopardFemale.createLatexAttributes().build());
-        event.put(LATEX_CHEETAH_MALE.get(), LatexCheetahMale.createLatexAttributes().build());
-        event.put(LATEX_CHEETAH_FEMALE.get(), LatexCheetahFemale.createLatexAttributes().build());
-        event.put(LUMINARA_FLOWER_BEAST.get(), LuminaraFlowerBeastEntity.createAttributes().build());
-        event.put(PROTOGEN_0SENIA0.get(), Protogen0senia0Entity.createAttributes().build());
-        event.put(LATEX_KAYLA_SHARK.get(), LatexKaylaSharkEntity.createLatexAttributes().build());
-        event.put(LATEX_BORDER_COLLIE.get(), LatexBorderCollieEntity.createLatexAttributes().build());
-        event.put(DARK_LATEX_YUFENG_QUEEN.get(), DarkLatexYufengQueenEntity.createLatexAttributes().build());
-        event.put(LUMINARA_CRYSTAL_BEING_FEMALE.get(), FemaleLuminaraCrystalBeing.createLatexAttributes().build());
-        event.put(LUMINARA_CRYSTAL_BEING_MALE.get(), MaleLuminaraCrystalBeing.createLatexAttributes().build());
+        ENTITIES.registerAttributes(event);
     }
 
     @SubscribeEvent

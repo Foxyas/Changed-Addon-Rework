@@ -485,6 +485,12 @@ public class ChangedAddonTransfurVariants {
                     .scares(List.of(Creeper.class))
                     .sound(ChangedSounds.TRANSFUR_BY_LATEX.get().getLocation()));
 
+    public static final RegistryObject<TransfurVariant<PhoenixFoxHybridEntity>> PHOENIX_FOX_HYBRID = register("form_phoenix_fox_hybrid",
+            TransfurVariant.Builder.of(ChangedAddonEntities.PHOENIX_FOX_HYBRID)
+                    .addAbility(ChangedAbilities.TOGGLE_NIGHT_VISION)
+                    .addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY)
+                    .nightVision());
+
     // ======================================================== Experiments ======================================================== //
     public static final RegistryObject<TransfurVariant<Exp1MaleEntity>> EXP1_MALE = register("form_exp1/male",
             () -> TransfurVariant.Builder.of(ChangedAddonEntities.EXP_1_MALE)
