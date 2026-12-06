@@ -115,7 +115,7 @@ public final class TransfurVariantRegistrar {
         }
 
         /** add an ability using a util like method direct into the builder.*/
-        public Entry<T> addAbility(Supplier<AbstractAbility<?>> abilitySupplier) {
+        public Entry<T> addAbility(Supplier<? extends AbstractAbility<?>> abilitySupplier) {
             this.configure(b -> b.addAbility(abilitySupplier));
             return this;
         }
