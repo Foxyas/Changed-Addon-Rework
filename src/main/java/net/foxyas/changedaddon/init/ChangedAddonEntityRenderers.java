@@ -79,6 +79,7 @@ public class ChangedAddonEntityRenderers {
         event.registerEntityRenderer(ChangedAddonEntities.DARK_LATEX_YUFENG_QUEEN.get(), DarkLatexYufengQueenRenderer::new);
         event.registerEntityRenderer(ChangedAddonEntities.LUMINARA_CRYSTAL_BEING_FEMALE.get(), FemaleLuminaraCrystalBeingRenderer::new);
         event.registerEntityRenderer(ChangedAddonEntities.LUMINARA_CRYSTAL_BEING_MALE.get(), MaleLuminaraCrystalBeingRenderer::new);
+        event.registerEntityRenderer(ChangedAddonEntities.PHOENIX_FOX_HYBRID.get(), PhoenixFoxHybridRenderer::new);
 
         // --- MONSTER/MOB ENTITIES ---
         event.registerEntityRenderer(ChangedAddonEntities.PROTOTYPE.get(), PrototypeRenderer::new);

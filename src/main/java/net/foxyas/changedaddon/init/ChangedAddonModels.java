@@ -107,6 +107,7 @@ public class ChangedAddonModels {
         event.registerLayerDefinition(LatexSnowFoxFoxyasModel.LAYER_LOCATION, LatexSnowFoxFoxyasModel::createBodyLayer);
         event.registerLayerDefinition(LatexBorderCollieModel.LAYER_LOCATION, LatexBorderCollieModel::createBodyLayer);
         event.registerLayerDefinition(DarkLatexYufengQueenModel.LAYER_LOCATION, DarkLatexYufengQueenModel::createBodyLayer);
+        event.registerLayerDefinition(PhoenixFoxHybridModel.LAYER_LOCATION, PhoenixFoxHybridModel::createBodyLayer);
 
 
         // --- PROJECTILES ENTITIES MODELS ---

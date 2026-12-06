@@ -96,7 +96,7 @@ public class ChangedAddonMod {
     }
 
     public static String resourceLocString(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MODID, path).toString();
+        return resourceLoc(path).toString();
     }
 
     public static ResourceLocation texLoc(String path) {
