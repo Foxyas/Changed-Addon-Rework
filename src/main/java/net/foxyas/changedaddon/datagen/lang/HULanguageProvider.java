@@ -505,6 +505,7 @@ public class HULanguageProvider extends LanguageProvider {
         addEntityType(PARTICLE_PROJECTILE, "Fényrészecske");
         addEntityType(WITHER_PARTICLE_PROJECTILE, "Sorvadás részecskéje");
         addEntityType(ChangedAddonEntities.LUMINAR_CRYSTAL_SHARD, "Kristályszilánk");
+        addEntityType(PHOENIX_FOX_HYBRID, "Főnix-róka hibrid");
         add(EntityType.VILLAGER.getDescriptionId() + ".changed_addon.scientist", "Tudós");
 
         add("fluid." + modid + ".litix_cammonia_fluid", "Folyékony litix-kammónia");
@@ -807,6 +808,7 @@ public class HULanguageProvider extends LanguageProvider {
         addItem(DARK_LATEX_YUFENG_QUEEN_SPAWN_EGG, "Sötét latex jüfeng királynőt idéző tojás");
         addItem(LUMINARA_CRYSTAL_BEING_FEMALE_SPAWN_EGG, "Nőstény fénykristály lényt idéző tojás");
         addItem(LUMINARA_CRYSTAL_BEING_MALE_SPAWN_EGG, "Hím fénykristály lényt idéző tojás");
+        addItem(PHOENIX_FOX_HYBRID_SPAWN_EGG, "Főnix-róka hibridet idéző tojás");
 
         add("key.categories." + modid, "Changed Addon key bindek");
         addKey(ChangedAddonKeyMappings.OPEN_EXTRA_DETAILS, "Transzfuráltak többleteinek nyitása");
