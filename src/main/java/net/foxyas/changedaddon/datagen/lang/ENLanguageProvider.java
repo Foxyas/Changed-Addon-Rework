@@ -278,6 +278,8 @@ public class ENLanguageProvider extends LanguageProvider {
         addAbility("summon_dl_pup.desc", "Summon a Dark Latex Wolf Pup near by to assist you");
         addAbility("crystal_shard_barrage", "Crystal Shard Barrage");
         addAbility("crystal_shard_barrage.desc", "Summon a barrage made of your crystals");
+        addAbility("pyro_ability", "Controllable flames");
+        addAbility("pyro_ability.desc", "You have mastered the ability to use your flames so well, that you now can use it as a replacement for a flint and steel");
 
         addAbility("grab_entity.extender.how_to_release", "Hold [%s] to release the entity");
         addAbility("grab_entity.extender.how_to_hug", "Hold [%s] to hug the entity");
@@ -286,7 +288,6 @@ public class ENLanguageProvider extends LanguageProvider {
         addAbility("grab_entity.extender.hugged", "%s gave you a warm hug");
         addAbility("grab_entity.extender.hugger.tight", "You squeezed %s tight");
         addAbility("grab_entity.extender.hugged.tight", "%s squeezes you tight");
-
 
         add(modid + ".compact_disc.title.experiment_009", "§n§4Demoleculated §r§n§b Experiment");
         add(modid + ".compact_disc.content.experiment_009", "Experiment 009 Had to be Demoleculated!! he's powerful very powerful never let him fall into the wrong hands he apparently can't infect but he shows he doesn't want to §n§4 He Wants to Kill Everyone who gets in his way§r");
