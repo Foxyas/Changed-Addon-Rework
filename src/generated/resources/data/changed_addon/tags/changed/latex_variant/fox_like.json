@@ -1,5 +1,11 @@
 {
   "values": [
+    "changed_addon:form_latex_kitsune/male",
+    "changed_addon:form_latex_kitsune/female",
+    "changed_addon:form_exp1/male",
+    "changed_addon:form_exp1/female",
+    "changed_addon:form_experiment009",
+    "changed_addon:form_experiment009_boss",
     "changed:form_latex_fennec_fox",
     "changed:form_latex_purple_fox",
     "changed_addon:form_white_fox",
@@ -9,12 +15,6 @@
     "changed_addon:form_void_fox",
     "changed_addon:form_foxyas",
     "changed_addon:form_hayden_fennec_fox",
-    "changed_addon:form_phoenix_fox_hybrid",
-    "changed_addon:form_exp1/male",
-    "changed_addon:form_exp1/female",
-    "changed_addon:form_experiment009",
-    "changed_addon:form_experiment009_boss",
-    "changed_addon:form_latex_kitsune/male",
-    "changed_addon:form_latex_kitsune/female"
+    "changed_addon:form_phoenix_fox_hybrid"
   ]
 }

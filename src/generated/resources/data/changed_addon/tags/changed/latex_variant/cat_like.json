@@ -1,5 +1,13 @@
 {
   "values": [
+    "changed_addon:form_mirror_white_tiger_female",
+    "changed_addon:form_snepsi_leopard",
+    "changed_addon:form_luminarctic_leopard/male",
+    "changed_addon:form_luminarctic_leopard/female",
+    "changed_addon:form_latex_cheetah/male",
+    "changed_addon:form_latex_cheetah/female",
+    "changed_addon:form_lynx",
+    "changed_addon:form_experiment_10",
     "changed:form_latex_hypno_cat",
     "changed:form_latex_medusa_cat",
     "changed:form_latex_ming_cat",
@@ -10,14 +18,6 @@
     "changed_addon:form_himalayan_crystal_gas_cat/female",
     "changed_addon:form_latex_wind_cat/male",
     "changed_addon:form_latex_wind_cat/female",
-    "changed_addon:form_experiment_10",
-    "changed_addon:form_mirror_white_tiger_female",
-    "changed_addon:form_luminarctic_leopard/male",
-    "changed_addon:form_luminarctic_leopard/female",
-    "changed_addon:form_lynx",
-    "changed_addon:form_snepsi_leopard",
-    "changed_addon:form_latex_cheetah/male",
-    "changed_addon:form_latex_cheetah/female",
     "changed:form_latex_stiger",
     "changed:form_latex_white_tiger"
   ]

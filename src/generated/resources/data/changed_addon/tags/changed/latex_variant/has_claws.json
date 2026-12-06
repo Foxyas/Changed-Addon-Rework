@@ -1,10 +1,10 @@
 {
   "values": [
-    "changed_addon:form_latex_kitsune/female",
     "changed_addon:form_latex_kitsune/male",
-    "changed_addon:form_fengqi_wolf",
+    "changed_addon:form_latex_kitsune/female",
     "changed_addon:form_luminara_flower_beast",
     "changed_addon:form_protogen_0senia0",
-    "changed_addon:form_latex_kayla_shark"
+    "changed_addon:form_latex_kayla_shark",
+    "changed_addon:form_fengqi_wolf"
   ]
 }

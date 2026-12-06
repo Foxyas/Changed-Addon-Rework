@@ -1,5 +1,14 @@
 {
   "values": [
+    "changed_addon:form_latex_dragon_snow_leopard_shark",
+    "changed_addon:form_latex_snep_feral",
+    "changed_addon:form_latex_snep_feral_form",
+    "changed_addon:form_lynx",
+    "changed_addon:form_borealis/male",
+    "changed_addon:form_borealis/female",
+    "changed_addon:form_exp2/male",
+    "changed_addon:form_exp2/female",
+    "changed_addon:form_exp6",
     "changed:form_latex_snow_leopard/female",
     "changed:form_latex_snow_leopard/male",
     "changed_addon:form_biosynth_snow_leopard/male",
@@ -12,15 +21,6 @@
     "changed_addon:form_latex_white_snow_leopard/female",
     "changed_addon:form_latex_snow_leopard_partial",
     "changed:form_latex_red_panda",
-    "changed:form_latex_raccoon",
-    "changed_addon:form_exp2/female",
-    "changed_addon:form_exp2/male",
-    "changed_addon:form_exp6",
-    "changed_addon:form_latex_snep_feral",
-    "changed_addon:form_latex_snep_feral_form",
-    "changed_addon:form_lynx",
-    "changed_addon:form_latex_dragon_snow_leopard_shark",
-    "changed_addon:form_borealis/male",
-    "changed_addon:form_borealis/female"
+    "changed:form_latex_raccoon"
   ]
 }

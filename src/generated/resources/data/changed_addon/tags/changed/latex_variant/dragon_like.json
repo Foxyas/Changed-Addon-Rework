@@ -1,12 +1,12 @@
 {
   "values": [
+    "changed_addon:form_luminara_flower_beast",
     "changed:form_dark_dragon",
     "changed:form_latex_blue_dragon",
     "changed:form_latex_golden_dragon",
     "changed:form_latex_pink_yuin_dragon",
     "changed:form_latex_red_dragon",
     "changed:form_latex_traffic_cone_dragon",
-    "changed_addon:form_latex_dragon_snow_leopard_shark",
-    "changed_addon:form_luminara_flower_beast"
+    "changed_addon:form_latex_dragon_snow_leopard_shark"
   ]
 }
