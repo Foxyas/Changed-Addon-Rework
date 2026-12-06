@@ -597,6 +597,7 @@ public class ChangedAddonTransfurVariants {
             variant("form_phoenix_fox_hybrid", ChangedAddonEntities.PHOENIX_FOX_HYBRID)
                     .nightVision()
                     .configure(b -> b.addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY))
+                    .configure(b -> b.addAbility(ChangedAddonAbilities.PYRO_ABILITY.get()))
                     .register();
 
     // ======================================================== Experiments ======================================================== //
