@@ -277,6 +277,8 @@ public class HULanguageProvider extends LanguageProvider {
         addAbility("summon_dl_pup.desc", "Idézz meg egy sötét latex farkaskölyköt a közelben, hogy segítsen téged");
         addAbility("crystal_shard_barrage", "Kristályszilánk-sortűz");
         addAbility("crystal_shard_barrage.desc", "Idézz meg egy kristályaidból álló sortűzet");
+        addAbility("pyro_ability", "Szabályozható lángok");
+        addAbility("pyro_ability.desc", "Olyan mesteri szintre fejlesztetted lángjaid használatát, hogy immár kovakő és acél helyett is alkalmazhatod őket");
         
         addAbility("grab_entity.extender.how_to_release", "Nyomja meg a(z) [%s] gombot az entitás elengedéséhez");
         addAbility("grab_entity.extender.how_to_hug", "Tartsa nyomva a(z) [%s] gombot az entitás öleléséhez");
@@ -286,7 +288,6 @@ public class HULanguageProvider extends LanguageProvider {
         addAbility("grab_entity.extender.hugger.tight", "Szorosan magadhoz ölelted %s entitást");
         addAbility("grab_entity.extender.hugged.tight", "%s szorosan magához ölel téged");
 
-        
         add(modid + ".compact_disc.title.experiment_009", "§n§4Demolekularizált §r§n§b kísérlet");
         add(modid + ".compact_disc.content.experiment_009", "A 009-es kísérletet demolekularizálni kellett!! Nagyon erős, sose hagyja, hogy rossz kezekbe kerüljön. Látszólag nem tud megfertőzni, de megmutatja, hogy nem akarja. §n§4 Mindenkit meg akar ölni, aki az útjába kerül.§r");
 
