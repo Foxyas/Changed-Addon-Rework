@@ -43,6 +43,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static net.foxyas.changedaddon.util.DynamicClipContext.IGNORE_TRANSLUCENT;
@@ -939,5 +940,10 @@ public class FoxyasUtil {
         );
 
         return baseOscillation * scale + bpiSize;
+    }
+
+
+    public static <T> Supplier<T> quickSupplier(T something) {
+        return () -> something;
     }
 }

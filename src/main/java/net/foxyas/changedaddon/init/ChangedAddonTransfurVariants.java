@@ -6,6 +6,7 @@ import net.foxyas.changedaddon.entity.api.IOriginalCharacterEntity;
 import net.foxyas.changedaddon.entity.bosses.*;
 import net.foxyas.changedaddon.entity.partials.SnowLeopardPartialEntity;
 import net.foxyas.changedaddon.entity.simple.*;
+import net.foxyas.changedaddon.util.FoxyasUtil;
 import net.foxyas.changedaddon.util.TagKeyUtil;
 import net.foxyas.changedaddon.util.TransfurVariantRegistrar;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
@@ -17,6 +18,7 @@ import net.ltxprogrammer.changed.entity.variant.GenderedPair;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.init.*;
+import net.ltxprogrammer.changed.init.ChangedTags;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -598,6 +600,7 @@ public class ChangedAddonTransfurVariants {
                     .nightVision()
                     .addAbility(ChangedAddonAbilities.PYRO_ABILITY)
                     .configure(b -> b.addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY))
+                    .tag(() -> ChangedTags.TransfurVariants.WINGED_BACK)
                     .register();
 
     // ======================================================== Experiments ======================================================== //
