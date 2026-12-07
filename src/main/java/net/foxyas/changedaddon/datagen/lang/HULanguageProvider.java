@@ -125,6 +125,7 @@ public class HULanguageProvider extends LanguageProvider {
         addAdvancement("grab.hug", "Meleg ölelés", "Adtál valakinek egy meleg ölelést ♥");
         addAdvancement("grab.hug_tight", "Szoros ölelés", "Valakit nagy, meleg, szoros öleléssel fogadtál ♥");
         addAdvancement("transfur_alpha", "A falka élén", "Transzfurálj alfára.");
+        addAdvancement("tiny_alpha", "Zsebalfa", "Transzfurálj kis méretű alfára.");
 
         addAttribute(ChangedAddonAttributes.LATEX_RESISTANCE, "Latexfertőzés");
         addAttributeDescription(ChangedAddonAttributes.LATEX_RESISTANCE, "Befolyásolja, hogy milyen gyorsan romlik az transzfurálásod előrehaladása");
@@ -276,6 +277,8 @@ public class HULanguageProvider extends LanguageProvider {
         addAbility("summon_dl_pup.desc", "Idézz meg egy sötét latex farkaskölyköt a közelben, hogy segítsen téged");
         addAbility("crystal_shard_barrage", "Kristályszilánk-sortűz");
         addAbility("crystal_shard_barrage.desc", "Idézz meg egy kristályaidból álló sortűzet");
+        addAbility("pyro_ability", "Szabályozható lángok");
+        addAbility("pyro_ability.desc", "Olyan mesteri szintre fejlesztetted lángjaid használatát, hogy immár kovakő és acél helyett is alkalmazhatod őket");
         
         addAbility("grab_entity.extender.how_to_release", "Nyomja meg a(z) [%s] gombot az entitás elengedéséhez");
         addAbility("grab_entity.extender.how_to_hug", "Tartsa nyomva a(z) [%s] gombot az entitás öleléséhez");
@@ -285,7 +288,6 @@ public class HULanguageProvider extends LanguageProvider {
         addAbility("grab_entity.extender.hugger.tight", "Szorosan magadhoz ölelted %s entitást");
         addAbility("grab_entity.extender.hugged.tight", "%s szorosan magához ölel téged");
 
-        
         add(modid + ".compact_disc.title.experiment_009", "§n§4Demolekularizált §r§n§b kísérlet");
         add(modid + ".compact_disc.content.experiment_009", "A 009-es kísérletet demolekularizálni kellett!! Nagyon erős, sose hagyja, hogy rossz kezekbe kerüljön. Látszólag nem tud megfertőzni, de megmutatja, hogy nem akarja. §n§4 Mindenkit meg akar ölni, aki az útjába kerül.§r");
 
@@ -504,6 +506,7 @@ public class HULanguageProvider extends LanguageProvider {
         addEntityType(PARTICLE_PROJECTILE, "Fényrészecske");
         addEntityType(WITHER_PARTICLE_PROJECTILE, "Sorvadás részecskéje");
         addEntityType(ChangedAddonEntities.LUMINAR_CRYSTAL_SHARD, "Kristályszilánk");
+        addEntityType(PHOENIX_FOX_HYBRID, "Főnix-róka hibrid");
         add(EntityType.VILLAGER.getDescriptionId() + ".changed_addon.scientist", "Tudós");
 
         add("fluid." + modid + ".litix_cammonia_fluid", "Folyékony litix-kammónia");
@@ -806,6 +809,7 @@ public class HULanguageProvider extends LanguageProvider {
         addItem(DARK_LATEX_YUFENG_QUEEN_SPAWN_EGG, "Sötét latex jüfeng királynőt idéző tojás");
         addItem(LUMINARA_CRYSTAL_BEING_FEMALE_SPAWN_EGG, "Nőstény fénykristály lényt idéző tojás");
         addItem(LUMINARA_CRYSTAL_BEING_MALE_SPAWN_EGG, "Hím fénykristály lényt idéző tojás");
+        addItem(PHOENIX_FOX_HYBRID_SPAWN_EGG, "Főnix-róka hibridet idéző tojás");
 
         add("key.categories." + modid, "Changed Addon key bindek");
         addKey(ChangedAddonKeyMappings.OPEN_EXTRA_DETAILS, "Transzfuráltak többleteinek nyitása");
