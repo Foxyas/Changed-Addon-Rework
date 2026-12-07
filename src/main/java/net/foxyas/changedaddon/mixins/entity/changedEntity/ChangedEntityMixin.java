@@ -146,9 +146,6 @@ public abstract class ChangedEntityMixin extends Monster implements ChangedEntit
     @Shadow
     public float flyAmount;
 
-    @Shadow
-    public abstract boolean isFlying();
-
     @Override
     protected boolean shouldDespawnInPeaceful() {
         return !isPacified();
@@ -336,7 +333,7 @@ public abstract class ChangedEntityMixin extends Monster implements ChangedEntit
             this.crouchAmount = 0.0F;
         }
 
-        if (this.isFlying()) {
+        if (ChangedAddonChangedEntityMixin$getSelf().isFlying()) {
             this.flyAmount = Math.min(1.0F, this.flyAmount + 0.15F);
         } else {
             this.flyAmount = Math.max(0.0F, this.flyAmount - 0.15F);
