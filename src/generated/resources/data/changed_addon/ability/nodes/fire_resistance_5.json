@@ -1,0 +1,41 @@
+{
+  "parent": "changed_addon:fire_resistance_4",
+  "acquiredEffects": [
+    {
+      "type": "changed_addon:damage_resistance",
+      "damageTypes": [
+        "#minecraft:is_fire"
+      ],
+      "factor": 0.1
+    },
+    {
+      "type": "changed_addon:damage_resistance",
+      "damageTypes": [
+        "minecraft:in_fire"
+      ],
+      "factor": 1.0
+    }
+  ],
+  "descriptionId": "",
+  "display": {
+    "frame": "ultimate",
+    "icon": {
+      "count": 1,
+      "item": "minecraft:blaze_powder"
+    },
+    "iconHeight": 16,
+    "iconWidth": 16,
+    "numeral": 5
+  },
+  "flavorId": "",
+  "occludes": [],
+  "price": {
+    "experience": 0,
+    "groupDiscountExperience": 0,
+    "groupDiscountLevels": 0,
+    "items": [],
+    "levels": 5
+  },
+  "requirementsId": "",
+  "titleId": "ability.node.changed_addon.fire_resistance_5"
+}

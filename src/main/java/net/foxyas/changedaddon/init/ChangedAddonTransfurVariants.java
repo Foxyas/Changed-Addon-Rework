@@ -6,7 +6,6 @@ import net.foxyas.changedaddon.entity.api.IOriginalCharacterEntity;
 import net.foxyas.changedaddon.entity.bosses.*;
 import net.foxyas.changedaddon.entity.partials.SnowLeopardPartialEntity;
 import net.foxyas.changedaddon.entity.simple.*;
-import net.foxyas.changedaddon.util.FoxyasUtil;
 import net.foxyas.changedaddon.util.TagKeyUtil;
 import net.foxyas.changedaddon.util.TransfurVariantRegistrar;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
@@ -599,6 +598,7 @@ public class ChangedAddonTransfurVariants {
             variant("form_phoenix_fox_hybrid", ChangedAddonEntities.PHOENIX_FOX_HYBRID)
                     .nightVision()
                     .addAbility(ChangedAddonAbilities.PYRO_ABILITY)
+                    .configure(b -> b.addVariantFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE, 0))
                     .configure(b -> b.addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY))
                     .tag(() -> ChangedTags.TransfurVariants.WINGED_BACK)
                     .register();

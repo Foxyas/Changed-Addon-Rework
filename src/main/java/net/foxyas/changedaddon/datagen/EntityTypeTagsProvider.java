@@ -5,9 +5,7 @@ import net.foxyas.changedaddon.extension.changed_synergy.ChangedSynergyTags;
 import net.foxyas.changedaddon.init.ChangedAddonEntities;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
-import net.ltxprogrammer.changed.init.ChangedEntities;
-import net.ltxprogrammer.changed.init.ChangedRegistry;
-import net.ltxprogrammer.changed.init.ChangedTags;
+import net.ltxprogrammer.changed.init.*;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -39,6 +37,24 @@ public class EntityTypeTagsProvider extends net.minecraft.data.tags.EntityTypeTa
         List<EntityType<?>> canGlideEntities = new ArrayList<>();
         Collection<TransfurVariant<?>> transfurVariants = ChangedRegistry.TRANSFUR_VARIANT.get().getValues();
         transfurVariants.forEach((transfurVariant) -> {
+            if (transfurVariant.getDefaultVariantFeatures().containsKey(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE)) {
+                canGlideEntities.add(transfurVariant.getEntityType());
+            }
+
+            if (transfurVariant.is(ChangedTags.TransfurVariants.WINGED_ARM) || transfurVariant.is(ChangedTags.TransfurVariants.WINGED_BACK)) {
+                canGlideEntities.add(transfurVariant.getEntityType());
+            }
+
+            if (
+                    transfurVariant.is(ChangedTransfurVariants.DARK_DRAGON) ||
+                    transfurVariant.is(ChangedTransfurVariants.DARK_LATEX_YUFENG) ||
+                    transfurVariant.is(ChangedTransfurVariants.DARK_LATEX_DOUBLE_YUFENG) ||
+                    transfurVariant.is(ChangedTransfurVariants.LATEX_GOLDEN_DRAGON) ||
+                    transfurVariant.is(ChangedTransfurVariants.LATEX_PINK_YUIN_DRAGON) ||
+                    transfurVariant.is(ChangedTransfurVariants.LATEX_RED_DRAGON)) {
+                canGlideEntities.add(transfurVariant.getEntityType());
+            }
+
 //            if (transfurVariant.canGlide) {
 //                canGlideEntities.add(transfurVariant.getEntityType());
 //            }

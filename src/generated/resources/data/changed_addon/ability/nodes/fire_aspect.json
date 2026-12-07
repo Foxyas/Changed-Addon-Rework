@@ -1,0 +1,32 @@
+{
+  "parent": "changed_addon:fire_resistance_1",
+  "acquiredEffects": [
+    {
+      "type": "changed_addon:fire_aspect",
+      "seconds": 2
+    }
+  ],
+  "descriptionId": "",
+  "display": {
+    "icon": {
+      "count": 1,
+      "item": "minecraft:flint_and_steel",
+      "nbt": {
+        "Damage": 0
+      }
+    },
+    "iconHeight": 16,
+    "iconWidth": 16
+  },
+  "flavorId": "",
+  "occludes": [],
+  "price": {
+    "experience": 0,
+    "groupDiscountExperience": 0,
+    "groupDiscountLevels": 0,
+    "items": [],
+    "levels": 2
+  },
+  "requirementsId": "",
+  "titleId": "ability.node.changed_addon.fire_aspect"
+}

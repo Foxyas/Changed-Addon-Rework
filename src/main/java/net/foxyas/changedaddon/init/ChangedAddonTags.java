@@ -126,6 +126,8 @@ public final class ChangedAddonTags {
     }
 
     public static final class TransfurVariants {
+        // Tree Related
+        public static final TagKey<TransfurVariant<?>> PHOENIX_FOX_HYBRID = key("phoenix_fox_hybrid");
 
         // Transfur Details
         public static final TagKey<TransfurVariant<?>> ABLE_TO_CARRY = key("able_to_carry");
@@ -163,6 +165,7 @@ public final class ChangedAddonTags {
         public static final TagKey<TransfurVariant<?>> BOSS_VARIANTS = key("boss_variants");
         public static final TagKey<TransfurVariant<?>> REMOVED_FROM_GROUNDED_SYRINGES = key("removed_from/grounded_syringes");
         public static final TagKey<TransfurVariant<?>> REMOVED_FROM_RANDOM_VARIANT_FUNCTION = key("removed_from/random_variant_function");
+
 
 
         private static TagKey<TransfurVariant<?>> key(String path) {

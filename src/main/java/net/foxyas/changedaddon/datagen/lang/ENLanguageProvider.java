@@ -128,6 +128,13 @@ public class ENLanguageProvider extends LanguageProvider {
         addAdvancement("transfur_alpha", "Top of the Pack", "Transfur into an Alpha.");
         addAdvancement("tiny_alpha", "Pocket Alpha", "Transfur into an Alpha with small size.");
 
+        addAbilityTree(
+                "phoenix_fox_hybrid_passives",
+                "Phoenix Fox Hybrid Passives",
+                "A fiery soul flows through this form, granting resistance to flames and burning power.",
+                "Master of flames! Complete control over fire has been achieved."
+        );
+
         addAttribute(ChangedAddonAttributes.LATEX_RESISTANCE, "Latex Resistance");
         addAttributeDescription(ChangedAddonAttributes.LATEX_RESISTANCE, "Affects how quickly your Transfur progress decays");
         addAttribute(ChangedAddonAttributes.LATEX_INFECTION, "Latex Infection");

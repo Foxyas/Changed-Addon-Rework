@@ -72,6 +72,8 @@ public class ChangedAddonMod {
         ChangedAddonVillagerProfessions.PROFESSIONS.register(bus);
         ChangedAddonFluids.FLUID_TYPES.register(bus);
         ChangedAddonFluids.FLUIDS.register(bus);
+
+        ChangedAddonNodeEffects.register(bus);
         ChangedAddonAbilityTreeCodecs.register(bus);
 
         ChangedAddonBiomeModifiers.BIOME_MODIFIERS.register(bus);

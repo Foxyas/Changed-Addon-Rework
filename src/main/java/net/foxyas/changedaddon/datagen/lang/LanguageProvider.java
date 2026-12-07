@@ -242,6 +242,28 @@ public abstract class LanguageProvider extends net.minecraftforge.common.data.La
         add("desc." + modid + ".transfurs." + path, value);
     }
 
+    protected void addAbilityTree(String treePath, String title, @Nullable String flavor, @Nullable String flavorCompleted) {
+        String baseKey = "ability.tree." + modid + "." + treePath;
+        add(baseKey, title);
+        if (flavor != null) {
+            add(baseKey + ".flavor", flavor);
+        }
+        if (flavorCompleted != null) {
+            add(baseKey + ".flavor.completed", flavorCompleted);
+        }
+    }
+
+    protected void addAbilityTree(ResourceLocation treeId, String title, @Nullable String flavor, @Nullable String flavorCompleted) {
+        String baseKey = "ability.tree." + treeId.getNamespace() + "." + treeId.getPath();
+        add(baseKey, title);
+        if (flavor != null) {
+            add(baseKey + ".flavor", flavor);
+        }
+        if (flavorCompleted != null) {
+            add(baseKey + ".flavor.completed", flavorCompleted);
+        }
+    }
+
     protected String toLanguageKey(ResourceLocation loc, String type) {
         return type + "." + loc.getNamespace() + "." + loc.getPath();
     }
