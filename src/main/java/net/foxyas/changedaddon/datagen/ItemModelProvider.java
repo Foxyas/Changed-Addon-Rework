@@ -51,6 +51,7 @@ public class ItemModelProvider extends net.minecraftforge.client.model.generator
         basicSpawnEgg(WHITE_FOX_SPAWN_EGG);
         basicSpawnEgg(BIOSYNTH_SNOW_LEOPARD_MALE_SPAWN_EGG);
         basicSpawnEgg(BIOSYNTH_SNOW_LEOPARD_FEMALE_SPAWN_EGG);
+        basicSpawnEgg(PHOENIX_FOX_HYBRID_SPAWN_EGG);
         emissiveSpawnEgg(LUMINARA_CRYSTAL_BEING_FEMALE_SPAWN_EGG);
         emissiveSpawnEgg(LUMINARA_CRYSTAL_BEING_MALE_SPAWN_EGG);
 
