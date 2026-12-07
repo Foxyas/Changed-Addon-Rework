@@ -601,6 +601,9 @@ public class ChangedAddonTransfurVariants {
                     .configure(b -> b.addVariantFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE, 0))
                     .configure(b -> b.addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY))
                     .tag(() -> ChangedTags.TransfurVariants.WINGED_BACK)
+                    .tag(() -> ChangedTags.TransfurVariants.NONLATEX)
+                    .tag(() -> ChangedTags.TransfurVariants.DIGITIGRADE)
+                    .tag(() -> ChangedAddonTags.TransfurVariants.PHOENIX_FOX_HYBRID)
                     .register();
 
     // ======================================================== Experiments ======================================================== //

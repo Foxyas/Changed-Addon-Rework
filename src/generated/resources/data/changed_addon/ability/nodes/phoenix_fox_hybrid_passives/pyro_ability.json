@@ -1,5 +1,5 @@
 {
-  "parent": "changed_addon:fire_resistance_2",
+  "parent": "changed_addon:phoenix_fox_hybrid_passives/fire_resistance_2",
   "acquiredEffects": [
     {
       "type": "changed:unlock_active_ability",
@@ -27,5 +27,5 @@
     "levels": 3
   },
   "requirementsId": "",
-  "titleId": "ability.node.changed_addon.pyro_ability"
+  "titleId": "ability.node.changed_addon.phoenix_fox_hybrid_passives/pyro_ability"
 }

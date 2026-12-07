@@ -1,6 +1,7 @@
 package net.foxyas.changedaddon.datagen.lang;
 
 import net.foxyas.changedaddon.ChangedAddonMod;
+import net.foxyas.changedaddon.datagen.ability_tree.AbilityTreeProviderImpl;
 import net.foxyas.changedaddon.init.*;
 import net.foxyas.changedaddon.variant.TransfurSoundsDetails;
 import net.minecraft.data.PackOutput;
@@ -128,12 +129,50 @@ public class ENLanguageProvider extends LanguageProvider {
         addAdvancement("transfur_alpha", "Top of the Pack", "Transfur into an Alpha.");
         addAdvancement("tiny_alpha", "Pocket Alpha", "Transfur into an Alpha with small size.");
 
+        var phoenixTree = AbilityTreeProviderImpl.PHOENIX_FOX_HYBRID_PASSIVES;
+
         addAbilityTree(
                 "phoenix_fox_hybrid_passives",
                 "Phoenix Fox Hybrid Passives",
                 "A fiery soul flows through this form, granting resistance to flames and burning power.",
                 "Master of flames! Complete control over fire has been achieved."
         );
+
+        String[] roman = {"I", "II", "III", "IV", "V"};
+        String[] descriptions = {
+                "Further reduces incoming %1$s damage by %2$s",
+                "Further reduces incoming %1$s damage by %2$s",
+                "Further reduces incoming %1$s damage by %2$s",
+                "Further reduces incoming %1$s damage by %2$s",
+                "Further reduces incoming %1$s damage by %2$s"
+        };
+
+        for (int i = 1; i <= 5; i++) {
+            addAbilityNode(
+                    phoenixTree,
+                    "fire_resistance_" + i,
+                    "Fire Resistance " + roman[i - 1],
+                    descriptions[i - 1]
+            );
+        }
+
+        addAbilityNode(
+                phoenixTree,
+                "fire_aspect",
+                "Fire Aspect",
+                "Melee attacks ignite targets for %1$s seconds."
+        );
+
+        addAbilityNode(
+                phoenixTree,
+                "pyro_ability",
+                "Pyrokinesis",
+                "Unlocks the active Pyro ability."
+        );
+
+        // Shared NodeEffect codec descriptions (used by buildDescription)
+        addNodeEffect("damage_resistance", "Reduces %1$s damage by %2$s%%");
+        addNodeEffect("fire_aspect", "Ignites targets for %s seconds on hit");
 
         addAttribute(ChangedAddonAttributes.LATEX_RESISTANCE, "Latex Resistance");
         addAttributeDescription(ChangedAddonAttributes.LATEX_RESISTANCE, "Affects how quickly your Transfur progress decays");

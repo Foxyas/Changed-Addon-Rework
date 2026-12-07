@@ -1,5 +1,5 @@
 {
-  "parent": "changed_addon:fire_resistance_1",
+  "parent": "changed_addon:phoenix_fox_hybrid_passives/fire_resistance_1",
   "acquiredEffects": [
     {
       "type": "changed_addon:fire_aspect",
@@ -28,5 +28,5 @@
     "levels": 2
   },
   "requirementsId": "",
-  "titleId": "ability.node.changed_addon.fire_aspect"
+  "titleId": "ability.node.changed_addon.phoenix_fox_hybrid_passives/fire_aspect"
 }

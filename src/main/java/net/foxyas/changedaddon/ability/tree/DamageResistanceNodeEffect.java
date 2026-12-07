@@ -7,6 +7,7 @@ import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.init.ChangedAddonNodeEffects;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.ability.tree.NodeEffect;
+import net.ltxprogrammer.changed.init.ChangedRegistry;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
@@ -85,19 +86,23 @@ public class DamageResistanceNodeEffect extends NodeEffect {
 
     @Override
     public void buildDescription(Consumer<Component> out, boolean negate) {
+        super.buildDescription(out, negate);
+        ResourceLocation key = ChangedRegistry.ABILITY_NODE_EFFECTS.getKey(this.getCodec());
+
         // Formats a comma-separated list of entries for the tooltip description
         String combinedIds = damageTypes.stream()
                 .map(d -> (d.isTag() ? "#" : "") + d.getId())
                 .collect(Collectors.joining(", "));
 
-        out.accept(Component.translatable("text." + ChangedAddonMod.MODID + ".node_effect.damage_resistance",
+        out.accept(Component.translatable("ability.node." + (key != null ? key.getNamespace() : ChangedAddonMod.MODID) + "." + (key != null ? key.getPath() : "damage_resistance") + ".desc",
                         combinedIds, (int) (factor * 100))
                 .withStyle(negate ? ChatFormatting.RED : ChatFormatting.GREEN));
     }
 
     @Mod.EventBusSubscriber(modid = ChangedAddonMod.MODID)
     public static class Handler {
-        private Handler() {}
+        private Handler() {
+        }
 
         @SubscribeEvent
         public static void onHurt(LivingHurtEvent event) {

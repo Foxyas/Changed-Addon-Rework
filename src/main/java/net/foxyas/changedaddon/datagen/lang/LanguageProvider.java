@@ -1,5 +1,6 @@
 package net.foxyas.changedaddon.datagen.lang;
 
+import net.ltxprogrammer.changed.ability.tree.PartialNode;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -262,6 +263,22 @@ public abstract class LanguageProvider extends net.minecraftforge.common.data.La
         if (flavorCompleted != null) {
             add(baseKey + ".flavor.completed", flavorCompleted);
         }
+    }
+
+    protected void addAbilityNode(String nodePath, String title, @Nullable String description) {
+        String baseKey = "ability.node." + modid + "." + nodePath;
+        add(baseKey, title);
+        if (description != null) {
+            add(baseKey + ".desc", description);
+        }
+    }
+
+    protected void addAbilityNode(PartialNode.TreeReference tree, String nodePath, String title, @Nullable String description) {
+        addAbilityNode(tree.treeName().getPath() + "/" + nodePath, title, description);
+    }
+
+    protected void addNodeEffect(String effectPath, String description) {
+        add("ability.node." + modid + "." + effectPath + ".desc", description);
     }
 
     protected String toLanguageKey(ResourceLocation loc, String type) {

@@ -1,5 +1,5 @@
 {
-  "parent": "changed_addon:fire_resistance_4",
+  "parent": "changed_addon:phoenix_fox_hybrid_passives/fire_resistance_3",
   "acquiredEffects": [
     {
       "type": "changed_addon:damage_resistance",
@@ -7,25 +7,20 @@
         "#minecraft:is_fire"
       ],
       "factor": 0.1
-    },
-    {
-      "type": "changed_addon:damage_resistance",
-      "damageTypes": [
-        "minecraft:in_fire"
-      ],
-      "factor": 1.0
     }
   ],
   "descriptionId": "",
   "display": {
-    "frame": "ultimate",
     "icon": {
       "count": 1,
-      "item": "minecraft:blaze_powder"
+      "item": "minecraft:potion",
+      "nbt": {
+        "Potion": "minecraft:fire_resistance"
+      }
     },
     "iconHeight": 16,
     "iconWidth": 16,
-    "numeral": 5
+    "numeral": 4
   },
   "flavorId": "",
   "occludes": [],
@@ -34,8 +29,8 @@
     "groupDiscountExperience": 0,
     "groupDiscountLevels": 0,
     "items": [],
-    "levels": 5
+    "levels": 4
   },
   "requirementsId": "",
-  "titleId": "ability.node.changed_addon.fire_resistance_5"
+  "titleId": "ability.node.changed_addon.phoenix_fox_hybrid_passives/fire_resistance_4"
 }
