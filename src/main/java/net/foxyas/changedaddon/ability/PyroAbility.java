@@ -52,6 +52,6 @@ public class PyroAbility extends SimpleAbility {
         // Reuse the vanilla logic: lights fire, campfires, candles, TNT, etc. The stack is a throwaway, so nothing is consumed.
         ItemStack flintAndSteel = new ItemStack(Items.FLINT_AND_STEEL);
         Items.FLINT_AND_STEEL.useOn(new UseOnContext(level, null, InteractionHand.MAIN_HAND, flintAndSteel, hit));
-        entity.getEntity().swing(InteractionHand.MAIN_HAND);
+        entity.getEntity().swing(InteractionHand.MAIN_HAND, true);
     }
 }
