@@ -53,6 +53,8 @@
   "ability.changed_addon.psychic_grab.desc": "Lehetővé teszi a felhasználó számára, hogy telepatikusan megragadjon egy közeli entitást – élőlényt vagy tárgyat – és irányítsa annak mozgását. A nyílgombokkal állíthatod be a tartott pozíciót (a Shift billentyű lenyomva tartásával előre vagy hátra mozgathatod), így közelebb húzhatod, felemelheted vagy oldalra tolhatod a célt. ⚠ Ez a képesség alacsony teljesítményű rendszereken vagy laggos környezetben inkonzisztensen működhet vagy akadozhat.",
   "ability.changed_addon.psychic_hold": "Telepatikus tartás",
   "ability.changed_addon.psychic_pulse": "Telepatikus pulzus",
+  "ability.changed_addon.pyro_ability": "Szabályozható lángok",
+  "ability.changed_addon.pyro_ability.desc": "Olyan mesteri szintre fejlesztetted lángjaid használatát, hogy immár kovakő és acél helyett is alkalmazhatod őket",
   "ability.changed_addon.shock_wave": "Lökéshullám",
   "ability.changed_addon.soften": "Lágyulás",
   "ability.changed_addon.soften.desc": "Hagyja, hogy a játékos áthaladjon lyukas blokkokon",
