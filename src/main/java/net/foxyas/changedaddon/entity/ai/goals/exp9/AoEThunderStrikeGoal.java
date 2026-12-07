@@ -7,13 +7,14 @@ import net.foxyas.changedaddon.entity.bosses.Experiment009BossEntity;
 import net.foxyas.changedaddon.entity.bosses.Experiment009Entity;
 import net.foxyas.changedaddon.util.ParticlesUtil;
 import net.ltxprogrammer.changed.init.ChangedSounds;
-import net.ltxprogrammer.changed.mixin.entity.LightingBoltMixin;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.damagesource.DamageSource;
@@ -32,6 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -40,6 +42,10 @@ import java.util.List;
 
 public class AoEThunderStrikeGoal extends AbstractCastingAttackGoal implements IReactiveGoal.ICancelOnDamageGoal, IAbilityGoal {
     public static final int FAIL_SAFE_TICKS = 600;
+    /** Chance, per volley, that ONE extra bolt is aimed at the target instead of landing randomly. */
+    public static final float DEFAULT_AIMED_BOLT_CHANCE = 0.35f;
+    /** Ticks between the aimed bolt's warning and the strike, so it can be dodged. */
+    protected static final int AIMED_WARNING_TICKS = 14;
     protected final IntProvider cooldownProvider;
     protected final Experiment009Entity experiment009;
     protected final IntProvider damageProvider;
@@ -51,6 +57,11 @@ public class AoEThunderStrikeGoal extends AbstractCastingAttackGoal implements I
     protected BlockPos groundPos;
     protected LivingEntity target;
     protected boolean canceled = false;
+    protected float aimedBoltChance = DEFAULT_AIMED_BOLT_CHANCE;
+    /** Where the aimed bolt is going to land (null = no aimed bolt pending) and the game time it lands at. */
+    @Nullable
+    protected Vec3 aimedStrikePos;
+    protected long aimedStrikeTime;
 
     public AoEThunderStrikeGoal(Experiment009Entity experiment009, IntProvider cooldownProvider, IntProvider damageProvider, double jumpPower, IntProvider durationProvider) {
         this.experiment009 = experiment009;
@@ -59,6 +70,10 @@ public class AoEThunderStrikeGoal extends AbstractCastingAttackGoal implements I
         this.durationProvider = durationProvider;
         this.cooldownProvider = cooldownProvider;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+    }
+
+    public void setAimedBoltChance(float aimedBoltChance) {
+        this.aimedBoltChance = aimedBoltChance;
     }
 
     @Override
@@ -83,6 +98,7 @@ public class AoEThunderStrikeGoal extends AbstractCastingAttackGoal implements I
         this.groundPos = experiment009.blockPosition();
         this.duration = this.durationProvider.sample(experiment009.getRandom());
         this.tickCounter = 0;
+        this.aimedStrikePos = null;
         this.setCanceledTo(false);
 
         // Lança a entidade para cima
@@ -120,6 +136,7 @@ public class AoEThunderStrikeGoal extends AbstractCastingAttackGoal implements I
     @Override
     public void tick() {
         tickCounter++;
+        tickAimedStrike();
 
         Vec3 lookAt = target != null ? target.getEyePosition() : experiment009.getEyePosition().add(0, 1, 0);
         Vec3 deltaMovement = experiment009.getDeltaMovement();
@@ -182,64 +199,112 @@ public class AoEThunderStrikeGoal extends AbstractCastingAttackGoal implements I
             }
         }
 
-        if (affectedEntities.isEmpty()) {
+        // Random volley above + a chance for ONE bolt that is aimed at the target
+        if (hasTarget) {
+            maybeQueueAimedStrike(serverLevel);
+        }
+
+        if (affectedEntities.isEmpty() && aimedStrikePos == null) {
             this.duration -= 20;
         } else {
             affectedEntities.forEach(livingEntity -> this.duration += 2);
         }
     }
 
-    public LightningBolt spawnThunderBolt(BlockPos pos) {
-        Level level = experiment009.level();
-        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(level);
-        if (lightning == null) return null;
-        lightning.moveTo(pos.getX(), pos.getY(), pos.getZ());
-        lightning.setCause((ServerPlayer) experiment009.getUnderlyingPlayer());
+    // ==========================================
+    // AIMED BOLT
+    // ==========================================
 
-        List<BlockPos> conductiveBlocks = findConductiveBlocks(experiment009.level(), lightning.getOnPos(), 16);
-        if (!conductiveBlocks.isEmpty()) {
-            BlockPos random = Util.getRandom(conductiveBlocks, experiment009.getRandom());
-            lightning.moveTo(random, 0, 0);
+    /** Rolls the chance and, on success, marks the target's current spot with a warning. */
+    protected void maybeQueueAimedStrike(ServerLevel level) {
+        if (aimedStrikePos != null || target == null || !target.isAlive()) return;
+        if (experiment009.getRandom().nextFloat() >= aimedBoltChance) return;
+
+        aimedStrikePos = target.position();
+        aimedStrikeTime = level.getGameTime() + AIMED_WARNING_TICKS;
+        level.playSound(null, BlockPos.containing(aimedStrikePos), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 0.6f, 1.8f);
+    }
+
+    protected void tickAimedStrike() {
+        if (aimedStrikePos == null || !(experiment009.level() instanceof ServerLevel level)) return;
+
+        long remaining = aimedStrikeTime - level.getGameTime();
+        if (remaining > 0) {
+            drawAimedWarning(level, aimedStrikePos, 1f - remaining / (float) AIMED_WARNING_TICKS);
+            return;
         }
 
-        if (experiment009 instanceof Experiment009BossEntity boss) {
-            lightning.setDamage(damageProvider.sample(experiment009.getRandom()) * boss.getPhase().getDamageModifier(target));
-        } else lightning.setDamage(damageProvider.sample(experiment009.getRandom()));
+        Vec3 pos = aimedStrikePos;
+        aimedStrikePos = null;
+        LightningBolt bolt = createBolt(pos, true, false);
+        if (bolt != null) {
+            // Same reward as a random bolt that hits someone: the cast lasts a little longer
+            this.duration += 2 * applyKnockBackForHitEntities(bolt).size();
+        }
+    }
 
-        lightning.setVisualOnly(Experiment009BossEntity.getMetalPercentage(target) <= 0.4f || Experiment009BossEntity.shouldAlwaysDamageEntity(target));
+    /** A ring of sparks that spins and closes in on the marked spot. */
+    protected void drawAimedWarning(ServerLevel level, Vec3 pos, float done) {
+        double radius = Mth.lerp(done, 2.5f, 0.6f);
+        double spin = done * Math.PI;
+        for (int i = 0; i < 8; i++) {
+            double angle = spin + i * (Math.PI / 4.0D);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.x + Math.cos(angle) * radius, pos.y + 0.1D, pos.z + Math.sin(angle) * radius, 1, 0, 0, 0, 0);
+        }
+    }
 
+    // ==========================================
+    // BOLT CREATION
+    // ==========================================
 
-        level.addFreshEntity(lightning);
-        lightning.tick();
-        ParticlesUtil.sendParticles(level, ParticleTypes.ELECTRIC_SPARK, pos, 0.3f, 0.5f, 0.3f, 5, 1f);
+    public LightningBolt spawnThunderBolt(BlockPos pos) {
+        LightningBolt lightning = createBolt(Vec3.atLowerCornerOf(pos), false, true);
+        if (lightning == null) return null;
         applyKnockBackForHitEntities(lightning);
         return lightning;
     }
 
     public List<LivingEntity> spawnThunderBoltAndGetAffected(BlockPos pos) {
+        LightningBolt lightning = createBolt(Vec3.atLowerCornerOf(pos), false, false);
+        if (lightning == null) return List.of();
+        return applyKnockBackForHitEntities(lightning);
+    }
+
+    /**
+     * Creates, spawns and ticks one bolt.
+     *
+     * @param aimed when true the bolt lands exactly at {@code pos} and always does real damage, no matter how much
+     *              metal the target wears. Random bolts are still pulled towards conductive blocks and only hurt
+     *              targets wearing enough metal.
+     */
+    protected LightningBolt createBolt(Vec3 pos, boolean aimed, boolean maySpawnFire) {
         Level level = experiment009.level();
         LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(level);
-        if (lightning == null) return List.of();
-        lightning.moveTo(pos.getX(), pos.getY(), pos.getZ());
+        if (lightning == null) return null;
+        lightning.moveTo(pos.x, pos.y, pos.z);
         lightning.setCause((ServerPlayer) experiment009.getUnderlyingPlayer());
 
-        List<BlockPos> conductiveBlocks = findConductiveBlocks(experiment009.level(), lightning.getOnPos(), 16);
-        if (!conductiveBlocks.isEmpty()) {
-            BlockPos random = Util.getRandom(conductiveBlocks, experiment009.getRandom());
-            lightning.moveTo(random, 0, 0);
+        if (!aimed) {
+            List<BlockPos> conductiveBlocks = findConductiveBlocks(level, lightning.getOnPos(), 16);
+            if (!conductiveBlocks.isEmpty()) {
+                BlockPos random = Util.getRandom(conductiveBlocks, experiment009.getRandom());
+                lightning.moveTo(random, 0, 0);
+            }
         }
 
         if (experiment009 instanceof Experiment009BossEntity boss) {
             lightning.setDamage(damageProvider.sample(experiment009.getRandom()) * boss.getPhase().getDamageModifier(target));
         } else lightning.setDamage(damageProvider.sample(experiment009.getRandom()));
 
-        lightning.setVisualOnly(Experiment009BossEntity.getMetalPercentage(target) <= 0.4f || Experiment009BossEntity.shouldAlwaysDamageEntity(target));
+        lightning.setVisualOnly(!aimed && (Experiment009BossEntity.getMetalPercentage(target) <= 0.4f || Experiment009BossEntity.shouldAlwaysDamageEntity(target)));
 
-        ((IDynamicThunderBolt)lightning).setMaySpawnFire(false);
+        if (!maySpawnFire) {
+            ((IDynamicThunderBolt) lightning).setMaySpawnFire(false);
+        }
         level.addFreshEntity(lightning);
         lightning.tick();
-        ParticlesUtil.sendParticles(level, ParticleTypes.ELECTRIC_SPARK, pos, 0.3f, 0.5f, 0.3f, 5, 1f);
-        return applyKnockBackForHitEntities(lightning);
+        ParticlesUtil.sendParticles(level, ParticleTypes.ELECTRIC_SPARK, BlockPos.containing(pos), 0.3f, 0.5f, 0.3f, 5, 1f);
+        return lightning;
     }
 
     protected boolean isConductive(BlockState state) {
@@ -329,6 +394,7 @@ public class AoEThunderStrikeGoal extends AbstractCastingAttackGoal implements I
 
         this.target = null;
         this.groundPos = null;
+        this.aimedStrikePos = null;
         this.cooldown = cooldownProvider.sample(this.experiment009.getRandom());
         if (experiment009 instanceof Experiment009BossEntity experiment009BossEntity) {
             experiment009BossEntity.setCastingAttack(false);
