@@ -88,7 +88,7 @@ public class HULanguageProvider extends LanguageProvider {
         addAdvancement("gooey_friend", "Ragacsos barát", "Állj egy barátságos latex lény mellett");
         addAdvancement("hazy_purple", "Homályos lila", "Tartsa a 10-es kísérlet és a 9-es kísérlet DNS-eit, hogy lila ködöt kapj");
         addAdvancement("kill_experiment_009", "Vége", "Megölte a 09-es kísérletet. Szép munka!");
-        addAdvancement("latex_insulator_advancement", "Latex szigetelő", "Szigeteljük ezt a ragacsos fertőzést!");
+        addAdvancement("latex_insulator_advancement", "Latexszigetelő", "Szigeteljük ezt a ragacsos fertőzést!");
         addAdvancement("latex_insulator_damage", "ÁÁÁ! Éget!", "Állj bele tízszer egy latexszigetelőbe latex formában.");
         addAdvancement("leaper", "Szökkenő", "Ugorj magasra macska latexként.");
         addAdvancement("craft_litix_cammonia", "Litix-kammónia!?", "Barkácsolj egy litix-kammóniát");
@@ -203,7 +203,7 @@ public class HULanguageProvider extends LanguageProvider {
         addBlock(INFORMANT_BLOCK, "Informátor blokk");
         addBlock(IRIDIUM_BLOCK, "Irídiumblokk");
         addBlock(DEEPSLATE_IRIDIUM_ORE, "Irídiumérc mélypalában");
-        addBlock(LATEX_INSULATOR, "Latex szigetelő");
+        addBlock(LATEX_INSULATOR, "Latexszigetelő");
         addBlock(LITIX_CAMMONIA_FLUID, "Folyékony litix-kammónia");
         addBlock(LUMINARA_BLOOM, "Luminara virág");
         addBlock(POTTED_LUMINARA_BLOOM, "Virágcserép luminara virággal");
