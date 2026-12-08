@@ -1,6 +1,7 @@
 package net.foxyas.changedaddon.datagen.lang;
 
 import net.foxyas.changedaddon.ChangedAddonMod;
+import net.foxyas.changedaddon.datagen.ability_tree.AbilityTreeProviderImpl;
 import net.foxyas.changedaddon.init.*;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.entity.EntityType;
@@ -88,6 +89,7 @@ public class HULanguageProvider extends LanguageProvider {
         addAdvancement("hazy_purple", "Homályos lila", "Tartsa a 10-es kísérlet és a 9-es kísérlet DNS-eit, hogy lila ködöt kapj");
         addAdvancement("kill_experiment_009", "Vége", "Megölte a 09-es kísérletet. Szép munka!");
         addAdvancement("latex_insulator_advancement", "Latex szigetelő", "Szigeteljük ezt a ragacsos fertőzést!");
+        addAdvancement("latex_insulator_damage", "ÁÁÁ! Éget!", "Állj bele tízszer egy latexszigetelőbe latex formában.");
         addAdvancement("leaper", "Szökkenő", "Ugorj magasra macska latexként.");
         addAdvancement("craft_litix_cammonia", "Litix-kammónia!?", "Barkácsolj egy litix-kammóniát");
         addAdvancement("obtain_a_electric_katana", "A Shocking upgrade!", "Get the electric katana!");
@@ -126,6 +128,51 @@ public class HULanguageProvider extends LanguageProvider {
         addAdvancement("transfur_alpha", "A falka élén", "Transzfurálj alfára.");
         addAdvancement("tiny_alpha", "Zsebalfa", "Transzfurálj kis méretű alfára.");
 
+        var phoenixTree = AbilityTreeProviderImpl.PHOENIX_FOX_HYBRID_PASSIVES;
+
+        addAbilityTree(
+                "phoenix_fox_hybrid_passives",
+                "Főnix-róka hibrid passzív képességek",
+                "Ezen az formán tüzes lélek áramlik keresztül, ellenállást biztosítva a lángokkal szemben, valamint lángoló erőt kölcsönözve.",
+                "A lángok mestere! A tűz feletti teljes uralom megvalósult."
+        );
+
+        String[] roman = {"I", "II", "III", "IV", "V"};
+        String[] descriptions = {
+                "További %2$s életerővel csökkenti a beérkező %1$s sebzést",
+                "További %2$s életerővel csökkenti a beérkező %1$s sebzést",
+                "További %2$s életerővel csökkenti a beérkező %1$s sebzést",
+                "További %2$s életerővel csökkenti a beérkező %1$s sebzést",
+                "További %2$s életerővel csökkenti a beérkező %1$s sebzést"
+        };
+
+        for (int i = 1; i <= 5; i++) {
+            addAbilityNode(
+                    phoenixTree,
+                    "fire_resistance_" + i,
+                    "Tűzállóság " + roman[i - 1],
+                    descriptions[i - 1]
+            );
+        }
+
+        addAbilityNode(
+                phoenixTree,
+                "fire_aspect",
+                "Lángpallos",
+                "A közelharci támadások %1$s másodpercre lángra lobbantják a célpontokat."
+        );
+
+        addAbilityNode(
+                phoenixTree,
+                "pyro_ability",
+                "Pirokinézis",
+                "Feloldja az aktív pirokinézis képességet."
+        );
+
+        // Shared NodeEffect codec descriptions (used by buildDescription)
+        addNodeEffect("damage_resistance", "%1$s sebzést %2$s%% életerővel csökkenti");
+        addNodeEffect("fire_aspect", "Találat esetén %s másodpercig lángra lobbantja a célpontokat");
+        
         addAttribute(ChangedAddonAttributes.LATEX_RESISTANCE, "Latexfertőzés");
         addAttributeDescription(ChangedAddonAttributes.LATEX_RESISTANCE, "Befolyásolja, hogy milyen gyorsan romlik az transzfurálásod előrehaladása");
         addAttribute(ChangedAddonAttributes.LATEX_INFECTION, "Latexellenállás");
