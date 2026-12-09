@@ -547,6 +547,12 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
     @Override
     protected void actuallyHurt(@NotNull DamageSource pDamageSource, float pDamageAmount) {
+        if (pDamageSource.getEntity() instanceof LivingEntity livingEntity && this.isCastingAttack()) {
+            float bonus = Math.min(4.0F, Mth.randomBetween(this.getRandom(), 1.0F, 4.001F)); // 0.001f added to make 4 value inclusive.
+            pDamageAmount *= 1 + bonus;
+            FoxyasUtil.repairArmor(livingEntity, (int) (pDamageAmount * 0.05f), stack -> stack.getDamageValue() >= stack.getMaxDamage() * 0.5f);
+        }
+
         super.actuallyHurt(pDamageSource, pDamageAmount);
 
         float currentHealth = this.getHealth();
@@ -744,7 +750,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
             }
         }
 
-        if (shouldBleed) {
+        if (isBleeding()) {
             if (this.computeHealthRatio() / PHASE_3_HEALTH_RATIO > 0.25f) {
                 if (this.tickCount % 20 == 0) {
                     spawnThunderBoltsSpark(20, 2.5f, 4, true, 2, 10f, 0.25f);
@@ -756,7 +762,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 float minHealthThreshold = this.getMaxHealthForCurrentPhase() * 0.25f;
 
                 if (this.getHealth() > minHealthThreshold) {
-                    float newHealth = Math.max(minHealthThreshold, this.getHealth() - 0.25f);
+                    float newHealth = Math.max(minHealthThreshold, this.getHealth() - 2.5f);
                     this.setHealth(newHealth);
                 }
             }
@@ -1141,6 +1147,13 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                                 0.5f,
                                 4)),
                         Pair.of(5, new TeleportRandomlyGoal(this, UniformInt.of(80, 160), 20.0D)),
+                        Pair.of(5, new ThunderDominoGoal(this,
+                                UniformInt.of(160, 260),
+                                UniformInt.of(1, 6),
+                                UniformInt.of(40, 100),
+                                UniformFloat.of(7, 10),
+                                0.25f)
+                        ),
                         Pair.of(15, new AoEThunderStrikeGoal(
                                 this,
                                 UniformInt.of(80, 120),

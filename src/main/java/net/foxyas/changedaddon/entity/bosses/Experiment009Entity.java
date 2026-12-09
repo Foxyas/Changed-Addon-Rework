@@ -543,20 +543,26 @@ public class Experiment009Entity extends ChangedEntity implements PowderSnowWalk
         return bestiaryInfo;
     }
 
-    public void spawnThunderBolt(Vec3 pos, float size) {
+    public void spawnThunderBolt(Vec3 pos, float damage, float size, boolean visual, boolean spawnFire) {
         LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(this.level);
         if (lightning == null) return;
 
         lightning.moveTo(pos.x(), pos.y(), pos.z());
         lightning.setCause(null);
-        lightning.setDamage(lightning.getDamage() * size);
-        ((IDynamicThunderBolt)lightning).setScale(size);
+        lightning.setDamage(damage * size);
+        lightning.setVisualOnly(visual);
+        ((IDynamicThunderBolt) lightning).setScale(size);
+        ((IDynamicThunderBolt) lightning).setMaySpawnFire(spawnFire);
         this.level.addFreshEntity(lightning);
         ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, pos, 0.3f, 0.5f, 0.3f, 5, 1f);
     }
 
+    public void spawnThunderBolt(Vec3 pos, float size) {
+        spawnThunderBolt(pos, 5, size, false, true);
+    }
+
     public void spawnThunderBolt(Vec3 pos) {
-        spawnThunderBolt(pos, 1);
+        spawnThunderBolt(pos, 5, 1, false, true);
     }
 
     public void spawnThunderBolt(BlockPos pos) {
@@ -564,14 +570,7 @@ public class Experiment009Entity extends ChangedEntity implements PowderSnowWalk
     }
 
     public void spawnVisualThunderBolt(Vec3 pos) {
-        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(this.level);
-        if (lightning == null) return;
-
-        lightning.moveTo(pos.x(), pos.y(), pos.z());
-        lightning.setCause(null);
-        lightning.setVisualOnly(true);
-        this.level.addFreshEntity(lightning);
-        ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, pos, 0.3f, 0.5f, 0.3f, 5, 1f);
+        spawnThunderBolt(pos, 5, 1, true, true);
     }
 
     protected void spawnThunderParticle() {
