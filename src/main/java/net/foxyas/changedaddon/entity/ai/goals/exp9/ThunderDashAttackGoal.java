@@ -420,6 +420,9 @@ public class ThunderDashAttackGoal extends Goal implements IReactiveGoal, IAbili
             Vec3 velocity = direction.normalize().scale(speed);
             experienceOrb.setDeltaMovement(velocity);
             serverLevel.addFreshEntity(experienceOrb);
+
+            float amount = dasher.getMaxHealthForCurrentPhase() * 0.25f;
+            dasher.hurt(dasher.damageSources().mobAttack(target), amount);
         }
         level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.0F, 1.0F);
         level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.0F, 1.0F);

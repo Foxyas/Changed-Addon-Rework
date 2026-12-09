@@ -191,7 +191,7 @@ public class ThunderStormGoal extends Goal {
             strike.ticksLeft--;
 
             if (strike.ticksLeft <= 0) {
-                boss.spawnThunderBolt(strike.pos);
+                boss.spawnThunderBolt(Vec3.atCenterOf(strike.pos), 1, 1, false, false);
                 iterator.remove();
             } else if (strike.ticksLeft % 2 == 0) {
                 drawWarning(level, strike);

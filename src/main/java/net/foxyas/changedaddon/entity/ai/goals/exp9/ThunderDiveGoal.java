@@ -1,50 +1,36 @@
 package net.foxyas.changedaddon.entity.ai.goals.exp9;
 
-import net.foxyas.changedaddon.entity.ai.goals.IAbilityGoal;
+import net.foxyas.changedaddon.entity.ai.goals.generic.attacks.AbstractDiveGoal;
 import net.foxyas.changedaddon.entity.bosses.Experiment009BossEntity;
 import net.foxyas.changedaddon.util.DelayedTask;
 import net.ltxprogrammer.changed.init.ChangedSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.control.LookControl;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
+import org.jetbrains.annotations.Nullable;
 
 import static net.foxyas.changedaddon.entity.bosses.Experiment009BossEntity.spawnThunderCircle;
 
-public class ThunderDiveGoal extends Goal implements IAbilityGoal {
+/**
+ * The thunder version of {@link AbstractDiveGoal}: electric wind-up, a ring of thunder waves on landing, and anything
+ * that tries to stay airborne (elytra / creative flight) near the diving boss is slammed down.
+ */
+public class ThunderDiveGoal extends AbstractDiveGoal {
 
-    private static final int FAILSAFE_DIVING = 120;
-
-    protected final IntProvider cooldownProvider;
-    private final PathfinderMob mob;
-    private final double ascendBoost;     // impulso Y inicial
-    private final double ascendHoldY;     // altura alvo acima do chão antes do mergulho
-    private final double diveSpeedXZ;     // velocidade lateral no mergulho
-    private final double diveSpeedY;      // velocidade vertical para baixo
-    private final float ringRadius;       // raio base dos círculos de raio
-    public int cooldown = 0;
-    private Phase phase;
-    private int ticks;
-    private int divingTicks;
-    private BlockPos startGroundPos;
-    private Vec3 lateral = Vec3.ZERO;
+    private final float ringRadius; // base radius of the thunder rings
 
     public ThunderDiveGoal(PathfinderMob mob,
                            IntProvider cooldownProvider,
@@ -53,182 +39,134 @@ public class ThunderDiveGoal extends Goal implements IAbilityGoal {
                            double diveSpeedXZ,
                            double diveSpeedY,
                            float ringRadius) {
-        this.mob = mob;
-        this.cooldownProvider = cooldownProvider;
-        this.ascendBoost = ascendBoost;
-        this.ascendHoldY = ascendHoldY;
-        this.diveSpeedXZ = diveSpeedXZ;
-        this.diveSpeedY = diveSpeedY;
+        super(mob, cooldownProvider, ascendBoost, ascendHoldY, diveSpeedXZ, diveSpeedY);
         this.ringRadius = ringRadius;
-        this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+    }
+
+    // ==========================================
+    // START CONDITIONS
+    // ==========================================
+
+    /** Targets that are flying or in the air make the cooldown run out faster. */
+    @Override
+    protected int extraCooldownDrain(@Nullable LivingEntity target) {
+        if (target != null && (target.isFallFlying() || !target.onGround())) {
+            return 2;
+        }
+        if (target instanceof Player player && player.getAbilities().flying) {
+            return 2;
+        }
+        return 0;
     }
 
     @Override
-    public boolean isInterruptable() {
-        return false;
+    protected boolean canStartWhileFloating(@Nullable LivingEntity target) {
+        if (target != null && target.isAlive() && (target.isFallFlying() || !target.onGround())) {
+            return true;
+        }
+        return target instanceof Player player && player.getAbilities().flying && player.isAlive();
+    }
+
+    // ==========================================
+    // WIND UP / ASCEND / DIVE
+    // ==========================================
+
+    @Override
+    protected void onWindUpStart() {
+        mob.playSound(SoundEvents.TRIDENT_THUNDER, 0.6F, 1.6F);
+    }
+
+    /** Sparks spiral in around the boss while the pitch of a charge sound climbs. */
+    @Override
+    protected void onWindUpTick(int tick) {
+        if (!(mob.level() instanceof ServerLevel level)) return;
+
+        float progress = windUpTicks <= 0 ? 1f : Mth.clamp(tick / (float) windUpTicks, 0f, 1f);
+        if (tick % 4 == 0) {
+            mob.level().playSound(null, mob, SoundEvents.BEACON_POWER_SELECT, mob.getSoundSource(), 0.5F, 0.8F + progress);
+        }
+
+        double radius = Mth.lerp(progress, 2.2f, 0.4f);
+        for (int i = 0; i < 6; i++) {
+            double angle = i * (Math.PI / 3.0D) + progress * Math.PI * 2.0D;
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, mob.getX() + Math.cos(angle) * radius, mob.getY() + 0.2D + progress, mob.getZ() + Math.sin(angle) * radius, 1, 0, 0, 0, 0);
+        }
     }
 
     @Override
-    public boolean canUse() {
-        if (mob.isInWater()) {
-            return false;
-        }
-        LivingEntity t = mob.getTarget();
-        if (cooldown > 0) {
-            cooldown--;
-            if (t != null && (t.isFallFlying() || !t.onGround())) {
-                cooldown -= 2;
-            } else if (t instanceof Player player && player.getAbilities().flying) {
-                cooldown -= 2;
-            }
-            return false;
-        }
-        if (this.mob.isNoGravity()) {
-            if (t != null && (t.isFallFlying() || !t.onGround())) {
-                return t.isAlive();
-            } else if (t instanceof Player player && player.getAbilities().flying) {
-                return player.isAlive();
-            }
-        }
-        return t != null && t.isAlive() && mob.onGround();
-    }
-
-    @Override
-    public void start() {
-        this.phase = Phase.ASCEND;
-        this.ticks = 0;
-        this.startGroundPos = mob.blockPosition();
-
-        // impulso para cima e leve drift em direção ao alvo
-        LivingEntity t = mob.getTarget();
-        Vec3 dir = (t != null ? mob.position().vectorTo(t.position()).normalize() : Vec3.ZERO);
-        mob.setDeltaMovement(mob.getDeltaMovement().add(dir.x * 0.2, ascendBoost, dir.z * 0.2));
+    protected void onAscendStart() {
         ChangedSounds.broadcastSound(mob, ChangedSounds.CARDBOARD_BOX_OPEN, 1, 1);
-
-        // pairar levemente enquanto sobe
-        mob.setNoGravity(true);
-        mob.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false));
-        mob.getNavigation().stop();
     }
 
     @Override
-    public boolean canContinueToUse() {
-        if (phase == Phase.DIVE && divingTicks >= FAILSAFE_DIVING) {
-            return false;
-        }
-
-        return phase != null && !mob.onGround();
+    protected void onDiveStart() {
+        super.onDiveStart();
+        mob.playSound(SoundEvents.TRIDENT_RIPTIDE_3, 1.0F, 2.0F);
     }
 
     @Override
-    public void tick() {
-        ticks++;
+    protected void onDiveTick(int diveTicks, Vec3 velocity) {
+        if (mob instanceof Experiment009BossEntity boss) boss.setDashing(true);
 
-        LivingEntity t = mob.getTarget();
-        LookControl lookControl = mob.getLookControl();
-        if (t != null) {
-            lookControl.setLookAt(t, 180f, 180f);
-            mob.setYBodyRot(mob.yHeadRot);
+        if (mob.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, mob.getX(), mob.getY() + mob.getBbHeight() * 0.5D, mob.getZ(), 3, 0.3D, 0.5D, 0.3D, 0.1D);
         }
-
-        switch (phase) {
-            case ASCEND -> {
-                // quando atingir altura desejada (ou após timeout), trocar para DIVE
-                boolean highEnough = mob.getY() >= (startGroundPos.getY() + ascendHoldY);
-                boolean timeout = ticks > 60; // failsafe
-                if (highEnough || timeout) {
-                    phase = Phase.DIVE;
-                    // reativa gravidade para garantir colisão e onGround corretos
-                    mob.setNoGravity(false);
-
-                    // define velocidade de mergulho (para o alvo, mas puxando bem para baixo)
-                    Vec3 lateral = Vec3.ZERO;
-                    if (t != null) {
-                        Vec3 toT = mob.position().vectorTo(t.position());
-                        lateral = new Vec3(toT.x, 0, toT.z).normalize().scale(diveSpeedXZ);
-                    }
-                    mob.setDeltaMovement(lateral.x, -Math.abs(diveSpeedY), lateral.z);
-                    this.lateral = lateral;
-                    mob.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 2.0F);
-                } else {
-                    // manter um “hover” suave (sem subir indefinidamente)
-                    Vec3 dm = mob.getDeltaMovement();
-                    // limita subida
-                    if (dm.y > 0.6) mob.setDeltaMovement(dm.x, 0.6, dm.z);
-                }
-            }
-            case DIVE -> {
-                // reforça queda e correção lateral durante o mergulho
-                if (divingTicks == 0) {
-                    mob.playSound(SoundEvents.TRIDENT_RIPTIDE_3, 1.0F, 2.0F);
-                }
-                if (t != null) {
-                    mob.setDeltaMovement(lateral.x, -Math.abs(diveSpeedY), lateral.z);
-                    Vec3 position = mob.position().add(lateral.x, -Math.abs(diveSpeedY), lateral.z);
-                    lookControl.setLookAt(position.x, position.y, position.z, 90f, 90f);
-                    affectNearbyEntities(lateral);
-                } else {
-                    // sem alvo, só cai
-                    mob.setDeltaMovement(0, -Math.abs(diveSpeedY), 0);
-                    Vec3 position = mob.position().add(0, -Math.abs(diveSpeedY), 0);
-                    lookControl.setLookAt(position.x, position.y, position.z, 90f, 90f);
-                    affectNearbyEntities(new Vec3(0, -Math.abs(diveSpeedY), 0));
-                }
-
-                mob.setYBodyRot(mob.getYRot());
-                divingTicks++;
-                if (mob instanceof Experiment009BossEntity e) e.setDashing(true);
-            }
-        }
+        affectNearbyEntities(velocity);
     }
 
-    private void affectNearbyEntities(Vec3 lateral) {
+    /** Anything gliding or flying close to the dive gets knocked out of the air and dragged down. */
+    private void affectNearbyEntities(Vec3 velocity) {
         for (LivingEntity livingEntity : mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(4), EntitySelector.NO_SPECTATORS.and(Entity::isPickable))) {
             if (livingEntity.isFallFlying()) {
                 if (livingEntity instanceof Player player) player.stopFallFlying();
-                livingEntity.setDeltaMovement(lateral.x, -Math.abs(diveSpeedY), lateral.z);
+                livingEntity.setDeltaMovement(velocity);
                 ChangedSounds.broadcastSound(livingEntity, SoundEvents.PLAYER_ATTACK_CRIT.getLocation(), 1, 1);
-            } else if (livingEntity instanceof Player player) {
-                if (player.getAbilities().flying) {
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        serverPlayer.getAbilities().flying = false;
-                        serverPlayer.setDeltaMovement(lateral.x, -Math.abs(diveSpeedY), lateral.z);
-                        serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer.getId(), serverPlayer.getDeltaMovement()));
-                        ChangedSounds.broadcastSound(serverPlayer, SoundEvents.PLAYER_ATTACK_CRIT.getLocation(), 1, 1);
-                    } else {
-                        player.getAbilities().flying = false;
-                        player.onUpdateAbilities();
-                        player.setDeltaMovement(lateral.x, -Math.abs(diveSpeedY), lateral.z);
-                        ChangedSounds.broadcastSound(player, SoundEvents.PLAYER_ATTACK_CRIT.getLocation(), 1, 1);
-                    }
+            } else if (livingEntity instanceof Player player && player.getAbilities().flying) {
+                player.getAbilities().flying = false;
+                if (!(player instanceof ServerPlayer)) {
+                    player.onUpdateAbilities();
                 }
+                player.setDeltaMovement(velocity);
+                syncMotion(player);
+                ChangedSounds.broadcastSound(player, SoundEvents.PLAYER_ATTACK_CRIT.getLocation(), 1, 1);
             }
         }
     }
 
-    @Override
-    public void stop() {
-        // aterrissou
-        mob.setNoGravity(false);
-        mob.removeEffect(MobEffects.SLOW_FALLING);
-        phase = null;
+    // ==========================================
+    // LANDING
+    // ==========================================
 
+    @Override
+    protected void onLand(boolean slowDive) {
+        slam();
+    }
+
+    /** The slam also happens if the dive ran out of time in the air, like before. */
+    @Override
+    protected void onFailSafeDive() {
+        slam();
+    }
+
+    @Override
+    protected void onDiveStopped() {
+        if (mob instanceof Experiment009BossEntity boss) boss.setDashing(false);
+    }
+
+    /** Knockback, 4 waves of thunder rings and a dust effect on the ground. */
+    private void slam() {
         if (!(mob.level() instanceof ServerLevel serverLevel)) return;
 
         BlockPos center = mob.blockPosition();
 
-        // Anel de trovões em 4 ondas (outline em XZ)
         applyKnockBack(center);
         spawnThunderCircle(mob, serverLevel, center, ringRadius, 6);
         DelayedTask.schedule(5, () -> spawnThunderCircle(mob, serverLevel, center, ringRadius * 1.4f, 4));
         DelayedTask.schedule(10, () -> spawnThunderCircle(mob, serverLevel, center, ringRadius * 1.8f, 8));
         DelayedTask.schedule(15, () -> spawnThunderCircle(mob, serverLevel, center, ringRadius * 2.2f, 14));
 
-        // efeito visual simples no chão
+        // simple visual effect on the ground
         serverLevel.levelEvent(2001, center, Block.getId(Blocks.LIGHTNING_ROD.defaultBlockState()));
-
-        cooldown = cooldownProvider.sample(this.mob.getRandom());
-        if (mob instanceof Experiment009BossEntity e) e.setDashing(false);
     }
 
     /* ---------- Utils ---------- */
@@ -253,7 +191,4 @@ public class ThunderDiveGoal extends Goal implements IAbilityGoal {
             );
         }
     }
-
-
-    private enum Phase {ASCEND, DIVE}
 }

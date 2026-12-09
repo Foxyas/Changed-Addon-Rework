@@ -43,6 +43,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import static net.foxyas.changedaddon.util.DynamicClipContext.IGNORE_TRANSLUCENT;
@@ -780,32 +781,40 @@ public class FoxyasUtil {
 
 
     public static void repairArmor(LivingEntity entity, int amountPerPiece) {
-        for (ItemStack armorPiece : entity.getArmorSlots()) {
-            if (!armorPiece.isEmpty() && armorPiece.isDamageableItem()) {
-                int damage = armorPiece.getDamageValue();
-                if (damage > 0) {
-                    int repaired = Math.min(damage, amountPerPiece);
-                    armorPiece.setDamageValue(damage - repaired);
-                }
-            }
-        }
+        repairArmor(entity, amountPerPiece, stack -> true);
+    }
+
+    public static void repairArmor(LivingEntity entity, int amountPerPiece, Predicate<ItemStack> predicate) {
+        repairSlots(entity.getArmorSlots(), amountPerPiece, predicate);
     }
 
     public static void repairHandItem(LivingEntity entity, int amountPerPiece) {
-        for (ItemStack handItem : entity.getHandSlots()) {
-            if (!handItem.isEmpty() && handItem.isDamageableItem()) {
-                int damage = handItem.getDamageValue();
-                if (damage > 0) {
-                    int repaired = Math.min(damage, amountPerPiece);
-                    handItem.setDamageValue(damage - repaired);
-                }
-            }
-        }
+        repairHandItem(entity, amountPerPiece, stack -> true);
+    }
+
+    public static void repairHandItem(LivingEntity entity, int amountPerPiece, Predicate<ItemStack> predicate) {
+        repairSlots(entity.getHandSlots(), amountPerPiece, predicate);
     }
 
     public static void repairAllItems(LivingEntity entity, int amountPerPiece) {
-        repairArmor(entity, amountPerPiece);
-        repairHandItem(entity, amountPerPiece);
+        repairAllItems(entity, amountPerPiece, stack -> true);
+    }
+
+    public static void repairAllItems(LivingEntity entity, int amountPerPiece, Predicate<ItemStack> predicate) {
+        repairArmor(entity, amountPerPiece, predicate);
+        repairHandItem(entity, amountPerPiece, predicate);
+    }
+
+    public static void repairSlots(Iterable<ItemStack> slots, int amountPerPiece, Predicate<ItemStack> predicate) {
+        for (ItemStack stack : slots) {
+            if (!stack.isEmpty() && stack.isDamageableItem()) {
+                int damage = stack.getDamageValue();
+                if (damage > 0 && predicate.test(stack)) {
+                    int repaired = Math.min(damage, amountPerPiece);
+                    stack.setDamageValue(damage - repaired);
+                }
+            }
+        }
     }
 
     // Utilitário para aplicar deslocamento da face atingida
