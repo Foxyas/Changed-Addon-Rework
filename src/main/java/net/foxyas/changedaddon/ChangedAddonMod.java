@@ -3,6 +3,7 @@ package net.foxyas.changedaddon;
 import net.foxyas.changedaddon.compatibility.ChangedAddonModCompatEvents;
 import net.foxyas.changedaddon.init.*;
 import net.foxyas.changedaddon.network.syncher.ChangedAddonEntityDataSerializers;
+import net.foxyas.changedaddon.util.AbilityTreeTagMap;
 import net.foxyas.changedaddon.world.datafixer.ChangedAddonDataFixer;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.core.Registry;
@@ -35,13 +36,14 @@ public class ChangedAddonMod {
 
     public static final Logger LOGGER = LogManager.getLogger(ChangedAddonMod.class);
     public static final String MODID = "changed_addon";
-    private static final String PROTOCOL_VERSION = "2.9.9";
+    private static final String PROTOCOL_VERSION = "3.0.0";
     public static final SimpleChannel PACKET_HANDLER = NetworkRegistry.newSimpleChannel(ChangedAddonMod.resourceLoc("network"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
     public static ChangedAddonDataFixer dataFixer;
     private static int messageID = 0;
 
     public ChangedAddonMod(FMLJavaModLoadingContext context) {
         IEventBus bus = context.getModEventBus();
+        AbilityTreeTagMap.registerMainModTreeTags();
         ChangedAddonConfigs.register(context);
         ChangedAddonBlocks.REGISTRY.register(bus);
         ChangedAddonPaintingVariants.PAINTING_TYPES.register(bus);
