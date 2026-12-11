@@ -114,6 +114,10 @@ public interface IVariantExtraStats {
         FlyType() {
         }
 
+        public boolean canAny() {
+            return this != NONE;
+        }
+
         public boolean canGlide() {
             return this == ONLY_FALL || this == BOTH;
         }
