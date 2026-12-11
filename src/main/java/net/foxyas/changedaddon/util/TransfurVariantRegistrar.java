@@ -1,10 +1,15 @@
 package net.foxyas.changedaddon.util;
 
+import net.ltxprogrammer.changed.Changed;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
+import net.ltxprogrammer.changed.ability.tree.PartialNode;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.init.ChangedAbilities;
+import net.ltxprogrammer.changed.init.ChangedAbilityTrees;
+import net.ltxprogrammer.changed.init.ChangedRegistry;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.registries.DeferredRegister;
@@ -21,6 +26,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
+
+import static net.ltxprogrammer.changed.ability.tree.PartialNode.*;
 
 /**
  * Registers transfur variants and remembers what the rest of the mod needs to know about them:
@@ -139,6 +146,102 @@ public final class TransfurVariantRegistrar {
         public final Entry<T> tag(Supplier<TagKey<TransfurVariant<?>>>... tags) {
             Collections.addAll(this.tags, tags);
             return this;
+        }
+
+        // ------------------------------------------------------------ ability trees ------------------------------------------------------------ //
+
+        /** Puts the variant in the tag that the given ability tree uses to pick its variants. */
+        public Entry<T> abilityTree(TreeReference tree) {
+            this.tags.add(AbilityTreeTagMap.get(tree));
+            return this;
+        }
+
+        public Entry<T> apidae() {
+            return abilityTree(ChangedAbilityTrees.APIDAE);
+        }
+
+        public Entry<T> aquatic() {
+            return abilityTree(ChangedAbilityTrees.AQUATIC);
+        }
+
+        public Entry<T> arachnidae() {
+            return abilityTree(ChangedAbilityTrees.ARACHNIDAE);
+        }
+
+        public Entry<T> armWing() {
+            return abilityTree(ChangedAbilityTrees.ARM_WING);
+        }
+
+        public Entry<T> backWing() {
+            return abilityTree(ChangedAbilityTrees.BACK_WING);
+        }
+
+        public Entry<T> chlorophyll() {
+            return abilityTree(ChangedAbilityTrees.CHLOROPHYLL);
+        }
+
+        public Entry<T> coleoidae() {
+            return abilityTree(ChangedAbilityTrees.COLEOIDAE);
+        }
+
+        public Entry<T> darkLatex() {
+            return abilityTree(ChangedAbilityTrees.DARK_LATEX);
+        }
+
+        public Entry<T> darkLatexPup() {
+            return abilityTree(ChangedAbilityTrees.DARK_LATEX_PUP);
+        }
+
+        public Entry<T> digitigradeMobility() {
+            return abilityTree(ChangedAbilityTrees.DIGITIGRADE_MOBILITY);
+        }
+
+        public Entry<T> hypnosis() {
+            return abilityTree(ChangedAbilityTrees.HYPNOSIS);
+        }
+
+        public Entry<T> lamnidae() {
+            return abilityTree(ChangedAbilityTrees.LAMNIDAE);
+        }
+
+        public Entry<T> latex() {
+            return abilityTree(ChangedAbilityTrees.LATEX);
+        }
+
+        public Entry<T> malleable() {
+            return abilityTree(ChangedAbilityTrees.MALLEABLE);
+        }
+
+        public Entry<T> merMobility() {
+            return abilityTree(ChangedAbilityTrees.MER_MOBILITY);
+        }
+
+        public Entry<T> multiArm() {
+            return abilityTree(ChangedAbilityTrees.MULTI_ARM);
+        }
+
+        public Entry<T> nagaMobility() {
+            return abilityTree(ChangedAbilityTrees.NAGA_MOBILITY);
+        }
+
+        public Entry<T> nightEyes() {
+            return abilityTree(ChangedAbilityTrees.NIGHT_EYES);
+        }
+
+        public Entry<T> nonlatex() {
+            return abilityTree(ChangedAbilityTrees.NONLATEX);
+        }
+
+        public Entry<T> quadrupedalMobility() {
+            return abilityTree(ChangedAbilityTrees.QUADRUPEDAL_MOBILITY);
+        }
+
+        public Entry<T> siren() {
+            return abilityTree(ChangedAbilityTrees.SIREN);
+        }
+
+        public Entry<T> taurMobility() {
+            return abilityTree(ChangedAbilityTrees.TAUR_MOBILITY);
         }
 
         /** Marks this variant as the boss version of {@code base}. */

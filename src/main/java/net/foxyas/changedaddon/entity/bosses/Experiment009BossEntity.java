@@ -8,7 +8,6 @@ import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.ability.DodgeAbilityInstance;
 import net.foxyas.changedaddon.client.model.animations.parameters.DodgeAnimationParameters;
 import net.foxyas.changedaddon.compatibility.ChangedAddonModCompatEvents;
-import net.foxyas.changedaddon.entity.ai.EntityChatHandler;
 import net.foxyas.changedaddon.entity.ai.goals.EntitySpeakGoal;
 import net.foxyas.changedaddon.entity.ai.goals.IAbilityGoal;
 import net.foxyas.changedaddon.entity.ai.goals.exp9.*;
@@ -63,6 +62,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.valueproviders.UniformFloat;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -81,6 +81,7 @@ import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -154,6 +155,29 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 .onEvasiveBurst(this::onEvasiveBurst)
                 .build();
         registerDynamicPhaseGoals();
+    }
+
+    /**
+     * How long (in ticks) the rain lasts after the boss spawns. 6000 ticks = 5 minutes.
+     */
+    private static final int SPAWN_RAIN_DURATION = 200;
+
+    /**
+     * Called once when the boss is freshly spawned (spawn egg, /summon, spawners), never when it is loaded back
+     * from a save, so reloading the world will not restart the rain.
+     */
+    @Override
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor levelAccessor, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
+        SpawnGroupData data = super.finalizeSpawn(levelAccessor, difficulty, reason, spawnData, dataTag);
+        this.startSpawnRain(levelAccessor.getLevel());
+        return data;
+    }
+
+    protected void startSpawnRain(@NotNull ServerLevel serverLevel) {
+        // Dimensions without weather (Nether, End) ignore this, and the rain is only started if it isn't already going.
+        if (!serverLevel.dimensionType().hasSkyLight() || serverLevel.isRaining()) return;
+        // setWeatherParameters(clearTime, weatherTime, raining, thundering)
+        serverLevel.setWeatherParameters(0, SPAWN_RAIN_DURATION, true, true);
     }
 
     // ==========================================
@@ -523,6 +547,12 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
     @Override
     protected void actuallyHurt(@NotNull DamageSource pDamageSource, float pDamageAmount) {
+        if (pDamageSource.getEntity() instanceof LivingEntity livingEntity && this.isCastingAttack()) {
+            float bonus = Math.min(4.0F, Mth.randomBetween(this.getRandom(), 1.0F, 4.001F)); // 0.001f added to make 4 value inclusive.
+            pDamageAmount *= 1 + bonus;
+            FoxyasUtil.repairArmor(livingEntity, (int) (pDamageAmount * 0.05f), stack -> stack.getDamageValue() >= stack.getMaxDamage() * 0.5f);
+        }
+
         super.actuallyHurt(pDamageSource, pDamageAmount);
 
         float currentHealth = this.getHealth();
@@ -720,7 +750,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
             }
         }
 
-        if (shouldBleed) {
+        if (isBleeding()) {
             if (this.computeHealthRatio() / PHASE_3_HEALTH_RATIO > 0.25f) {
                 if (this.tickCount % 20 == 0) {
                     spawnThunderBoltsSpark(20, 2.5f, 4, true, 2, 10f, 0.25f);
@@ -732,7 +762,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 float minHealthThreshold = this.getMaxHealthForCurrentPhase() * 0.25f;
 
                 if (this.getHealth() > minHealthThreshold) {
-                    float newHealth = Math.max(minHealthThreshold, this.getHealth() - 0.25f);
+                    float newHealth = Math.max(minHealthThreshold, this.getHealth() - 2.5f);
                     this.setHealth(newHealth);
                 }
             }
@@ -826,7 +856,8 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 FoxyasUtil.repairAllItems(player, 125);
 
                 player.knockback(20, pushVec.x, pushVec.z);
-            };
+            }
+            ;
             translatableComponent = Component.translatable("entity_dialogues.changed_addon.exp9.pat.damage_after_warn");
         }
         MutableComponent entityChat = Component.translatable("chat.type.text", this.getDisplayName(), translatableComponent);
@@ -1043,6 +1074,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         attributes.getInstance(ChangedAttributes.JUMP_STRENGTH.get()).setBaseValue(1.5f);
         attributes.getInstance(ChangedAttributes.FALL_RESISTANCE.get()).setBaseValue(2.5F);
     }
+
     public void refreshPhaseAIGoals() {
         stopAndRemove(this.goalSelector, goal -> goal instanceof IAbilityGoal);
         stopAndRemove(this.passiveSelector, goal -> true);
@@ -1077,31 +1109,32 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         ));
 
         phaseGoals.put(Exp9Phase.PHASE2, List.of(
-                Pair.of(10, new ThunderDashAttackGoal(this, UniformInt.of(300, 700))),
-//                Pair.of(15, new SummonLightningGoal(this,
-//                        UniformInt.of(120, 240),
-//                        UniformInt.of(2, 4),
-//                        UniformInt.of(80, 160),
-//                        UniformInt.of(80, 100),
-//                        UniformFloat.of(5, 12))),
-                Pair.of(5, new ElectricBoltVolleyGoal(this,
-                        UniformInt.of(160, 260),
-                        UniformInt.of(1, 6),
-                        UniformInt.of(40, 100),
-                        UniformFloat.of(7, 10))),
-                Pair.of(15, new StaticDischargeGoal(this,
-                        UniformInt.of(75, 125),
-                        4,
-                        UniformInt.of(40, 80),
-                        8,
-                        UniformFloat.of(4, 8))),
-                Pair.of(5, new TeleportRandomlyGoal(this, UniformInt.of(120, 240), 16.0D)),
-                Pair.of(10, new AoEThunderStrikeGoal(
-                        this,
-                        UniformInt.of(80, 120),
-                        UniformInt.of(4, 8),
-                        1.5f,
-                        UniformInt.of(120, 200))))
+                        Pair.of(10, new ThunderDashAttackGoal(this, UniformInt.of(300, 700))),
+                        Pair.of(5, new ThunderDominoGoal(this,
+                                UniformInt.of(160, 260),
+                                UniformInt.of(1, 6),
+                                UniformInt.of(40, 100),
+                                UniformFloat.of(7, 10),
+                                0.25f)
+                        ),
+//                        Pair.of(5, new ElectricBoltVolleyGoal(this,
+//                                UniformInt.of(160, 260),
+//                                UniformInt.of(1, 6),
+//                                UniformInt.of(40, 100),
+//                                UniformFloat.of(7, 10))),
+                        Pair.of(15, new StaticDischargeGoal(this,
+                                UniformInt.of(75, 125),
+                                4,
+                                UniformInt.of(40, 80),
+                                8,
+                                UniformFloat.of(4, 8))),
+                        Pair.of(5, new TeleportRandomlyGoal(this, UniformInt.of(120, 240), 16.0D)),
+                        Pair.of(10, new AoEThunderStrikeGoal(
+                                this,
+                                UniformInt.of(80, 120),
+                                UniformInt.of(4, 8),
+                                1.5f,
+                                UniformInt.of(120, 200))))
         );
 
         phaseGoals.put(Exp9Phase.PHASE3, List.of(
@@ -1114,6 +1147,13 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                                 0.5f,
                                 4)),
                         Pair.of(5, new TeleportRandomlyGoal(this, UniformInt.of(80, 160), 20.0D)),
+                        Pair.of(5, new ThunderDominoGoal(this,
+                                UniformInt.of(160, 260),
+                                UniformInt.of(1, 6),
+                                UniformInt.of(40, 100),
+                                UniformFloat.of(7, 10),
+                                0.25f)
+                        ),
                         Pair.of(15, new AoEThunderStrikeGoal(
                                 this,
                                 UniformInt.of(80, 120),
@@ -1369,7 +1409,6 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         }
         this.knockbackNearbyEntities(this, 5f);
     }
-
 
 
     protected void knockbackNearbyEntities(LivingEntity source) {

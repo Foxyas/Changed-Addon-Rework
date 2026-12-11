@@ -299,37 +299,23 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         }
     }
 
-//    Todo: Uncomment this stuff when 0.16.0 release;
-//    @ModifyReturnValue(method = "canSuit", at = @At("RETURN"))
-//    private boolean cancelSuit(boolean original) {
-//        if (this.isSafeMode()) {
-//            return false;
-//        } else {
-//            return original;
-//        }
-//    }
-//
-//    @Inject(method = "tickIdle",
-//            at = @At(
-//                    value = "FIELD",
-//                    target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;suitTransition:F",
-//                    ordinal = 2, opcode = Opcodes.GETFIELD,
-//                    shift = At.Shift.BY
-//            ))
-//    private void manuallyProgressSuit(CallbackInfo ci) {
-//        if (!isSafeMode()) return;
-//        if (useDown) {
-//            this.suitTransition += 0.075F;
-//        }
-//    }
+    @ModifyExpressionValue(method = "tickIdle",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;canSuit()Z",
+                    ordinal = 2,
+                    shift = At.Shift.BY
+            ))
+    private boolean manuallyProgressSuit(boolean original) {
+        return original || isSafeMode();
+    }
 
-    @Deprecated(since = "since Changed 0.16.0, we gonna need to make other mixin to set \"canSuit\" to false ")
-    // Todo: move this logic to canSuit.
     @Inject(method = "tickIdle", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F", remap = true, shift = At.Shift.BY), cancellable = true)
     private void cancelSuit(CallbackInfo ci) {
         if (!isSafeMode()) return;
         ci.cancel();
 
+        //This is in client side somehow
         if (ChangedAddon$getSelf().getController().getHoldTicks() >= 2) {
             this.suitTransition -= 0.25f;
         }
@@ -344,7 +330,16 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
 
             if (grabbedEntity != null) {
                 if (!isSnugglingTight()) {
+                    setSnugglingTight(true); // client state change
                     this.runTightHug(this.grabbedEntity);
+
+                    CompoundTag tag = new CompoundTag();
+                    tag.putBoolean("runTightHug", true); // Dummy data, it doesn't care which value we use here.
+                    sendPayload(tag);
+                    this.ability.setDirty(entity);
+
+                    // call tightHug in client then notify the server to do the same.
+                    // mark this ability as dirty so it request a sync.
                 }
             }
 
@@ -549,6 +544,10 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
     public void acceptPayload(CompoundTag tag) {
         super.acceptPayload(tag);
         if (tag.contains("isAbleToEscape")) setAbleToEscape(tag.getBoolean("isAbleToEscape"));
+
+        if (tag.contains("runTightHug") && this.grabbedEntity != null) {
+            this.runTightHug(this.grabbedEntity);
+        }
     }
 
     @WrapOperation(

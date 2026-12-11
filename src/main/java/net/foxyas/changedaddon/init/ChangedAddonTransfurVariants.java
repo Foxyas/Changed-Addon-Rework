@@ -17,7 +17,6 @@ import net.ltxprogrammer.changed.entity.variant.GenderedPair;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.init.*;
-import net.ltxprogrammer.changed.init.ChangedTags;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -37,6 +36,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import static net.foxyas.changedaddon.variant.TransfurVariantsInfo.OCS;
 import static net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair;
@@ -50,6 +50,50 @@ public class ChangedAddonTransfurVariants {
 
     private static <T extends ChangedEntity> TransfurVariantRegistrar.Entry<T> variant(String name, RegistryObject<EntityType<T>> entity) {
         return VARIANTS.variant(name, entity);
+    }
+
+    // Soft Presets
+    private static <T extends ChangedEntity> TransfurVariantRegistrar.Entry<T> variantDigitigrade(String name, RegistryObject<EntityType<T>> entity) {
+        return variant(name, entity).digitigradeMobility();
+    }
+
+    private static <T extends ChangedEntity> TransfurVariantRegistrar.Entry<T> variantLatexDigitigrade(String name, RegistryObject<EntityType<T>> entity) {
+        return variant(name, entity)
+                .latex()
+                .digitigradeMobility();
+    }
+
+    private static <T extends ChangedEntity> TransfurVariantRegistrar.Entry<T> variantOrganic(String name, RegistryObject<EntityType<T>> entity) {
+        return variant(name, entity)
+                .nonlatex();
+    }
+
+    private static <T extends ChangedEntity> TransfurVariantRegistrar.Entry<T> variantOrganicDigitigrade(String name, RegistryObject<EntityType<T>> entity) {
+        return variant(name, entity)
+                .nonlatex()
+                .digitigradeMobility();
+    }
+
+    private static <T extends ChangedEntity> TransfurVariantRegistrar.Entry<T> applyPreset(
+            TransfurVariantRegistrar.Entry<T> entry,
+            UnaryOperator<TransfurVariantRegistrar.Entry<T>> preset
+    ) {
+        return preset.apply(entry);
+    }
+
+    // Presets
+    private static <T extends ChangedEntity> TransfurVariantRegistrar.Entry<T> variantDarkLatexWolfLike(String name, RegistryObject<EntityType<T>> entity) {
+        return variant(name, entity)
+                .latex()
+                .darkLatex()
+                .digitigradeMobility();
+    }
+
+    private static <T extends ChangedEntity> TransfurVariantRegistrar.Entry<T> variantSnowLeopardLike(String name, RegistryObject<EntityType<T>> entity) {
+        return variant(name, entity)
+                .latex()
+                .digitigradeMobility()
+                .nightEyes();
     }
 
     // Tag references MUST stay lazy: ChangedAddonTags.TransfurVariants creates its keys from Changed's registry,
@@ -74,7 +118,7 @@ public class ChangedAddonTransfurVariants {
 
     // =========================================================== Basics =========================================================== //
     public static final RegistryObject<TransfurVariant<PuroKindMaleEntity>> PURO_KIND_MALE =
-            variant("form_puro_kind/male", ChangedAddonEntities.PURO_KIND_MALE)
+            variantDarkLatexWolfLike("form_puro_kind/male", ChangedAddonEntities.PURO_KIND_MALE)
                     .configure(b -> b
                             .transfurMode(TransfurMode.REPLICATION)
                             .addAbility(ChangedAddonAbilities.CARRY)
@@ -83,7 +127,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<PuroKindFemaleEntity>> PURO_KIND_FEMALE =
-            variant("form_puro_kind/female", ChangedAddonEntities.PURO_KIND_FEMALE)
+            variantDarkLatexWolfLike("form_puro_kind/female", ChangedAddonEntities.PURO_KIND_FEMALE)
                     .configure(b -> b
                             .transfurMode(TransfurMode.ABSORPTION)
                             .addAbility(ChangedAddonAbilities.CARRY)
@@ -92,7 +136,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<BioSynthSnowLeopardMaleEntity>> BIOSYNTH_SNOW_LEOPARD_MALE =
-            variant("form_biosynth_snow_leopard/male", ChangedAddonEntities.BIOSYNTH_SNOW_LEOPARD_MALE)
+            variantSnowLeopardLike("form_biosynth_snow_leopard/male", ChangedAddonEntities.BIOSYNTH_SNOW_LEOPARD_MALE)
                     .configure(b -> b.transfurMode(TransfurMode.REPLICATION))
                     .nightVision()
                     .configure(b -> b
@@ -104,7 +148,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<BioSynthSnowLeopardFemaleEntity>> BIOSYNTH_SNOW_LEOPARD_FEMALE =
-            variant("form_biosynth_snow_leopard/female", ChangedAddonEntities.BIOSYNTH_SNOW_LEOPARD_FEMALE)
+            variantSnowLeopardLike("form_biosynth_snow_leopard/female", ChangedAddonEntities.BIOSYNTH_SNOW_LEOPARD_FEMALE)
                     .configure(b -> b.transfurMode(TransfurMode.ABSORPTION))
                     .nightVision()
                     .configure(b -> b
@@ -116,7 +160,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<WhiteFoxEntity>> WHITE_FOX =
-            variant("form_white_fox", ChangedAddonEntities.WHITE_FOX)
+            variantOrganicDigitigrade("form_white_fox", ChangedAddonEntities.WHITE_FOX)
                     .nightVision()
                     .configure(b -> b
                             .addAbility(ChangedAddonAbilities.CUSTOM_INTERACTION)
@@ -124,105 +168,118 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexSnowFoxMaleEntity>> LATEX_SNOW_FOX_MALE =
-            variant("form_latex_snow_fox/male", ChangedAddonEntities.LATEX_SNOW_FOX_MALE)
+            variantLatexDigitigrade("form_latex_snow_fox/male", ChangedAddonEntities.LATEX_SNOW_FOX_MALE)
                     .nightVision()
+                    .nightEyes()
                     .configure(b -> b.scares(Rabbit.class))
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexSnowFoxFemaleEntity>> LATEX_SNOW_FOX_FEMALE =
-            variant("form_latex_snow_fox/female", ChangedAddonEntities.LATEX_SNOW_FOX_FEMALE)
+            variantLatexDigitigrade("form_latex_snow_fox/female", ChangedAddonEntities.LATEX_SNOW_FOX_FEMALE)
                     .nightVision()
+                    .nightEyes()
                     .configure(b -> b.scares(Rabbit.class))
                     .register();
 
     public static final RegistryObject<TransfurVariant<DazedLatexEntity>> DAZED_LATEX =
-            variant("form_dazed_latex", ChangedAddonEntities.DAZED_LATEX)
+            variantLatexDigitigrade("form_dazed_latex", ChangedAddonEntities.DAZED_LATEX)
                     .configure(b -> b
                             .transfurMode(TransfurMode.ABSORPTION)
                             .addAbility(ChangedAddonAbilities.DAZED_PUDDLE))
                     .nightVision()
+                    .nightEyes()
                     .register();
 
     public static final RegistryObject<TransfurVariant<BuffDazedLatexEntity>> BUFF_DAZED_LATEX =
-            variant("form_buff_dazed_latex", ChangedAddonEntities.BUFF_DAZED_LATEX)
+            variantLatexDigitigrade("form_buff_dazed_latex", ChangedAddonEntities.BUFF_DAZED_LATEX)
                     .configure(b -> b.transfurMode(TransfurMode.ABSORPTION))
                     //.addAbility(ChangedAddonAbilities.DAZED_PUDDLE) the big one can't use puddle mode canonically
                     .nightVision()
+                    .nightEyes()
                     .register();
 
     public static final RegistryObject<TransfurVariant<MirrorWhiteTigerEntity>> MIRROR_WHITE_TIGER =
-            variant("form_mirror_white_tiger_female", ChangedAddonEntities.MIRROR_WHITE_TIGER)
+            variantOrganicDigitigrade("form_mirror_white_tiger_female", ChangedAddonEntities.MIRROR_WHITE_TIGER)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .addAbility(ChangedAddonAbilities.CLAWS)
                             .scares(List.of(Creeper.class)))
                     .nightVision()
+                    .nightEyes()
                     .tag(CAT_LIKE)
                     .register();
 
     public static final RegistryObject<TransfurVariant<SnepsiLeopardEntity>> SNEPSI_LEOPARD =
-            variant("form_snepsi_leopard", ChangedAddonEntities.SNEPSI_LEOPARD)
+            variantOrganicDigitigrade("form_snepsi_leopard", ChangedAddonEntities.SNEPSI_LEOPARD)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .addAbility(ChangedAddonAbilities.CLAWS)
                             .scares(List.of(Creeper.class)))
                     .nightVision()
+                    .nightEyes()
                     .tag(CAT_LIKE)
                     .register();
 
     public static final RegistryObject<TransfurVariant<FoxtaFoxyEntity>> FOXTA_FOXY =
-            variant("form_foxta_foxy", ChangedAddonEntities.FOXTA_FOXY)
+            variantOrganicDigitigrade("form_foxta_foxy", ChangedAddonEntities.FOXTA_FOXY)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .addAbility(ChangedAddonAbilities.CLAWS)
                             .scares(List.of(Rabbit.class)))
                     .nightVision()
+                    .nightEyes()
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexKitsuneMaleEntity>> LATEX_KITSUNE_MALE =
-            variant("form_latex_kitsune/male", ChangedAddonEntities.LATEX_KITSUNE_MALE)
+            variantLatexDigitigrade("form_latex_kitsune/male", ChangedAddonEntities.LATEX_KITSUNE_MALE)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .addAbility(ChangedAddonAbilities.TELEPORT)
                             .addAbility(ChangedAddonAbilities.CLAWS)
                             .scares(List.of(Rabbit.class)))
                     .nightVision()
+                    .nightEyes()
                     .tag(HAS_CLAWS, FOX_LIKE)
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexKitsuneFemaleEntity>> LATEX_KITSUNE_FEMALE =
-            variant("form_latex_kitsune/female", ChangedAddonEntities.LATEX_KITSUNE_FEMALE)
+            variantLatexDigitigrade("form_latex_kitsune/female", ChangedAddonEntities.LATEX_KITSUNE_FEMALE)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .addAbility(ChangedAddonAbilities.TELEPORT)
                             .addAbility(ChangedAddonAbilities.CLAWS)
                             .scares(List.of(Rabbit.class)))
                     .nightVision()
+                    .nightEyes()
                     .tag(HAS_CLAWS, FOX_LIKE)
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexCalicoCatEntity>> LATEX_CALICO_CAT =
-            variant("form_latex_calico_cat", ChangedAddonEntities.LATEX_CALICO_CAT)
+            variantLatexDigitigrade("form_latex_calico_cat", ChangedAddonEntities.LATEX_CALICO_CAT)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .addAbility(ChangedAddonAbilities.CLAWS)
                             .scares(List.of(Creeper.class)))
                     .nightVision()
+                    .nightEyes()
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexDragonSnowLeopardSharkEntity>> LATEX_DRAGON_SNEP_SHARK =
-            variant("form_latex_dragon_snow_leopard_shark", ChangedAddonEntities.LATEX_DRAGON_SNOW_LEOPARD_SHARK)
+            variantLatexDigitigrade("form_latex_dragon_snow_leopard_shark", ChangedAddonEntities.LATEX_DRAGON_SNOW_LEOPARD_SHARK)
                     .configure(b -> b
                             .addVariantFeature(ChangedVariantFeatures.FLIGHT, 1)
                             .addVariantFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE, 1)
                             .gills()
                     )
                     .nightVision()
+                    .nightEyes()
+                    .backWing()
+                    .aquatic()
                     .tag(AQUATIC_LIKE, LEOPARD_LIKE)
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexSnepFeralEntity>> LATEX_SNEP_FERAL =
-            variant("form_latex_snep_feral", ChangedAddonEntities.LATEX_FERAL_SNEP)
+            variantSnowLeopardLike("form_latex_snep_feral", ChangedAddonEntities.LATEX_FERAL_SNEP)
                     .configure(b -> b
                             .transfurMode(TransfurMode.NONE)
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
@@ -237,7 +294,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexSnepFeralEntity>> LATEX_SNEP_FERAL_FORM =
-            variant("form_latex_snep_feral_form", ChangedAddonEntities.LATEX_FERAL_SNEP)
+            variantSnowLeopardLike("form_latex_snep_feral_form", ChangedAddonEntities.LATEX_FERAL_SNEP)
                     .configure(b -> b
                             .transfurMode(TransfurMode.NONE)
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
@@ -253,41 +310,47 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<LuminarcticLeopardMaleEntity>> LUMINARCTIC_LEOPARD_MALE =
-            variant("form_luminarctic_leopard/male", ChangedAddonEntities.LUMINARCTIC_LEOPARD_MALE)
+            variantOrganicDigitigrade("form_luminarctic_leopard/male", ChangedAddonEntities.LUMINARCTIC_LEOPARD_MALE)
                     .configure(b -> b
                             .transfurMode(TransfurMode.ABSORPTION)
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .abilities(List.of(ChangedAddonAbilities.CLAWS, () -> ChangedAbilities.GRAB_ENTITY_ABILITY.get(), ChangedAddonAbilities.DODGE, ChangedAddonAbilities.LEAP, () -> ChangedAbilities.HYPNOSIS.get(), ChangedAddonAbilities.CUSTOM_INTERACTION))
                             .scares(List.of(Creeper.class)))
                     .nightVision()
+                    .nightEyes()
+                    .hypnosis()
                     .configure(b -> b.addAbility(ChangedAddonAbilities.CRYSTAL_SHARD_BARRAGE))
                     .tag(CAUSE_FREEZING, CAT_LIKE, REMOVED_FROM_GROUNDED_SYRINGES, REMOVED_FROM_RANDOM_VARIANT_FUNCTION)
                     .register();
 
     public static final RegistryObject<TransfurVariant<LuminarcticLeopardFemaleEntity>> LUMINARCTIC_LEOPARD_FEMALE =
-            variant("form_luminarctic_leopard/female", ChangedAddonEntities.LUMINARCTIC_LEOPARD_FEMALE)
+            variantOrganicDigitigrade("form_luminarctic_leopard/female", ChangedAddonEntities.LUMINARCTIC_LEOPARD_FEMALE)
                     .configure(b -> b
                             .transfurMode(TransfurMode.ABSORPTION)
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .abilities(List.of(ChangedAddonAbilities.CLAWS, () -> ChangedAbilities.GRAB_ENTITY_ABILITY.get(), ChangedAddonAbilities.DODGE, ChangedAddonAbilities.LEAP, () -> ChangedAbilities.HYPNOSIS.get(), ChangedAddonAbilities.CUSTOM_INTERACTION))
                             .scares(List.of(Creeper.class)))
                     .nightVision()
+                    .nightEyes()
+                    .hypnosis()
                     .configure(b -> b.addAbility(ChangedAddonAbilities.CRYSTAL_SHARD_BARRAGE))
                     .tag(CAUSE_FREEZING, CAT_LIKE, REMOVED_FROM_GROUNDED_SYRINGES, REMOVED_FROM_RANDOM_VARIANT_FUNCTION)
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexSquidTigerSharkEntity>> LATEX_SQUID_TIGER_SHARK =
-            variant("form_latex_squid_tiger_shark", ChangedAddonEntities.LATEX_SQUID_TIGER_SHARK)
+            variantLatexDigitigrade("form_latex_squid_tiger_shark", ChangedAddonEntities.LATEX_SQUID_TIGER_SHARK)
                     .configure(b -> b
                             .extraHands()
                             .addAbility(ChangedAbilities.CREATE_INKBALL)
                             .gills()
                             .addAbility(ChangedAbilities.SUMMON_SHARKS))
+                    .aquatic()
+                    .lamnidae()
                     .tag(WOLF_LIKE)
                     .register();
 
     public static final RegistryObject<TransfurVariant<LuminaraFlowerBeastEntity>> LUMINARA_FLOWER_BEAST =
-            variant("form_luminara_flower_beast", ChangedAddonEntities.LUMINARA_FLOWER_BEAST)
+            variantOrganicDigitigrade("form_luminara_flower_beast", ChangedAddonEntities.LUMINARA_FLOWER_BEAST)
                     .configure(b -> b
                             .addAbility(ChangedAddonAbilities.LUMINARA_FIREBALL)
                             .addAbility(ChangedAddonAbilities.TELEPORT)
@@ -297,50 +360,54 @@ public class ChangedAddonTransfurVariants {
                             .addVariantFeature(ChangedVariantFeatures.FLIGHT, 1)
                             .addVariantFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE, 1)
                             .sound(ChangedSounds.TRANSFUR_BY_LATEX.get().getLocation()))
+                    .backWing()
                     .tag(ABLE_TO_CARRY, HAS_CLAWS, DRAGON_LIKE, REMOVED_FROM_RANDOM_VARIANT_FUNCTION)
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexWhiteSnowLeopardMale>> LATEX_WHITE_SNOW_LEOPARD_MALE =
-            variant("form_latex_white_snow_leopard/male", ChangedAddonEntities.LATEX_WHITE_SNOW_LEOPARD_MALE)
+            variantSnowLeopardLike("form_latex_white_snow_leopard/male", ChangedAddonEntities.LATEX_WHITE_SNOW_LEOPARD_MALE)
                     .configure(b -> b.scares(Creeper.class))
                     .nightVision()
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexWhiteSnowLeopardFemale>> LATEX_WHITE_SNOW_LEOPARD_FEMALE =
-            variant("form_latex_white_snow_leopard/female", ChangedAddonEntities.LATEX_WHITE_SNOW_LEOPARD_FEMALE)
+            variantSnowLeopardLike("form_latex_white_snow_leopard/female", ChangedAddonEntities.LATEX_WHITE_SNOW_LEOPARD_FEMALE)
                     .configure(b -> b.scares(Creeper.class))
                     .nightVision()
                     .configure(TransfurVariant.Builder::absorbing)
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexCheetahMale>> LATEX_CHEETAH_MALE =
-            variant("form_latex_cheetah/male", ChangedAddonEntities.LATEX_CHEETAH_MALE)
+            variantLatexDigitigrade("form_latex_cheetah/male", ChangedAddonEntities.LATEX_CHEETAH_MALE)
                     .configure(b -> b.scares(Creeper.class))
                     .nightVision()
+                    .nightEyes()
                     .tag(CAT_LIKE)
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexCheetahFemale>> LATEX_CHEETAH_FEMALE =
-            variant("form_latex_cheetah/female", ChangedAddonEntities.LATEX_CHEETAH_FEMALE)
+            variantLatexDigitigrade("form_latex_cheetah/female", ChangedAddonEntities.LATEX_CHEETAH_FEMALE)
                     .configure(b -> b.scares(Creeper.class))
                     .nightVision()
+                    .nightEyes()
                     .configure(TransfurVariant.Builder::absorbing)
                     .tag(CAT_LIKE)
                     .register();
 
     public static final RegistryObject<TransfurVariant<DarkLatexYufengQueenEntity>> DARK_LATEX_YUFENG_QUEEN =
-            variant("form_dark_latex_yufeng_queen", ChangedAddonEntities.DARK_LATEX_YUFENG_QUEEN)
+            variantDarkLatexWolfLike("form_dark_latex_yufeng_queen", ChangedAddonEntities.DARK_LATEX_YUFENG_QUEEN)
                     .configure(b -> b
                             .addVariantFeature(ChangedVariantFeatures.FLIGHT, 1)
                             .addVariantFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE, 1)
                             .absorbing()
                             .addAbility(ChangedAbilities.TOGGLE_WAVE_VISION)
                             .addAbility(ChangedAddonAbilities.SUMMON_DL_PUP))
+                    .backWing()
                     .register();
 
     //Partials
     public static final RegistryObject<TransfurVariant<SnowLeopardPartialEntity>> SNOW_LEOPARD_PARTIAL =
-            variant("form_latex_snow_leopard_partial", ChangedAddonEntities.SNOW_LEOPARD_PARTIAL)
+            variantSnowLeopardLike("form_latex_snow_leopard_partial", ChangedAddonEntities.SNOW_LEOPARD_PARTIAL)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .addAbility(ChangedAddonAbilities.CLAWS)
@@ -350,7 +417,7 @@ public class ChangedAddonTransfurVariants {
 
     //Bosses
     public static final RegistryObject<TransfurVariant<VoidFoxEntity>> VOID_FOX =
-            variant("form_void_fox", ChangedAddonEntities.VOID_FOX)
+            variantOrganicDigitigrade("form_void_fox", ChangedAddonEntities.VOID_FOX)
                     .configure(b -> b
                             .addAbility(ChangedAddonAbilities.SONAR)
                             .addAbility(ChangedAddonAbilities.DASH)
@@ -363,7 +430,7 @@ public class ChangedAddonTransfurVariants {
 
     //Advanced
     public static final RegistryObject<TransfurVariant<AvaliEntity>> AVALI =
-            variant("form_avali", ChangedAddonEntities.AVALI)
+            variantOrganicDigitigrade("form_avali", ChangedAddonEntities.AVALI)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .addAbility(ChangedAddonAbilities.CUSTOM_INTERACTION)
@@ -371,10 +438,11 @@ public class ChangedAddonTransfurVariants {
                             .transfurMode(TransfurMode.NONE)
                             .scares(List.of()))
                     .nightVision()
+                    .armWing()
                     .register();
 
     public static final RegistryObject<TransfurVariant<AvaliZerGodMasterEntity>> AVALI_ZERGODMASTER =
-            variant("form_avali_zergodmaster", ChangedAddonEntities.AVALI_ZERGODMASTER)
+            variantOrganicDigitigrade("form_avali_zergodmaster", ChangedAddonEntities.AVALI_ZERGODMASTER)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .addAbility(ChangedAddonAbilities.CUSTOM_INTERACTION)
@@ -382,29 +450,32 @@ public class ChangedAddonTransfurVariants {
                             .transfurMode(TransfurMode.REPLICATION)
                             .scares(List.of()))
                     .nightVision()
+                    .armWing()
                     .register();
 
     public static final RegistryObject<TransfurVariant<ProtogenEntity>> PROTOGEN =
-            variant("form_protogen", ChangedAddonEntities.PROTOGEN)
+            variantOrganicDigitigrade("form_protogen", ChangedAddonEntities.PROTOGEN)
                     .nightVision()
+                    .nightEyes()
                     .register();
 
     public static final RegistryObject<TransfurVariant<PrototypeEntity>> PROTOTYPE =
-            variant("form_prototype", ChangedAddonEntities.PROTOTYPE)
+            variantOrganicDigitigrade("form_prototype", ChangedAddonEntities.PROTOTYPE)
                     .nightVision()
+                    .nightEyes()
                     .register();
 
     public static final RegistryObject<TransfurVariant<FemaleLuminaraCrystalBeing>> LUMINARA_CRYSTAL_BEING_FEMALE =
-            variant("form_luminara_crystal_being/female", ChangedAddonEntities.LUMINARA_CRYSTAL_BEING_FEMALE)
+            variantOrganicDigitigrade("form_luminara_crystal_being/female", ChangedAddonEntities.LUMINARA_CRYSTAL_BEING_FEMALE)
                     .register();
 
     public static final RegistryObject<TransfurVariant<MaleLuminaraCrystalBeing>> LUMINARA_CRYSTAL_BEING_MALE =
-            variant("form_luminara_crystal_being/male", ChangedAddonEntities.LUMINARA_CRYSTAL_BEING_MALE)
+            variantOrganicDigitigrade("form_luminara_crystal_being/male", ChangedAddonEntities.LUMINARA_CRYSTAL_BEING_MALE)
                     .register();
 
     // ============================================================ OCs ============================================================ //
     public static final RegistryObject<TransfurVariant<LatexSnowFoxFoxyasEntity>> FOXYAS =
-            variant("form_foxyas", ChangedAddonEntities.LATEX_SNOW_FOX_FOXYAS)
+            variantLatexDigitigrade("form_foxyas", ChangedAddonEntities.LATEX_SNOW_FOX_FOXYAS)
                     .configure(b -> b.addAbility(ChangedAddonAbilities.CLAWS))
                     //.addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY)// Already applied in TFVariant.Builder.<init>
                     .nightVision()
@@ -415,12 +486,13 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<Protogen0senia0Entity>> PROTOGEN_0SENIA0 =
-            variant("form_protogen_0senia0", ChangedAddonEntities.PROTOGEN_0SENIA0)
+            variantOrganicDigitigrade("form_protogen_0senia0", ChangedAddonEntities.PROTOGEN_0SENIA0)
                     .configure(b -> b
                             .addAbility(ChangedAddonAbilities.CLAWS)
                             .addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY)
                             .addAbility(ChangedAddonAbilities.DASH))
                     .nightVision()
+                    .nightEyes()
                     .configure(b -> b
                             .addAbility(ChangedAddonAbilities.SONAR)
                             .transfurMode(TransfurMode.NONE)
@@ -430,8 +502,9 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexKaylaSharkEntity>> LATEX_KAYLA_SHARK =
-            variant("form_latex_kayla_shark", ChangedAddonEntities.LATEX_KAYLA_SHARK)
+            variantLatexDigitigrade("form_latex_kayla_shark", ChangedAddonEntities.LATEX_KAYLA_SHARK)
                     .nightVision()
+                    .aquatic()
                     .configure(b -> b
                             .addAbility(ChangedAddonAbilities.CUSTOM_INTERACTION)
                             .addAbility(ChangedAddonAbilities.CLAWS)
@@ -442,7 +515,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<WolfyEntity>> WOLFY =
-            variant("form_wolfy", ChangedAddonEntities.WOLFY)
+            variantDarkLatexWolfLike("form_wolfy", ChangedAddonEntities.WOLFY)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .transfurMode(TransfurMode.NONE)
@@ -453,25 +526,27 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<ReynEntity>> REYN =
-            variant("form_reyn", ChangedAddonEntities.REYN)
+            variantOrganicDigitigrade("form_reyn", ChangedAddonEntities.REYN)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .scares(List.of()))
+                    .nightEyes()
                     .tag(HAS_NO_DIET, REMOVED_FROM_RANDOM_VARIANT_FUNCTION)
                     .register();
 
     public static final RegistryObject<TransfurVariant<LynxEntity>> LYNX =
-            variant("form_lynx", ChangedAddonEntities.LYNX)
+            variantOrganicDigitigrade("form_lynx", ChangedAddonEntities.LYNX)
                     .configure(b -> b
                             .addAbility(ChangedAddonAbilities.LEAP)
                             .addAbility(ChangedAddonAbilities.CLAWS)
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .scares(List.of(Creeper.class)))
+                    .nightEyes()
                     .tag(CAT_LIKE, LEOPARD_LIKE)
                     .register();
 
     public static final RegistryObject<TransfurVariant<FengQIWolfEntity>> FENGQI_WOLF =
-            variant("form_fengqi_wolf", ChangedAddonEntities.FENGQI_WOLF)
+            variantOrganicDigitigrade("form_fengqi_wolf", ChangedAddonEntities.FENGQI_WOLF)
                     .configure(b -> b
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
                             .addAbility(ChangedAddonAbilities.CLAWS)
@@ -481,23 +556,23 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexBorderCollieEntity>> LATEX_BORDER_COLLIE =
-            variant("form_latex_border_collie", ChangedAddonEntities.LATEX_BORDER_COLLIE)
+            variantLatexDigitigrade("form_latex_border_collie", ChangedAddonEntities.LATEX_BORDER_COLLIE)
                     .configure(b -> b.breatheMode(TransfurVariant.BreatheMode.NORMAL))
                     .register();
 
     public static final RegistryObject<TransfurVariant<BunyEntity>> BUNY =
-            variant("form_buny", ChangedAddonEntities.BUNY)
+            variantOrganicDigitigrade("form_buny", ChangedAddonEntities.BUNY)
                     .configure(b -> b.scares(List.of()))
                     .register();
 
     public static final RegistryObject<TransfurVariant<BagelEntity>> BAGEL =
-            variant("form_bagel", ChangedAddonEntities.BAGEL)
+            variantOrganicDigitigrade("form_bagel", ChangedAddonEntities.BAGEL)
                     .nightVision()
                     .configure(b -> b.scares(Rabbit.class))
                     .register();
 
     public static final RegistryObject<TransfurVariant<HaydenFennecFoxEntity>> HAYDEN_FENNEC_FOX =
-            variant("form_hayden_fennec_fox", ChangedAddonEntities.HAYDEN_FENNEC_FOX)
+            variantOrganicDigitigrade("form_hayden_fennec_fox", ChangedAddonEntities.HAYDEN_FENNEC_FOX)
                     .configure(b -> b.addAbility(ChangedAddonAbilities.ADVANCED_HEARING))
                     .nightVision()
                     .configure(b -> b.scares(Rabbit.class))
@@ -505,21 +580,23 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<CrystalGasCatMaleEntity>> HIMALAYAN_CRYSTAL_GAS_CAT_MALE =
-            variant("form_himalayan_crystal_gas_cat/male", ChangedAddonEntities.CRYSTAL_GAS_CAT_MALE)
+            variantOrganicDigitigrade("form_himalayan_crystal_gas_cat/male", ChangedAddonEntities.CRYSTAL_GAS_CAT_MALE)
                     .configure(b -> b.addAbility(ChangedAddonAbilities.CLAWS))
                     .nightVision()
+                    .nightEyes()
                     .configure(b -> b.scares(List.of(Creeper.class, Rabbit.class)))
                     .register();
 
     public static final RegistryObject<TransfurVariant<CrystalGasCatFemaleEntity>> HIMALAYAN_CRYSTAL_GAS_CAT_FEMALE =
-            variant("form_himalayan_crystal_gas_cat/female", ChangedAddonEntities.CRYSTAL_GAS_CAT_FEMALE)
+            variantOrganicDigitigrade("form_himalayan_crystal_gas_cat/female", ChangedAddonEntities.CRYSTAL_GAS_CAT_FEMALE)
                     .configure(b -> b.addAbility(ChangedAddonAbilities.CLAWS))
                     .nightVision()
+                    .nightEyes()
                     .configure(b -> b.scares(List.of(Creeper.class, Rabbit.class)))
                     .register();
 
     public static final RegistryObject<TransfurVariant<BlueLizard>> BLUE_LIZARD =
-            variant("form_blue_lizard", ChangedAddonEntities.BLUE_LIZARD)
+            variantOrganicDigitigrade("form_blue_lizard", ChangedAddonEntities.BLUE_LIZARD)
                     .configure(b -> b
                             .addAbility(ChangedAddonAbilities.APPLY_REGENERATION_PASSIVE)
                             .addAbility(ChangedAddonAbilities.DODGE)
@@ -529,17 +606,17 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<MongooseEntity>> MONGOOSE =
-            variant("form_latex_mongoose", ChangedAddonEntities.MONGOOSE)
+            variantOrganicDigitigrade("form_latex_mongoose", ChangedAddonEntities.MONGOOSE)
                     .configure(b -> b.sound(ChangedSounds.TRANSFUR_BY_LATEX.get().getLocation()))
                     .register();
 
     public static final RegistryObject<TransfurVariant<PinkCyanSkunkEntity>> PINK_CYAN_SKUNK =
-            variant("form_pink_cyan_skunk", ChangedAddonEntities.PINK_CYAN_SKUNK)
+            variantOrganicDigitigrade("form_pink_cyan_skunk", ChangedAddonEntities.PINK_CYAN_SKUNK)
                     .configure(b -> b.sound(ChangedSounds.TRANSFUR_BY_LATEX.get().getLocation()))
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexWindCatMaleEntity>> LATEX_WIND_CAT_MALE =
-            variant("form_latex_wind_cat/male", ChangedAddonEntities.LATEX_WIND_CAT_MALE)
+            variantSnowLeopardLike("form_latex_wind_cat/male", ChangedAddonEntities.LATEX_WIND_CAT_MALE)
                     .configure(b -> b
                             .scares(Creeper.class)
                             .extraJumps(2))
@@ -551,7 +628,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<LatexWindCatFemaleEntity>> LATEX_WIND_CAT_FEMALE =
-            variant("form_latex_wind_cat/female", ChangedAddonEntities.LATEX_WIND_CAT_FEMALE)
+            variantSnowLeopardLike("form_latex_wind_cat/female", ChangedAddonEntities.LATEX_WIND_CAT_FEMALE)
                     .configure(b -> b
                             .scares(Creeper.class)
                             .extraJumps(2))
@@ -563,7 +640,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<BorealisMaleEntity>> BOREALIS_MALE =
-            variant("form_borealis/male", ChangedAddonEntities.BOREALIS_MALE)
+            variantOrganicDigitigrade("form_borealis/male", ChangedAddonEntities.BOREALIS_MALE)
                     .configure(b -> b
                             .addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY)
                             .addAbility(ChangedAddonAbilities.CARRY)
@@ -579,7 +656,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<BorealisFemaleEntity>> BOREALIS_FEMALE =
-            variant("form_borealis/female", ChangedAddonEntities.BOREALIS_FEMALE)
+            variantOrganicDigitigrade("form_borealis/female", ChangedAddonEntities.BOREALIS_FEMALE)
                     .configure(b -> b
                             .addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY)
                             .addAbility(ChangedAddonAbilities.CARRY)
@@ -595,20 +672,18 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<PhoenixFoxHybridEntity>> PHOENIX_FOX_HYBRID =
-            variant("form_phoenix_fox_hybrid", ChangedAddonEntities.PHOENIX_FOX_HYBRID)
+            variantOrganicDigitigrade("form_phoenix_fox_hybrid", ChangedAddonEntities.PHOENIX_FOX_HYBRID)
                     .nightVision()
                     .addAbility(ChangedAddonAbilities.PYRO_ABILITY)
                     .configure(b -> b.addVariantFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE, 0))
                     .configure(b -> b.addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY))
-                    .tag(() -> ChangedTags.TransfurVariants.WINGED_BACK)
-                    .tag(() -> ChangedTags.TransfurVariants.NONLATEX)
-                    .tag(() -> ChangedTags.TransfurVariants.DIGITIGRADE)
+                    .backWing()
                     .tag(() -> ChangedAddonTags.TransfurVariants.PHOENIX_FOX_HYBRID)
                     .register();
 
     // ======================================================== Experiments ======================================================== //
     public static final RegistryObject<TransfurVariant<Exp1MaleEntity>> EXP1_MALE =
-            variant("form_exp1/male", ChangedAddonEntities.EXP_1_MALE)
+            variantLatexDigitigrade("form_exp1/male", ChangedAddonEntities.EXP_1_MALE)
                     .nightVision()
                     .configure(b -> b
                             .extraJumps(2)
@@ -621,7 +696,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<Exp1FemaleEntity>> EXP1_FEMALE =
-            variant("form_exp1/female", ChangedAddonEntities.EXP_1_FEMALE)
+            variantLatexDigitigrade("form_exp1/female", ChangedAddonEntities.EXP_1_FEMALE)
                     .nightVision()
                     .configure(b -> b
                             .extraJumps(2)
@@ -634,7 +709,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<Exp2MaleEntity>> EXP2_MALE =
-            variant("form_exp2/male", ChangedAddonEntities.EXP_2_MALE)
+            variantSnowLeopardLike("form_exp2/male", ChangedAddonEntities.EXP_2_MALE)
                     .configure(b -> b
                             .transfurMode(TransfurMode.REPLICATION)
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
@@ -649,7 +724,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<Exp2FemaleEntity>> EXP2_FEMALE =
-            variant("form_exp2/female", ChangedAddonEntities.EXP_2_FEMALE)
+            variantSnowLeopardLike("form_exp2/female", ChangedAddonEntities.EXP_2_FEMALE)
                     .configure(b -> b
                             .transfurMode(TransfurMode.ABSORPTION)
                             .breatheMode(TransfurVariant.BreatheMode.NORMAL)
@@ -664,7 +739,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<Exp6Entity>> EXP6 =
-            variant("form_exp6", ChangedAddonEntities.EXP_6)
+            variantSnowLeopardLike("form_exp6", ChangedAddonEntities.EXP_6)
                     .configure(b -> b
                             .abilities(List.of(ChangedAddonAbilities.CARRY, ChangedAddonAbilities.DISSOLVE, ChangedAddonAbilities.CLAWS, () -> ChangedAbilities.GRAB_ENTITY_ABILITY.get()))
                             .scares(List.of(Creeper.class))
@@ -674,7 +749,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<Experiment009Entity>> EXPERIMENT_009 =
-            variant("form_experiment009", ChangedAddonEntities.EXPERIMENT_009)
+            variantSnowLeopardLike("form_experiment009", ChangedAddonEntities.EXPERIMENT_009)
                     .configure(b -> b
                             .abilities(List.of(
                                     ChangedAddonAbilities.THUNDERBOLT,
@@ -687,7 +762,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<Experiment10Entity>> EXPERIMENT_10 =
-            variant("form_experiment_10", ChangedAddonEntities.EXPERIMENT_10)
+            variantSnowLeopardLike("form_experiment_10", ChangedAddonEntities.EXPERIMENT_10)
                     .configure(b -> b
                             .abilities(List.of(
                                     ChangedAddonAbilities.WITHER_WAVE,
@@ -704,12 +779,13 @@ public class ChangedAddonTransfurVariants {
                                     Piglin.class,
                                     PiglinBrute.class)))
                     .nightVision()
+                    .hypnosis()
                     .tag(GLOWING_VARIANTS, CAT_LIKE, BOSS_VARIANTS, REMOVED_FROM_GROUNDED_SYRINGES, REMOVED_FROM_RANDOM_VARIANT_FUNCTION)
                     .register();
 
     // ======================================================= Boss Transfurs ======================================================= //
     public static final RegistryObject<TransfurVariant<Experiment009BossEntity>> EXPERIMENT_009_BOSS =
-            variant("form_experiment009_boss", ChangedAddonEntities.EXPERIMENT_009_BOSS)
+            variantSnowLeopardLike("form_experiment009_boss", ChangedAddonEntities.EXPERIMENT_009_BOSS)
                     .configure(b -> b
                             .abilities(List.of(
                                     ChangedAddonAbilities.THUNDERBOLT,
@@ -730,7 +806,7 @@ public class ChangedAddonTransfurVariants {
                     .register();
 
     public static final RegistryObject<TransfurVariant<Experiment10BossEntity>> EXPERIMENT_10_BOSS =
-            variant("form_experiment_10_boss", ChangedAddonEntities.EXPERIMENT_10_BOSS)
+            variantSnowLeopardLike("form_experiment_10_boss", ChangedAddonEntities.EXPERIMENT_10_BOSS)
                     .configure(b -> b
                             .abilities(List.of(
                                     ChangedAddonAbilities.WITHER_WAVE,
@@ -748,6 +824,7 @@ public class ChangedAddonTransfurVariants {
                                     Piglin.class,
                                     PiglinBrute.class)))
                     .nightVision()
+                    .hypnosis()
                     .bossOf(EXPERIMENT_10)
                     .tag(GLOWING_VARIANTS, BOSS_VARIANTS, REMOVED_FROM_GROUNDED_SYRINGES, REMOVED_FROM_RANDOM_VARIANT_FUNCTION)
                     .register();
