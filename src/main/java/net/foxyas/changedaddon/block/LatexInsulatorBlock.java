@@ -4,7 +4,6 @@ import net.foxyas.changedaddon.init.ChangedAddonDamageSources;
 import net.foxyas.changedaddon.init.ChangedAddonMobEffects;
 import net.foxyas.changedaddon.network.ChangedAddonVariables;
 import net.foxyas.changedaddon.util.ChangedEntityUtil;
-import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.init.ChangedLatexTypes;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.world.LatexCoverState;
@@ -39,141 +38,170 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import static net.foxyas.changedaddon.block.interfaces.ConditionalLatexCoverableBlock.NonLatexCoverableBlock;
 
+/**
+ * Solvent-like block: it wipes latex off itself and its 6 neighbours, and dissolves latex entities that touch it.
+ */
 @ParametersAreNonnullByDefault
 public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock {
 
+    /** Ticks between two latex clean-ups. */
+    private static final int CLEAN_INTERVAL = 10;
+    private static final int GOO_SOLVENT_TICKS = 300;
+    private static final int LATEX_PLAYER_SOLVENT_TICKS = 120;
+
+    private static final VoxelShape COLLISION_SHAPE = Shapes.or(box(1, 1, 1, 15, 15, 15), box(4, 4, 4, 12, 12, 12));
+
     public LatexInsulatorBlock() {
-        super(BlockBehaviour.Properties.copy(Blocks.CLAY).sound(SoundType.SLIME_BLOCK).strength(0.05f, 10f).speedFactor(0.5f).noOcclusion().isRedstoneConductor((bs, br, bp) -> false));
+        super(BlockBehaviour.Properties.copy(Blocks.CLAY)
+                .sound(SoundType.SLIME_BLOCK)
+                .strength(0.05f, 10f)
+                .speedFactor(0.5f)
+                .noOcclusion()
+                .isRedstoneConductor((state, level, pos) -> false));
     }
 
-    private static void execute(Entity entity) {
-        entity.fallDistance = 0;
-        if (ChangedEntityUtil.isGoo(entity)) {
-            if ((entity instanceof LivingEntity _livEnt ? _livEnt.getHealth() : -1) > 1) {
-                if (entity instanceof LivingEntity _entity && !_entity.level.isClientSide())
-                    _entity.addEffect(new MobEffectInstance(ChangedAddonMobEffects.LATEX_SOLVENT.get(), 300, 0, false, false));
-                if (entity instanceof LivingEntity _entity) {
-                    Holder<DamageType> pType = ChangedAddonDamageSources.LATEX_SOLVENT.source(_entity.level()).typeHolder();
-                    DamageSource pSource = new DamageSource(pType) {
-                        @Override
-                        public boolean is(@NotNull TagKey<DamageType> pDamageTypeKey) {
-                            if (pDamageTypeKey == DamageTypeTags.BYPASSES_ARMOR) {
-                                return true;
-                            }
-                            return super.is(pDamageTypeKey);
-                        }
-                    };
-                    _entity.hurt(pSource, 1);
-                }
-            }
+    // ==========================================
+    // CONTACT EFFECT
+    // ==========================================
+
+    /** Damage source that ignores armor, like the other latex solvent damage. */
+    private static class SolventDamageSource extends DamageSource {
+        private SolventDamageSource(Holder<DamageType> type) {
+            super(type);
         }
-        if (entity instanceof Player player) {
-            TransfurVariantInstance<?> instance = ProcessTransfur.getPlayerTransfurVariant(player);
-            if (instance != null) {
-                if (ProcessTransfur.isPlayerLatex(player)) {
-                    if (!player.level.isClientSide())
-                        player.addEffect(new MobEffectInstance(ChangedAddonMobEffects.LATEX_SOLVENT.get(), 120, 0, false, false));
-                    if (player.getHealth() > 1) {
-                        Holder<DamageType> pType = ChangedAddonDamageSources.LATEX_SOLVENT.source(player.level()).typeHolder();
-                        DamageSource pSource = new DamageSource(pType) {
-                            @Override
-                            public boolean is(@NotNull TagKey<DamageType> pDamageTypeKey) {
-                                if (pDamageTypeKey == DamageTypeTags.BYPASSES_ARMOR) {
-                                    return true;
-                                }
-                                return super.is(pDamageTypeKey);
-                            }
-                        };
-                        player.hurt(pSource, 1);
-                    }
-                } else {
-                    if ((entity.getCapability(ChangedAddonVariables.PLAYER_VARIABLES_CAPABILITY, null).orElse(new ChangedAddonVariables.PlayerVariables())).showWarns) {
-                        if (entity instanceof Player _player && !_player.level.isClientSide())
-                            _player.displayClientMessage(Component.literal((Component.translatable("changed_addon.untransfur.Immune").getString())), true);
-                    }
-                }
-            }
+
+        @Override
+        public boolean is(TagKey<DamageType> tag) {
+            return DamageTypeTags.BYPASSES_ARMOR.equals(tag) || super.is(tag);
+        }
+    }
+
+    private static void applyLatexSolvent(Entity entity) {
+        entity.fallDistance = 0;
+        if (!(entity instanceof LivingEntity living)) return;
+
+        boolean goo = ChangedEntityUtil.isGoo(living);
+        boolean latexPlayer = living instanceof Player player
+                && ProcessTransfur.getPlayerTransfurVariant(player) != null
+                && ProcessTransfur.isPlayerLatex(player);
+
+        if (goo || latexPlayer) {
+            dissolve(living, goo ? GOO_SOLVENT_TICKS : LATEX_PLAYER_SOLVENT_TICKS);
+        } else if (living instanceof Player player && ProcessTransfur.getPlayerTransfurVariant(player) != null) {
+            // Transfurred into something that is not latex: the block does nothing to them
+            warnImmune(player);
+        }
+    }
+
+    private static void dissolve(LivingEntity living, int solventTicks) {
+        Level level = living.level();
+        if (level.isClientSide()) return;
+
+        living.addEffect(new MobEffectInstance(ChangedAddonMobEffects.LATEX_SOLVENT.get(), solventTicks, 0, false, false));
+        if (living.getHealth() > 1) {
+            Holder<DamageType> type = ChangedAddonDamageSources.LATEX_SOLVENT.source(level).typeHolder();
+            living.hurt(new SolventDamageSource(type), 1);
+        }
+    }
+
+    private static void warnImmune(Player player) {
+        if (player.level().isClientSide()) return;
+
+        boolean showWarns = player.getCapability(ChangedAddonVariables.PLAYER_VARIABLES_CAPABILITY, null)
+                .orElse(new ChangedAddonVariables.PlayerVariables()).showWarns;
+        if (showWarns) {
+            // Translated on the client, so it uses the player's language
+            player.displayClientMessage(Component.translatable("changed_addon.untransfur.Immune"), true);
         }
     }
 
     @Override
-    public float[] getBeaconColorMultiplier(BlockState state, LevelReader world, BlockPos pos, BlockPos beaconPos) {
+    public void attack(BlockState state, Level level, BlockPos pos, Player player) {
+        applyLatexSolvent(player);
+    }
+
+    @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        applyLatexSolvent(entity);
+    }
+
+    @Override
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        super.stepOn(level, pos, state, entity);
+        applyLatexSolvent(entity);
+    }
+
+    // ==========================================
+    // LATEX CLEAN-UP
+    // ==========================================
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
+        if (!level.isClientSide()) {
+            level.scheduleTick(pos, this, CLEAN_INTERVAL);
+        }
+    }
+
+    /** Random ticks are a safety net that restarts the scheduled tick chain (e.g. for blocks placed before it was fixed). */
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos origin, RandomSource random) {
+        clearLatexAt(level, origin);
+
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        for (Direction direction : Direction.values()) {
+            clearLatexAt(level, neighbor.setWithOffset(origin, direction));
+        }
+
+        level.scheduleTick(origin, this, CLEAN_INTERVAL);
+    }
+
+    private static void clearLatexAt(ServerLevel level, BlockPos pos) {
+        if (!LatexCoverState.getAt(level, pos).is(ChangedLatexTypes.NONE.get())) {
+            LatexCoverState.setAtAndUpdate(level, pos, ChangedLatexTypes.NONE.get().defaultCoverState());
+        }
+    }
+
+    // ==========================================
+    // APPEARANCE / SHAPES
+    // ==========================================
+
+    @Override
+    public float[] getBeaconColorMultiplier(BlockState state, LevelReader level, BlockPos pos, BlockPos beaconPos) {
         return new float[]{0.6f, 0.6f, 0.6f};
     }
 
     @Override
-    public boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction side) {
-        return adjacentBlockState.getBlock() == this || super.skipRendering(state, adjacentBlockState, side);
+    public boolean skipRendering(BlockState state, BlockState adjacentState, Direction side) {
+        return adjacentState.getBlock() == this || super.skipRendering(state, adjacentState, side);
     }
 
     @Override
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return true;
     }
 
     @Override
-    public int getLightBlock(BlockState state, BlockGetter worldIn, BlockPos pos) {
+    public int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return 0;
     }
 
     @Override
-    public @NotNull VoxelShape getVisualShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return Shapes.block();
-    }
-
-    public @NotNull VoxelShape getInteractionShape(BlockState p_60547_, BlockGetter p_60548_, BlockPos p_60549_) {
+    public @NotNull VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Shapes.block();
     }
 
     @Override
-    public @NotNull VoxelShape getCollisionShape(BlockState p_60572_, BlockGetter p_60573_, BlockPos p_60574_, CollisionContext p_60575_) {
-        return Shapes.or(box(1, 1, 1, 15, 15, 15), box(4, 4, 4, 12, 12, 12));
+    public @NotNull VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return Shapes.block();
     }
 
     @Override
-    public void onPlace(BlockState blockstate, Level world, BlockPos pos, BlockState oldState, boolean moving) {
-        world.scheduleTick(pos, this, 10);
-    }
-
-    @Override
-    public boolean isRandomlyTicking(BlockState pState) {
-        return true;
-    }
-
-    @Override
-    public void tick(BlockState blockstate, ServerLevel level, BlockPos origin, RandomSource random) {
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        pos.set(origin);
-
-        LatexCoverState originLatexCoverState = LatexCoverState.getAt(level, pos);
-        if (!originLatexCoverState.is(ChangedLatexTypes.NONE.get())) {
-            LatexCoverState.setAtAndUpdate(level, pos, ChangedLatexTypes.NONE.get().defaultCoverState());
-        }
-
-        for (Direction dir : Direction.values()) {
-            pos.set(origin).move(dir);
-            LatexCoverState latexCoverState = LatexCoverState.getAt(level, pos);
-            if (!latexCoverState.is(ChangedLatexTypes.NONE.get())) {
-                LatexCoverState.setAtAndUpdate(level, pos, ChangedLatexTypes.NONE.get().defaultCoverState());
-            }
-        }
-
-        level.scheduleTick(pos, this, 10);
-    }
-
-    @Override
-    public void attack(BlockState blockstate, Level world, BlockPos pos, Player entity) {
-        execute(entity);
-    }
-
-    @Override
-    public void entityInside(BlockState blockstate, Level world, BlockPos pos, Entity entity) {
-        execute(entity);
-    }
-
-    @Override
-    public void stepOn(Level world, BlockPos pos, BlockState blockstate, Entity entity) {
-        super.stepOn(world, pos, blockstate, entity);
-        execute(entity);
+    public @NotNull VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return COLLISION_SHAPE;
     }
 }
