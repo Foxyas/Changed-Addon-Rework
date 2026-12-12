@@ -6,6 +6,9 @@
   "refmap": "changed_addon.refmap.json",
   "plugin": "net.foxyas.changedaddon.mixins.compatibility.ChangedAddonMixinPlugin",
   "mixins": [
+    "abilities.active.flying.GaleForceWindsAbilityMixin",
+    "abilities.active.flying.SkyDiveAbilityMixin",
+    "abilities.active.flying.WingFlapAbilityInstanceMixin",
     "mods.casualtiesCubed.PlayerHealthDataMixin",
     "mods.casualtiesCubed.TransfurVariantInstanceMixin",
     "mods.create.BeltMovementHandlerMixin",

@@ -2,7 +2,7 @@ package net.foxyas.changedaddon.entity.ai.goals.abilities;
 
 import net.foxyas.changedaddon.entity.api.IGrabberEntity;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
-import net.foxyas.changedaddon.mixins.abilities.AbilityControllerAccessor;
+import net.foxyas.changedaddon.mixins.abilities.active.AbilityControllerAccessor;
 import net.foxyas.changedaddon.util.EntityUtil;
 import net.ltxprogrammer.changed.Changed;
 import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;

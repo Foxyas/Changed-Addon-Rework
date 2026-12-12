@@ -1,4 +1,4 @@
-package net.foxyas.changedaddon.mixins.abilities;
+package net.foxyas.changedaddon.mixins.abilities.active;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;

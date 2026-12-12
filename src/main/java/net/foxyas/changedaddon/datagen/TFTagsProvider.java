@@ -13,6 +13,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagBuilder;
+import net.minecraft.tags.TagKey;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
@@ -25,7 +27,7 @@ import java.util.function.Supplier;
 
 import static net.foxyas.changedaddon.init.ChangedAddonTransfurVariants.*;
 
-public class TFTagsProvider extends TagsProvider<TransfurVariant<?>> {
+public class TFTagsProvider extends TagsProvider<TransfurVariant<?>> implements UniqueTagProvider<TransfurVariant<?>> {
 
     public TFTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> pLookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
         super(output, ChangedRegistry.TRANSFUR_VARIANT.get().getRegistryKey(), pLookupProvider, ChangedAddonMod.MODID, existingFileHelper);
@@ -40,68 +42,77 @@ public class TFTagsProvider extends TagsProvider<TransfurVariant<?>> {
     protected void addTags(HolderLookup.@NotNull Provider pProvider) {
         // Everything declared with .tag(...) on an addon variant registration (see ChangedAddonTransfurVariants).
         VARIANTS.forEachTag((tag, keys) -> {
-            TagAppender<TransfurVariant<?>> appender = tag(tag);
+            UniqueTagProvider.Appender<TransfurVariant<?>> appender = unique(tag);
             for (ResourceKey<TransfurVariant<?>> key : keys) {
                 appender.add(key);
             }
         });
 
         // Name-pattern matches over every registered variant, plus vanilla Changed variants that belong in the tag.
-        addAllMatching(tag(ChangedAddonTags.TransfurVariants.SHARK_LIKE), var -> var.getFormId().getPath().contains("shark")).add(
+        addAllMatching(unique(ChangedAddonTags.TransfurVariants.SHARK_LIKE), var -> var.getFormId().getPath().contains("shark")).add(
                 cast(ChangedTransfurVariants.LATEX_ORCA),
                 cast(ChangedTransfurVariants.LATEX_MANTA_RAY_FEMALE),
                 cast(ChangedTransfurVariants.LATEX_MANTA_RAY_MALE));
 
-        addAllMatching(tag(ChangedAddonTags.TransfurVariants.CAT_LIKE), var -> var.getFormId().getPath().contains("cat")).add(
+        addAllMatching(unique(ChangedAddonTags.TransfurVariants.CAT_LIKE), var -> var.getFormId().getPath().contains("cat")).add(
                 cast(ChangedTransfurVariants.LATEX_STIGER),
                 cast(ChangedTransfurVariants.LATEX_WHITE_TIGER));
 
-        addAllMatching(tag(ChangedAddonTags.TransfurVariants.DRAGON_LIKE), var -> var.getFormId().getPath().contains("dragon"));
+        addAllMatching(unique(ChangedAddonTags.TransfurVariants.DRAGON_LIKE), var -> var.getFormId().getPath().contains("dragon"));
 
-        addAllMatching(tag(ChangedAddonTags.TransfurVariants.FOX_LIKE), var -> var.getFormId().getPath().contains("fox"));
+        addAllMatching(unique(ChangedAddonTags.TransfurVariants.FOX_LIKE), var -> var.getFormId().getPath().contains("fox"));
 
-        addAllMatching(tag(ChangedAddonTags.TransfurVariants.LEOPARD_LIKE), var -> var.getFormId().getPath().contains("leopard")).add(
+        addAllMatching(unique(ChangedAddonTags.TransfurVariants.LEOPARD_LIKE), var -> var.getFormId().getPath().contains("leopard")).add(
                 cast(ChangedTransfurVariants.LATEX_RED_PANDA),
                 cast(ChangedTransfurVariants.LATEX_RACCOON));
 
-        addAllMatching(tag(ChangedAddonTags.TransfurVariants.WOLF_LIKE), var -> {
+        addAllMatching(unique(ChangedAddonTags.TransfurVariants.WOLF_LIKE), var -> {
             String path = var.getFormId().getPath();
             return path.contains("dog") || path.contains("wolf");
         }).add(cast(ChangedTransfurVariants.LATEX_PURPLE_FOX));
 
-        tag(ChangedAddonTags.TransfurVariants.SPIDER_LIKE)
+        unique(ChangedAddonTags.TransfurVariants.SPIDER_LIKE)
                 .add(cast(ChangedTransfurVariants.LATEX_STIGER));
 
         // Tags made of other tags
-        tag(ChangedAddonTags.TransfurVariants.HAS_AQUATIC_DIET)
+        unique(ChangedAddonTags.TransfurVariants.HAS_AQUATIC_DIET)
                 .addTag(ChangedAddonTags.TransfurVariants.AQUATIC_LIKE);
 
-        tag(ChangedAddonTags.TransfurVariants.HAS_SHARK_DIET)
+        unique(ChangedAddonTags.TransfurVariants.HAS_SHARK_DIET)
                 .addTag(ChangedAddonTags.TransfurVariants.SHARK_LIKE);
 
-        //noinspection unchecked
-        tag(ChangedAddonTags.TransfurVariants.HAS_FELINE_DIET)
-                .addTags(ChangedAddonTags.TransfurVariants.CAT_LIKE, ChangedAddonTags.TransfurVariants.LEOPARD_LIKE);
+        unique(ChangedAddonTags.TransfurVariants.HAS_FELINE_DIET)
+                .addTag(ChangedAddonTags.TransfurVariants.CAT_LIKE)
+                .addTag(ChangedAddonTags.TransfurVariants.LEOPARD_LIKE);
 
-        tag(ChangedAddonTags.TransfurVariants.HAS_DRACONIC_DIET)
+        unique(ChangedAddonTags.TransfurVariants.HAS_DRACONIC_DIET)
                 .addTag(ChangedAddonTags.TransfurVariants.DRAGON_LIKE);
 
-        tag(ChangedAddonTags.TransfurVariants.HAS_FOX_DIET)
+        unique(ChangedAddonTags.TransfurVariants.HAS_FOX_DIET)
                 .addTag(ChangedAddonTags.TransfurVariants.FOX_LIKE);
 
-        tag(ChangedAddonTags.TransfurVariants.HAS_CANINE_DIET)
+        unique(ChangedAddonTags.TransfurVariants.HAS_CANINE_DIET)
                 .addTag(ChangedAddonTags.TransfurVariants.WOLF_LIKE);
 
-        tag(ChangedTags.TransfurVariants.WINGED_ARM).add(cast(AVALI), cast(AVALI_ZERGODMASTER));
+        unique(ChangedTags.TransfurVariants.WINGED_ARM).add(cast(AVALI), cast(AVALI_ZERGODMASTER));
 
-        // Computed from variant features, so it can't be declared on a registration.
-        addAllMatchingAddon(tag(ChangedTags.TransfurVariants.WINGED_BACK), variant -> {
-            if (variant.is(ChangedTags.TransfurVariants.WINGED_ARM)) return false;
-            //noinspection deprecation
-            Map<Supplier<VariantFeature>, Double> defaultVariantFeatures = variant.getDefaultVariantFeatures();
-            return defaultVariantFeatures.containsKey(ChangedVariantFeatures.FLIGHT) || defaultVariantFeatures.containsKey(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE);
-        });
+//        // Computed from variant features, so it can't be declared on a registration.
+//        addAllMatchingAddon(unique(ChangedTags.TransfurVariants.WINGED_BACK), variant -> {
+//            // variant.is(...) may not see data-gen tags, so also ask the builder what we put in WINGED_ARM.
+//            if (variant.is(ChangedTags.TransfurVariants.WINGED_ARM) || hasEntry(ChangedTags.TransfurVariants.WINGED_ARM, variant.getFormId())) return false;
+//            //noinspection deprecation
+//            Map<Supplier<VariantFeature>, Double> defaultVariantFeatures = variant.getDefaultVariantFeatures();
+//            return defaultVariantFeatures.containsKey(ChangedVariantFeatures.FLIGHT) || defaultVariantFeatures.containsKey(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE);
+//        });
     }
+
+    // The one thing UniqueTagProvider needs from us.
+    @Override
+    public TagBuilder rawBuilder(TagKey<TransfurVariant<?>> tag) {
+        return getOrCreateRawBuilder(tag);
+    }
+
+    // ------------------------------------------------------------------ matching helpers ------------------------------------------------------------------ //
 
     @SuppressWarnings("UnusedReturnValue")
     protected TagAppender<TransfurVariant<?>> addAllMatching(TagAppender<TransfurVariant<?>> tag, Predicate<TransfurVariant<?>> predicate) {
@@ -114,6 +125,26 @@ public class TFTagsProvider extends TagsProvider<TransfurVariant<?>> {
 
     @SuppressWarnings("UnusedReturnValue")
     protected TagAppender<TransfurVariant<?>> addAllMatchingAddon(TagAppender<TransfurVariant<?>> tag, Predicate<TransfurVariant<?>> predicate) {
+        for (RegistryObject<TransfurVariant<?>> entry : REGISTRY.getEntries()) {
+            if (entry.getKey() == null) continue;
+
+            if (predicate.test(entry.get())) tag.add(entry.getKey());
+        }
+
+        return tag;
+    }
+
+    @SuppressWarnings("UnusedReturnValue")
+    protected UniqueTagProvider.Appender<TransfurVariant<?>> addAllMatching(UniqueTagProvider.Appender<TransfurVariant<?>> tag, Predicate<TransfurVariant<?>> predicate) {
+        for (Map.Entry<ResourceKey<TransfurVariant<?>>, TransfurVariant<?>> entry : ChangedRegistry.TRANSFUR_VARIANT.get().getEntries()) {
+            if (predicate.test(entry.getValue())) tag.add(entry.getKey());
+        }
+
+        return tag;
+    }
+
+    @SuppressWarnings("UnusedReturnValue")
+    protected UniqueTagProvider.Appender<TransfurVariant<?>> addAllMatchingAddon(UniqueTagProvider.Appender<TransfurVariant<?>> tag, Predicate<TransfurVariant<?>> predicate) {
         for (RegistryObject<TransfurVariant<?>> entry : REGISTRY.getEntries()) {
             if (entry.getKey() == null) continue;
 

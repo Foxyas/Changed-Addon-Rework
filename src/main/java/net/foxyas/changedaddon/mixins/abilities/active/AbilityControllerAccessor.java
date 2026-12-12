@@ -1,4 +1,4 @@
-package net.foxyas.changedaddon.mixins.abilities;
+package net.foxyas.changedaddon.mixins.abilities.active;
 
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import org.spongepowered.asm.mixin.Mixin;

@@ -346,6 +346,7 @@ public class ChangedAddonTransfurVariants {
                             .addAbility(ChangedAbilities.SUMMON_SHARKS))
                     .aquatic()
                     .lamnidae()
+                    .backWing()
                     .tag(WOLF_LIKE)
                     .register();
 
