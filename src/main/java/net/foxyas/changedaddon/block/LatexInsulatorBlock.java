@@ -1,5 +1,7 @@
 package net.foxyas.changedaddon.block;
 
+import net.foxyas.changedaddon.advancements.critereon.TouchLatexInsulatorTrigger;
+import net.foxyas.changedaddon.init.ChangedAddonCriteriaTriggers;
 import net.foxyas.changedaddon.init.ChangedAddonDamageSources;
 import net.foxyas.changedaddon.init.ChangedAddonMobEffects;
 import net.foxyas.changedaddon.network.ChangedAddonVariables;
@@ -11,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -35,6 +38,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static net.foxyas.changedaddon.advancements.critereon.TouchLatexInsulatorTrigger.TriggerInstance.*;
 import static net.foxyas.changedaddon.block.interfaces.ConditionalLatexCoverableBlock.NonLatexCoverableBlock;
 
 /**
@@ -48,7 +52,11 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
     private static final int GOO_SOLVENT_TICKS = 300;
     private static final int LATEX_PLAYER_SOLVENT_TICKS = 120;
 
-    private static final VoxelShape COLLISION_SHAPE = Shapes.or(box(1, 1, 1, 15, 15, 15), box(4, 4, 4, 12, 12, 12));
+    private static final VoxelShape COLLISION_SHAPE = Shapes.or(box(1, 1, 1, 15, 15, 15), box(4, 4, 4, 12, 12, 12));;
+
+    protected static final String STEP_ON = "stepOn";
+    protected static final String ATTACK = "attack";
+    protected static final String ENTITY_INSIDE = "entityInside";
 
     public LatexInsulatorBlock() {
         super(BlockBehaviour.Properties.copy(Blocks.CLAY)
@@ -75,7 +83,7 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
         }
     }
 
-    private static void applyLatexSolvent(Entity entity) {
+    private static void applyLatexSolvent(Entity entity, String context) {
         entity.fallDistance = 0;
         if (!(entity instanceof LivingEntity living)) return;
 
@@ -86,6 +94,15 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
 
         if (goo || latexPlayer) {
             dissolve(living, goo ? GOO_SOLVENT_TICKS : LATEX_PLAYER_SOLVENT_TICKS);
+            if (living instanceof ServerPlayer serverPlayer) {
+                String triggerContext = switch (context) {
+                    case STEP_ON -> STEP_INTO;
+                    case ATTACK -> "hit";
+                    case ENTITY_INSIDE -> "into";
+                    default -> context;
+                };
+                ChangedAddonCriteriaTriggers.TOUCH_LATEX_INSULATOR.trigger(serverPlayer, triggerContext);
+            }
         } else if (living instanceof Player player && ProcessTransfur.getPlayerTransfurVariant(player) != null) {
             // Transfurred into something that is not latex: the block does nothing to them
             warnImmune(player);
@@ -116,18 +133,19 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
 
     @Override
     public void attack(BlockState state, Level level, BlockPos pos, Player player) {
-        applyLatexSolvent(player);
+        applyLatexSolvent(player, ATTACK);
     }
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        applyLatexSolvent(entity);
+        applyLatexSolvent(entity, ENTITY_INSIDE);
     }
 
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         super.stepOn(level, pos, state, entity);
-        applyLatexSolvent(entity);
+        applyLatexSolvent(entity, STEP_ON);
+
     }
 
     // ==========================================

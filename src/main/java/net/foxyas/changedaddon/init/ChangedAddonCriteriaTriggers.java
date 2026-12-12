@@ -18,4 +18,5 @@ public class ChangedAddonCriteriaTriggers {
     public static final UntransfurTrigger UNTRANSFUR = register(new UntransfurTrigger());
     public static final DynamicTransfurTrigger DYNAMIC_TRANSFUR_TRIGGER = register(new DynamicTransfurTrigger());
     public static final AlphaStateTrigger ALPHA_STATE_TRIGGER = register(new AlphaStateTrigger());
+    public static final TouchLatexInsulatorTrigger TOUCH_LATEX_INSULATOR = register(new TouchLatexInsulatorTrigger());
 }
