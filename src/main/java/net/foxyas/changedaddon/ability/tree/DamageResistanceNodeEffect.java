@@ -122,6 +122,10 @@ public class DamageResistanceNodeEffect extends NodeEffect {
                                     }
                                 }));
                 if (totalReduction.get() > 0f) {
+                    if (totalReduction.get() >= 1f) {
+                        event.setCanceled(true);
+                        return;
+                    }
                     event.setAmount(event.getAmount() * (1f - Math.min(totalReduction.get(), 1f)));
                 }
             }
