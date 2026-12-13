@@ -93,15 +93,16 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
                 && ProcessTransfur.isPlayerLatex(player);
 
         if (goo || latexPlayer) {
-            dissolve(living, goo ? GOO_SOLVENT_TICKS : LATEX_PLAYER_SOLVENT_TICKS);
-            if (living instanceof ServerPlayer serverPlayer) {
-                String triggerContext = switch (context) {
-                    case STEP_ON -> STEP_INTO;
-                    case ATTACK -> "hit";
-                    case ENTITY_INSIDE -> "into";
-                    default -> context;
-                };
-                ChangedAddonCriteriaTriggers.TOUCH_LATEX_INSULATOR.trigger(serverPlayer, triggerContext);
+            if (dissolve(living, goo ? GOO_SOLVENT_TICKS : LATEX_PLAYER_SOLVENT_TICKS)) {
+                if (living instanceof ServerPlayer serverPlayer) {
+                    String triggerContext = switch (context) {
+                        case STEP_ON -> STEP_INTO;
+                        case ATTACK -> "hit";
+                        case ENTITY_INSIDE -> "into";
+                        default -> context;
+                    };
+                    ChangedAddonCriteriaTriggers.TOUCH_LATEX_INSULATOR.trigger(serverPlayer, triggerContext);
+                }
             }
         } else if (living instanceof Player player && ProcessTransfur.getPlayerTransfurVariant(player) != null) {
             // Transfurred into something that is not latex: the block does nothing to them
@@ -109,15 +110,16 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
         }
     }
 
-    private static void dissolve(LivingEntity living, int solventTicks) {
+    private static boolean dissolve(LivingEntity living, int solventTicks) {
         Level level = living.level();
-        if (level.isClientSide()) return;
+        if (level.isClientSide()) return false;
 
         living.addEffect(new MobEffectInstance(ChangedAddonMobEffects.LATEX_SOLVENT.get(), solventTicks, 0, false, false));
         if (living.getHealth() > 1) {
             Holder<DamageType> type = ChangedAddonDamageSources.LATEX_SOLVENT.source(level).typeHolder();
-            living.hurt(new SolventDamageSource(type), 1);
+            return living.hurt(new SolventDamageSource(type), 1);
         }
+        return false;
     }
 
     private static void warnImmune(Player player) {
