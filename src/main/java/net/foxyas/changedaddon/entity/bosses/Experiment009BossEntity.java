@@ -711,6 +711,11 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
             }
         }
 
+        for (LightningBolt bolt : this.level.getEntitiesOfClass(LightningBolt.class, this.getBoundingBox().inflate(16), lb -> !lb.isRemoved())) {
+            bolt.setVisualOnly(true);
+            bolt.setDamage(0);
+        }
+
         if (damageSource.getEntity() instanceof LivingEntity living) {
             FoxyasUtil.repairAllItems(living, 1000);
 

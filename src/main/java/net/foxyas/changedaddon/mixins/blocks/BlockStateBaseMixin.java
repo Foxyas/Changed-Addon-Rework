@@ -62,7 +62,10 @@ public abstract class BlockStateBaseMixin {
 
         iAbstractChangedEntity.ifPresent((iAbstractChanged) -> {
             if (iAbstractChanged.getChangedEntity() instanceof LuminaraFlowerBeastEntity luminaraFlowerBeast) {
-                if (luminaraFlowerBeast.isHyperAwakened() && !luminaraFlowerBeast.isShiftKeyDown() && (!luminaraFlowerBeast.isFlying() || !luminaraFlowerBeast.isFallFlying())) {
+                if (luminaraFlowerBeast.isFlying() || luminaraFlowerBeast.isFallFlying()) {
+                    return;
+                }
+                if (luminaraFlowerBeast.isHyperAwakened() && !luminaraFlowerBeast.isShiftKeyDown()) {
                     if (pLevel.getBlockState(pPos).is(Blocks.VOID_AIR)) {
                         cir.setReturnValue(Shapes.block());
                     }
@@ -85,6 +88,10 @@ public abstract class BlockStateBaseMixin {
 
         iAbstractChangedEntity.ifPresent((iAbstractChanged) -> {
             if (iAbstractChanged.getChangedEntity() instanceof LuminaraFlowerBeastEntity luminaraFlowerBeast) {
+                if (luminaraFlowerBeast.isFlying() || luminaraFlowerBeast.isFallFlying()) {
+                    return;
+                }
+
                 if (luminaraFlowerBeast.isHyperAwakened() && !luminaraFlowerBeast.isShiftKeyDown() && (!luminaraFlowerBeast.isFlying() && !luminaraFlowerBeast.isFallFlying())) {
                     if (pLevel.getBlockState(pPos).is(Blocks.VOID_AIR)) {
                         cir.setReturnValue(true);
