@@ -94,7 +94,7 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
         boolean goo = ProcessTransfur.isGoo(living);
         boolean latexPlayer = living instanceof Player player
                 && ProcessTransfur.getPlayerTransfurVariant(player) != null
-                && ProcessTransfur.isPlayerLatex(player);
+                && ProcessTransfur.isGoo(player);
 
         if (goo || latexPlayer) {
             int solventTicks = goo ? GOO_SOLVENT_TICKS : LATEX_PLAYER_SOLVENT_TICKS /
