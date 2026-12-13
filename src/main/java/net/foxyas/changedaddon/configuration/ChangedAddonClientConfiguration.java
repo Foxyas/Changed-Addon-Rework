@@ -1,6 +1,7 @@
 package net.foxyas.changedaddon.configuration;
 
 import net.foxyas.changedaddon.client.particle.EntityModelFadeParticle;
+import net.foxyas.changedaddon.client.renderer.depth_outline.GlowHandles;
 import net.foxyas.changedaddon.process.sounds.BossMusicHandler;
 import net.minecraftforge.common.ForgeConfigSpec;
 
@@ -29,6 +30,7 @@ public class ChangedAddonClientConfiguration {
     public static final ForgeConfigSpec.ConfigValue<Integer> PAT_ANIMATION_TRIGGER_TIME;
     public static final ForgeConfigSpec.ConfigValue<EntityModelFadeParticle.SnapshotStrategy> ENTITY_MODEL_FADE_SNAPSHOT_STRATEGY;
     public static final ForgeConfigSpec.ConfigValue<Boolean> SHOULD_EXPERIMENTS_DNA_HAVE_FOG;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> VOID_WALK_FANCY_EFFECT;
 
     static {
         ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
@@ -84,6 +86,8 @@ public class ChangedAddonClientConfiguration {
 
         SHOULD_EXPERIMENTS_DNA_HAVE_FOG = BUILDER.comment("Make the fog of Experiments DNA visible or not")
                 .define("Experiments dna has fog", true);
+
+        VOID_WALK_FANCY_EFFECT = BUILDER.comment("Define the render strategy for the void walk ability.").define("voidWalkFancyEffect", true);
 
         SPEC = BUILDER.build();
     }
