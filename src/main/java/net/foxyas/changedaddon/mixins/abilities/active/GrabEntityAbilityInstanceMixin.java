@@ -509,35 +509,33 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         } else return original;
     }
 
-    @Inject(
+    @ModifyExpressionValue(
             method = "tickIdle",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;makeAssimilationDecision()Lnet/ltxprogrammer/changed/entity/ai/LatexAssimilationDecision;",
-                    shift = At.Shift.BY,
-                    by = 2 // Shifts past the call AND the local variable storage opcode
-            ),
-            cancellable = true
+                    shift = At.Shift.BY
+            )
     )
-    private void handleChokeDamage(
-            CallbackInfo ci,
-            @Local(name = "assimilationDecision") LatexAssimilationDecision<?> assimilationDecision
+    private LatexAssimilationDecision<?> handleChokeDamage(
+            LatexAssimilationDecision<?> original
     ) {
-        if (assimilationDecision == null) {
-            if (grabbedEntity == null) return;
+        if (original == null) {
+            if (grabbedEntity == null) return original;
             LivingEntity grabber = entity.getEntity();
             float grabberStrength = (float) grabber.getAttributeValue(Attributes.ATTACK_DAMAGE);
             float damageAmount = grabberStrength * (this.suited ? 1.25f : 0.85f);
             if (this.attackDown && this.useDown && this.suited) {
                 tryCausingChokeDamage(grabber, damageAmount);
-                ci.cancel();
+                return null;
             }
 
             if (this.attackDown && !this.suited) {
                 tryCausingChokeDamage(grabber, damageAmount);
-                ci.cancel();
+                return null;
             }
         }
+        return original;
     }
 
     @Override

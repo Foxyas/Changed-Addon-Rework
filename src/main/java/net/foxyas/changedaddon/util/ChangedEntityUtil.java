@@ -1,7 +1,6 @@
 package net.foxyas.changedaddon.util;
 
 import net.foxyas.changedaddon.entity.api.TamableLatexEntityWithTameFunction;
-import net.foxyas.changedaddon.entity.bosses.Experiment009BossEntity;
 import net.foxyas.changedaddon.entity.defaults.AbstractUnfuseableChangedEntity;
 import net.foxyas.changedaddon.entity.defaults.tamable.AbstractExp2SnepChangedEntity;
 import net.foxyas.changedaddon.entity.defaults.tamable.AbstractTamableLatexEntity;
@@ -11,6 +10,7 @@ import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.beast.AbstractAquaticEntity;
 import net.ltxprogrammer.changed.entity.beast.AbstractLatexWolf;
+import net.ltxprogrammer.changed.entity.beast.IFlyingCapable;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.init.ChangedTags;
 import net.ltxprogrammer.changed.util.EntityUtil;
@@ -30,6 +30,9 @@ import java.util.List;
 
 public class ChangedEntityUtil {
 
+    public static boolean isEntityFlying(ChangedEntity changedEntity) {
+        return changedEntity instanceof IFlyingCapable iFlyingCapable && iFlyingCapable.isFlying();
+    }
 
 //    @Deprecated(forRemoval = true) // Todo Remove this and swap for the ProcessTransfur.isGoo(Entity) check of the new update.
     public static boolean isGoo(Entity entity) {

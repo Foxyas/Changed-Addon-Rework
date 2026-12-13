@@ -39,6 +39,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -64,7 +65,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @Mixin(value = ChangedEntity.class, remap = false)
-public abstract class ChangedEntityMixin extends Monster implements ChangedEntityExtension {
+public abstract class ChangedEntityMixin extends Monster implements ChangedEntityExtension, FlyingAnimal {
 
     @Unique
     protected boolean pacified = false;
@@ -145,6 +146,9 @@ public abstract class ChangedEntityMixin extends Monster implements ChangedEntit
 
     @Shadow
     public float flyAmount;
+
+    @Shadow
+    public abstract boolean getChangedEntityFlag(int id);
 
     @Override
     protected boolean shouldDespawnInPeaceful() {
