@@ -409,6 +409,11 @@ public class LuminaraFlowerBeastEntity extends AbstractBasicOrganicChangedEntity
     }
 
     @Override
+    public boolean isFlying() {
+        return super.isFlying();
+    }
+
+    @Override
     public void baseTick() {
         super.baseTick();
 

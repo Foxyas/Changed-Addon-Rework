@@ -22,7 +22,7 @@ public class DamageTypeTagProvider extends DamageTypeTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.@NotNull Provider lookup) {
-        tag(DamageTypeTags.BYPASSES_ARMOR).add(UNTRANSFUR_FAIL.key());
+        tag(DamageTypeTags.BYPASSES_ARMOR).add(UNTRANSFUR_FAIL.key(), LATEX_SOLVENT.key());
         tag(DamageTypeTags.IS_FREEZING).add(CRYSTAL_SHARD.key());
         tag(ChangedAddonTags.DamageTypes.IS_LATEX_SOLVENT).add(LATEX_SOLVENT.key());
         tag(ChangedAddonTags.DamageTypes.BYPASSES_DODGE);

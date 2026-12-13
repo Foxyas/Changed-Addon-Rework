@@ -437,31 +437,34 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
                 .addCriterion("place", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(ChangedAddonBlocks.LATEX_INSULATOR.get()))
                 .save(saver, ChangedAddonMod.resourceLoc("latex_insulator"), existingFileHelper);
 
-        Advancement.Builder builder = Advancement.Builder.advancement()
+        Advancement.Builder latexInsulatorDamage = Advancement.Builder.advancement()
                 .parent(latexInsulator)
-                .display(ChangedAddonItems.LATEX_INSULATOR.get(),
+                .display(
+                        ChangedAddonItems.LATEX_INSULATOR.get(),
                         Component.translatable("advancements.latex_insulator_damage.title"),
                         Component.translatable("advancements.latex_insulator_damage.descr"),
                         null,
                         FrameType.CHALLENGE,
                         true,
                         true,
-                        true)
-                .addCriterion("isTransfuredInGoo", DynamicTransfurTrigger.TriggerInstance.transfurredInto(DynamicTransfurPredicate.builder().entityTypeTag(ChangedTags.EntityTypes.LATEX).build()));
+                        true
+                );
 
-        for (int i = 1; i <= 10; i++) {
-            builder.addCriterion("stand_" + i, PlayerTrigger.TriggerInstance.located(
-                    LocationPredicate.Builder
-                            .location()
-                            .setBlock(
-                                    BlockPredicate.Builder.block()
-                                            .of(ChangedAddonBlocks.LATEX_INSULATOR.get())
-                                            .build()
-                            )
-                            .build()));
+        int maxSteps = 10;
+        DynamicTransfurPredicate latexPredicate = DynamicTransfurPredicate.builder()
+                .entityTypeTag(ChangedTags.EntityTypes.LATEX)
+                .build();
+//        String[][] requirements = new String[maxSteps][1];
+        for (int i = 1; i <= maxSteps; i++) {
+            String criterionName = "step_" + i;
+            latexInsulatorDamage.addCriterion(
+                    criterionName,
+                    TouchLatexInsulatorTrigger.TriggerInstance.stepIntoSolvent(latexPredicate)
+            );
+//            requirements[i - 1] = new String[]{criterionName};
         }
 
-        builder.requirements(RequirementsStrategy.AND)
+        latexInsulatorDamage.requirements(RequirementsStrategy.AND)
                 .save(saver, ChangedAddonMod.resourceLoc("latex_insulator_damage"), existingFileHelper);
 
         Advancement crystalAdventurer = Advancement.Builder.recipeAdvancement()

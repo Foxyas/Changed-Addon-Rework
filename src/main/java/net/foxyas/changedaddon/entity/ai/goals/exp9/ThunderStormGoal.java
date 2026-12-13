@@ -33,18 +33,18 @@ import java.util.List;
 public class ThunderStormGoal extends Goal {
 
     /** Ticks between the warning appearing and the bolt landing. */
-    private static final int TELEGRAPH_TICKS = 14;
+    protected static final int TELEGRAPH_TICKS = 14;
     /** Hard cap on warnings alive at the same time. */
-    private static final int MAX_PENDING_STRIKES = 12;
+    protected static final int MAX_PENDING_STRIKES = 12;
 
     /** Ticks between strikes at the start / at the end of the storm. */
-    private static final float START_INTERVAL = 10f;
-    private static final float END_INTERVAL = 3f;
+    protected static final float START_INTERVAL = 10f;
+    protected static final float END_INTERVAL = 3f;
     /** Chance that a strike is aimed at the target's predicted position at the start / at the end of the storm. */
-    private static final float START_AIMED_CHANCE = 0.3f;
-    private static final float END_AIMED_CHANCE = 0.7f;
+    protected static final float START_AIMED_CHANCE = 0.3f;
+    protected static final float END_AIMED_CHANCE = 0.7f;
     /** Max distance (blocks) the aim is allowed to lead a moving target. */
-    private static final double MAX_LEAD = 6.0D;
+    protected static final double MAX_LEAD = 6.0D;
 
     public final Experiment009BossEntity boss;
 
@@ -52,13 +52,13 @@ public class ThunderStormGoal extends Goal {
     protected final IntProvider durationProvider;
     public int cooldown = 0;
 
-    private final List<PendingStrike> pendingStrikes = new ArrayList<>();
-    private int duration;
-    private int elapsed;
-    private int nextStrikeIn;
+    protected final List<PendingStrike> pendingStrikes = new ArrayList<>();
+    protected int duration;
+    protected int elapsed;
+    protected int nextStrikeIn;
     @Nullable
-    private Vec3 lastTargetPos;
-    private Vec3 targetVelocity = Vec3.ZERO;
+    protected Vec3 lastTargetPos;
+    protected Vec3 targetVelocity = Vec3.ZERO;
 
     public ThunderStormGoal(Experiment009BossEntity boss, IntProvider cooldownProvider) {
         this(boss, cooldownProvider, UniformInt.of(80, 140));
@@ -146,18 +146,18 @@ public class ThunderStormGoal extends Goal {
     // STRIKE LOGIC
     // ==========================================
 
-    private float progress() {
+    protected float progress() {
         return duration <= 0 ? 1f : Mth.clamp(elapsed / (float) duration, 0f, 1f);
     }
 
     /** Ticks until the next strike: speeds up as the storm builds, and is slower when there is nobody to aim at. */
-    private int currentInterval() {
+    protected int currentInterval() {
         float interval = Mth.lerp(progress(), START_INTERVAL, END_INTERVAL);
         if (getTarget() == null) interval *= 2f;
         return Math.max(2, Math.round(interval) + boss.getRandom().nextInt(2));
     }
 
-    private void queueStrike(ServerLevel level) {
+    protected void queueStrike(ServerLevel level) {
         if (pendingStrikes.size() >= MAX_PENDING_STRIKES) return;
 
         RandomSource random = boss.getRandom();
@@ -170,7 +170,7 @@ public class ThunderStormGoal extends Goal {
             if (random.nextFloat() < Mth.lerp(progress(), START_AIMED_CHANCE, END_AIMED_CHANCE)) {
                 aim = predictedPosition(target);
             } else {
-                aim = target.position().add(randomRing(random, 2.0D, 7.0D));
+                aim = target.position().add(randomRing(random, 4.0D, 7.0D));
             }
         } else {
             referenceY = boss.getY();
@@ -184,7 +184,7 @@ public class ThunderStormGoal extends Goal {
         level.playSound(null, ground, SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 0.4f, 1.8f);
     }
 
-    private void tickPendingStrikes(ServerLevel level) {
+    protected void tickPendingStrikes(ServerLevel level) {
         Iterator<PendingStrike> iterator = pendingStrikes.iterator();
         while (iterator.hasNext()) {
             PendingStrike strike = iterator.next();
@@ -200,7 +200,7 @@ public class ThunderStormGoal extends Goal {
     }
 
     /** A ring of sparks that spins and closes in on the impact point. */
-    private void drawWarning(ServerLevel level, PendingStrike strike) {
+    protected void drawWarning(ServerLevel level, PendingStrike strike) {
         float done = 1f - strike.ticksLeft / (float) TELEGRAPH_TICKS;
         double radius = Mth.lerp(done, 2.5f, 0.6f);
         double spin = done * Math.PI;
@@ -220,7 +220,7 @@ public class ThunderStormGoal extends Goal {
     // ==========================================
 
     /** The server-side delta movement of players is unreliable, so the target's speed is measured from its positions. */
-    private void trackTarget() {
+    protected void trackTarget() {
         LivingEntity target = getTarget();
         if (target == null) {
             lastTargetPos = null;
@@ -236,14 +236,14 @@ public class ThunderStormGoal extends Goal {
     }
 
     /** Where the target will be when the bolt lands, if it keeps moving the way it is now. */
-    private Vec3 predictedPosition(LivingEntity target) {
+    protected Vec3 predictedPosition(LivingEntity target) {
         Vec3 lead = new Vec3(targetVelocity.x, 0, targetVelocity.z).scale(TELEGRAPH_TICKS);
         double length = lead.length();
         if (length > MAX_LEAD) lead = lead.scale(MAX_LEAD / length);
         return target.position().add(lead);
     }
 
-    private static Vec3 randomRing(RandomSource random, double minDistance, double maxDistance) {
+    protected static Vec3 randomRing(RandomSource random, double minDistance, double maxDistance) {
         double angle = random.nextDouble() * Math.PI * 2.0D;
         double distance = minDistance + random.nextDouble() * (maxDistance - minDistance);
         return new Vec3(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
@@ -254,7 +254,7 @@ public class ThunderStormGoal extends Goal {
      * also work in caves and indoors. Returns null if there is no ground within range.
      */
     @Nullable
-    private static BlockPos findGround(ServerLevel level, double x, double referenceY, double z) {
+    protected static BlockPos findGround(ServerLevel level, double x, double referenceY, double z) {
         MutableBlockPos pos = new MutableBlockPos(Mth.floor(x), Mth.floor(referenceY) + 3, Mth.floor(z));
 
         // Started inside solid blocks: move up until there is room.
@@ -275,11 +275,11 @@ public class ThunderStormGoal extends Goal {
         return null;
     }
 
-    private static final class PendingStrike {
-        private final BlockPos pos;
-        private int ticksLeft;
+    protected static final class PendingStrike {
+        protected final BlockPos pos;
+        protected int ticksLeft;
 
-        private PendingStrike(BlockPos pos, int ticksLeft) {
+        protected PendingStrike(BlockPos pos, int ticksLeft) {
             this.pos = pos;
             this.ticksLeft = ticksLeft;
         }

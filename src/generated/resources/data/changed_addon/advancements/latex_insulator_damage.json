@@ -1,215 +1,95 @@
 {
   "parent": "changed_addon:latex_insulator",
   "criteria": {
-    "isTransfuredInGoo": {
+    "step_1": {
       "conditions": {
-        "forms": [
-          {
-            "entity_type_tag": "changed:latexes"
-          }
-        ]
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
       },
-      "trigger": "changed_addon:dynamic_transfur"
+      "trigger": "changed_addon:touch_latex_insulator"
     },
-    "stand_1": {
+    "step_10": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "block": {
-                  "blocks": [
-                    "changed_addon:latex_insulator"
-                  ]
-                }
-              }
-            }
-          }
-        ]
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
       },
-      "trigger": "minecraft:location"
+      "trigger": "changed_addon:touch_latex_insulator"
     },
-    "stand_10": {
+    "step_2": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "block": {
-                  "blocks": [
-                    "changed_addon:latex_insulator"
-                  ]
-                }
-              }
-            }
-          }
-        ]
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
       },
-      "trigger": "minecraft:location"
+      "trigger": "changed_addon:touch_latex_insulator"
     },
-    "stand_2": {
+    "step_3": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "block": {
-                  "blocks": [
-                    "changed_addon:latex_insulator"
-                  ]
-                }
-              }
-            }
-          }
-        ]
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
       },
-      "trigger": "minecraft:location"
+      "trigger": "changed_addon:touch_latex_insulator"
     },
-    "stand_3": {
+    "step_4": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "block": {
-                  "blocks": [
-                    "changed_addon:latex_insulator"
-                  ]
-                }
-              }
-            }
-          }
-        ]
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
       },
-      "trigger": "minecraft:location"
+      "trigger": "changed_addon:touch_latex_insulator"
     },
-    "stand_4": {
+    "step_5": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "block": {
-                  "blocks": [
-                    "changed_addon:latex_insulator"
-                  ]
-                }
-              }
-            }
-          }
-        ]
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
       },
-      "trigger": "minecraft:location"
+      "trigger": "changed_addon:touch_latex_insulator"
     },
-    "stand_5": {
+    "step_6": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "block": {
-                  "blocks": [
-                    "changed_addon:latex_insulator"
-                  ]
-                }
-              }
-            }
-          }
-        ]
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
       },
-      "trigger": "minecraft:location"
+      "trigger": "changed_addon:touch_latex_insulator"
     },
-    "stand_6": {
+    "step_7": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "block": {
-                  "blocks": [
-                    "changed_addon:latex_insulator"
-                  ]
-                }
-              }
-            }
-          }
-        ]
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
       },
-      "trigger": "minecraft:location"
+      "trigger": "changed_addon:touch_latex_insulator"
     },
-    "stand_7": {
+    "step_8": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "block": {
-                  "blocks": [
-                    "changed_addon:latex_insulator"
-                  ]
-                }
-              }
-            }
-          }
-        ]
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
       },
-      "trigger": "minecraft:location"
+      "trigger": "changed_addon:touch_latex_insulator"
     },
-    "stand_8": {
+    "step_9": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "block": {
-                  "blocks": [
-                    "changed_addon:latex_insulator"
-                  ]
-                }
-              }
-            }
-          }
-        ]
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
       },
-      "trigger": "minecraft:location"
-    },
-    "stand_9": {
-      "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "block": {
-                  "blocks": [
-                    "changed_addon:latex_insulator"
-                  ]
-                }
-              }
-            }
-          }
-        ]
-      },
-      "trigger": "minecraft:location"
+      "trigger": "changed_addon:touch_latex_insulator"
     }
   },
   "display": {
@@ -229,37 +109,34 @@
   },
   "requirements": [
     [
-      "isTransfuredInGoo"
+      "step_1"
     ],
     [
-      "stand_1"
+      "step_2"
     ],
     [
-      "stand_2"
+      "step_3"
     ],
     [
-      "stand_3"
+      "step_4"
     ],
     [
-      "stand_4"
+      "step_5"
     ],
     [
-      "stand_5"
+      "step_6"
     ],
     [
-      "stand_6"
+      "step_7"
     ],
     [
-      "stand_7"
+      "step_8"
     ],
     [
-      "stand_8"
+      "step_9"
     ],
     [
-      "stand_9"
-    ],
-    [
-      "stand_10"
+      "step_10"
     ]
   ],
   "sends_telemetry_event": true
