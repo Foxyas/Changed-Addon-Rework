@@ -1,6 +1,5 @@
 package net.foxyas.changedaddon.block;
 
-import net.foxyas.changedaddon.advancements.critereon.TouchLatexInsulatorTrigger;
 import net.foxyas.changedaddon.init.ChangedAddonCriteriaTriggers;
 import net.foxyas.changedaddon.init.ChangedAddonDamageSources;
 import net.foxyas.changedaddon.init.ChangedAddonMobEffects;
@@ -38,7 +37,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static net.foxyas.changedaddon.advancements.critereon.TouchLatexInsulatorTrigger.TriggerInstance.*;
+import static net.foxyas.changedaddon.advancements.critereon.TouchLatexInsulatorTrigger.TriggerInstance.STEP_INTO;
 import static net.foxyas.changedaddon.block.interfaces.ConditionalLatexCoverableBlock.NonLatexCoverableBlock;
 
 /**
@@ -47,12 +46,15 @@ import static net.foxyas.changedaddon.block.interfaces.ConditionalLatexCoverable
 @ParametersAreNonnullByDefault
 public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock {
 
-    /** Ticks between two latex clean-ups. */
+    /**
+     * Ticks between two latex clean-ups.
+     */
     private static final int CLEAN_INTERVAL = 10;
-    private static final int GOO_SOLVENT_TICKS = 300;
-    private static final int LATEX_PLAYER_SOLVENT_TICKS = 120;
+    private static final int GOO_SOLVENT_TICKS = 160;
+    private static final int LATEX_PLAYER_SOLVENT_TICKS = 60;
 
-    private static final VoxelShape COLLISION_SHAPE = Shapes.or(box(1, 1, 1, 15, 15, 15), box(4, 4, 4, 12, 12, 12));;
+    private static final VoxelShape COLLISION_SHAPE = Shapes.or(box(1, 1, 1, 15, 15, 15), box(4, 4, 4, 12, 12, 12));
+    ;
 
     protected static final String STEP_ON = "stepOn";
     protected static final String ATTACK = "attack";
@@ -71,7 +73,9 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
     // CONTACT EFFECT
     // ==========================================
 
-    /** Damage source that ignores armor, like the other latex solvent damage. */
+    /**
+     * Damage source that ignores armor, like the other latex solvent damage.
+     */
     private static class SolventDamageSource extends DamageSource {
         private SolventDamageSource(Holder<DamageType> type) {
             super(type);
@@ -93,7 +97,14 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
                 && ProcessTransfur.isPlayerLatex(player);
 
         if (goo || latexPlayer) {
-            if (dissolve(living, goo ? GOO_SOLVENT_TICKS : LATEX_PLAYER_SOLVENT_TICKS)) {
+            int solventTicks = goo ? GOO_SOLVENT_TICKS : LATEX_PLAYER_SOLVENT_TICKS /
+                    switch (context) {
+                        case ENTITY_INSIDE, ATTACK -> 2;
+                        case STEP_ON -> 4;
+                        default -> 1;
+                    };
+
+            if (dissolve(living, solventTicks)) {
                 if (living instanceof ServerPlayer serverPlayer) {
                     String triggerContext = switch (context) {
                         case STEP_ON -> STEP_INTO;
@@ -161,7 +172,9 @@ public class LatexInsulatorBlock extends Block implements NonLatexCoverableBlock
         }
     }
 
-    /** Random ticks are a safety net that restarts the scheduled tick chain (e.g. for blocks placed before it was fixed). */
+    /**
+     * Random ticks are a safety net that restarts the scheduled tick chain (e.g. for blocks placed before it was fixed).
+     */
     @Override
     public boolean isRandomlyTicking(BlockState state) {
         return true;
