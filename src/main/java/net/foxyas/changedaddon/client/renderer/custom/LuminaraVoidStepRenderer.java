@@ -2,7 +2,6 @@ package net.foxyas.changedaddon.client.renderer.custom;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.configuration.ChangedAddonClientConfiguration;
 import net.foxyas.changedaddon.entity.advanced.LuminaraFlowerBeastEntity;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
@@ -13,6 +12,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +33,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-@Mod.EventBusSubscriber(modid = ChangedAddonMod.MODID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = "changed_addon", value = Dist.CLIENT)
 public class LuminaraVoidStepRenderer {
 
     private static final ResourceLocation COSMIC =
@@ -46,9 +47,14 @@ public class LuminaraVoidStepRenderer {
     private static ClientLevel lastLevel;
     private static long lastFrame;
 
+    private static final long SOUND_COOLDOWN_NANOS = 120_000_000L; // 0.12 s
+    private static long lastPopInSound;
+    private static long lastPopOutSound;
+
     private static class Tile {
         VoxelShape shape;
         float progress; // 0 = hidden, 1 = fully shown
+        boolean leaving; // true while popping out
     }
 
     @SubscribeEvent
@@ -82,7 +88,7 @@ public class LuminaraVoidStepRenderer {
                 BlockState state = mc.level.getBlockState(pos);
                 if (!state.is(Blocks.VOID_AIR)) continue;
 
-                // Passing the entity as context makes the mixin run
+                // Passing the entity as context makes your mixin run
                 VoxelShape shape = state.getCollisionShape(mc.level, pos, CollisionContext.of(living));
                 if (!shape.isEmpty()) {
                     shapes.put(pos.immutable(), shape); // betweenClosed reuses one mutable pos
@@ -91,7 +97,21 @@ public class LuminaraVoidStepRenderer {
         }
 
         // New blocks get a tile; the shape is stored so it can still be drawn while popping out
-        shapes.forEach((pos, shape) -> TILES.computeIfAbsent(pos, p -> new Tile()).shape = shape);
+        for (Map.Entry<BlockPos, VoxelShape> entry : shapes.entrySet()) {
+            BlockPos pos = entry.getKey();
+            Tile tile = TILES.get(pos);
+            // Pop in: a new block, or one that was stepped on again while popping out
+            if ((tile == null || tile.leaving) && now - lastPopInSound >= SOUND_COOLDOWN_NANOS) {
+                playStepSound(mc.level, pos, 0.9f, 0.6f);
+                lastPopInSound = now;
+            }
+            if (tile == null) {
+                tile = new Tile();
+                TILES.put(pos, tile);
+            }
+            tile.shape = entry.getValue();
+            tile.leaving = false;
+        }
 
         Iterator<Map.Entry<BlockPos, Tile>> iterator = TILES.entrySet().iterator();
         while (iterator.hasNext()) {
@@ -100,6 +120,12 @@ public class LuminaraVoidStepRenderer {
             if (shapes.containsKey(entry.getKey())) {
                 tile.progress = Math.min(1f, tile.progress + delta / POP_IN_SECONDS);
             } else {
+                // Only on the first frame of the pop out
+                if (!tile.leaving && now - lastPopOutSound >= SOUND_COOLDOWN_NANOS) {
+                    playStepSound(mc.level, entry.getKey(), 0.5f, 0.4f);
+                    lastPopOutSound = now;
+                }
+                tile.leaving = true;
                 tile.progress -= delta / POP_OUT_SECONDS;
                 if (tile.progress <= 0f) iterator.remove();
             }
@@ -137,6 +163,12 @@ public class LuminaraVoidStepRenderer {
         });
 
         buffers.endBatch(renderType);
+    }
+
+    private static void playStepSound(ClientLevel level, BlockPos pos, float basePitch, float volume) {
+        float pitch = basePitch + level.random.nextFloat() * 0.3f;
+        level.playLocalSound(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
+                SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, volume, pitch, false);
     }
 
     /** Goes a bit past 1 and settles back, which gives the "pop". */
