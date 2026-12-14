@@ -1,6 +1,6 @@
 package net.foxyas.changedaddon.client.model.animations;
 
-import net.foxyas.changedaddon.ability.WingFlapAbility;
+import net.foxyas.changedaddon.ability.active.WingFlapAbility;
 import net.foxyas.changedaddon.init.ChangedAddonAbilities;
 import net.ltxprogrammer.changed.ability.KeyReference;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator;

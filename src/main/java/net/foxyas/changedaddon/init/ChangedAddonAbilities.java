@@ -1,9 +1,9 @@
 package net.foxyas.changedaddon.init;
 
 import net.foxyas.changedaddon.ChangedAddonMod;
-import net.foxyas.changedaddon.ability.*;
-import net.foxyas.changedaddon.ability.handle.dodgeTypes.CounterDodgeType;
-import net.foxyas.changedaddon.ability.handle.dodgeTypes.TeleportDodgeType;
+import net.foxyas.changedaddon.ability.active.*;
+import net.foxyas.changedaddon.ability.active.handle.dodgeTypes.CounterDodgeType;
+import net.foxyas.changedaddon.ability.active.handle.dodgeTypes.TeleportDodgeType;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.client.AbilityColors;
 import net.ltxprogrammer.changed.client.ChangedClient;
@@ -59,7 +59,7 @@ public class ChangedAddonAbilities {
     public static final RegistryObject<SummonDLPupAbility> SUMMON_DL_PUP = REGISTRY.register("summon_dl_pup", SummonDLPupAbility::new);
     public static final RegistryObject<CrystalShardBarrageAbility> CRYSTAL_SHARD_BARRAGE = REGISTRY.register("crystal_shard_barrage", CrystalShardBarrageAbility::new);
     public static final RegistryObject<PyroAbility> PYRO_ABILITY = REGISTRY.register("pyro_ability", PyroAbility::new);
-    public static final RegistryObject<ToggleFireAspectAbility> TOGGLE_FIRE_ASPECT_ABILITY = REGISTRY.register("toggle_fire_aspect", ToggleFireAspectAbility::new);
+    public static final RegistryObject<ToggleFireAspectAbility> TOGGLE_FIRE_ASPECT = REGISTRY.register("toggle_fire_aspect", ToggleFireAspectAbility::new);
 
     public static void addUniversalAbilities(TransfurVariant.UniversalAbilitiesEvent event) {
         event.addAbility(event.isOfTag(ChangedTags.EntityTypes.LATEX).and(event.isNotOfTag(ChangedTags.EntityTypes.PARTIAL_LATEX)), SOFTEN_ABILITY);

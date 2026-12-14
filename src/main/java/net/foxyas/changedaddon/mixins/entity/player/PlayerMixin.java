@@ -3,7 +3,7 @@ package net.foxyas.changedaddon.mixins.entity.player;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.foxyas.changedaddon.ability.ClawsAbility;
+import net.foxyas.changedaddon.ability.active.ClawsAbility;
 import net.foxyas.changedaddon.client.renderer.items.HazardBodySuitClothingRenderer;
 import net.foxyas.changedaddon.entity.api.LivingEntityDataExtensor;
 import net.foxyas.changedaddon.init.ChangedAddonAbilities;

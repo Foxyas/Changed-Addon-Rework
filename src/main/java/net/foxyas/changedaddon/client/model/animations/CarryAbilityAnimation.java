@@ -1,6 +1,6 @@
 package net.foxyas.changedaddon.client.model.animations;
 
-import net.foxyas.changedaddon.ability.CarryAbility;
+import net.foxyas.changedaddon.ability.active.CarryAbility;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.foxyas.changedaddon.util.PlayerUtil;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;

@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
-import static net.foxyas.changedaddon.ability.WingFlapAbility.*;
+import static net.foxyas.changedaddon.ability.active.WingFlapAbility.*;
 
 @SuppressWarnings("deprecation")
 public class AvaliUpperBodyInitAnimator<T extends ChangedEntity, M extends AdvancedHumanoidModel<T>> extends AbstractUpperBodyAnimator<T, M> {

@@ -91,7 +91,7 @@ public class PhoenixFoxHybridTree {
         nodes.put(fireAspect, AbilityNodeBuilder.builder()
                 .display(new NodeDisplayInfo(Either.right(Items.FLINT_AND_STEEL.getDefaultInstance()), NodeDisplayInfo.FrameType.BASIC, NodeDisplayInfo.Numeral.ZERO, 16, 16))
                 .parent(fireResistance1).level(2)
-                .acquiredEffect(new FireAspectNodeEffect(2)));
+                .acquiredEffect(new UnlockActiveAbilityNodeEffect(ChangedAddonAbilities.TOGGLE_FIRE_ASPECT.get(),2)));
 
         // Fire Resistance 2 (Icon: Fire Resistance Potion, Numeral: TWO)
         ResourceLocation fireResistance2 = resourceLocTree(phoenixFoxHybridPassives, "fire_resistance_2");

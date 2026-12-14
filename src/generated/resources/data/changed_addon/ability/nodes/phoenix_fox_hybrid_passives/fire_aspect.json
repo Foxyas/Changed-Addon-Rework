@@ -2,8 +2,9 @@
   "parent": "changed_addon:phoenix_fox_hybrid_passives/fire_resistance_1",
   "acquiredEffects": [
     {
-      "type": "changed_addon:fire_aspect",
-      "seconds": 2
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:toggle_fire_aspect",
+      "level": 2
     }
   ],
   "descriptionId": "",

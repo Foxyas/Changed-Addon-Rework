@@ -3,7 +3,7 @@ package net.foxyas.changedaddon.mixins.mods.nean;
 import dev.tr7zw.notenoughanimations.access.PlayerData;
 import dev.tr7zw.notenoughanimations.animations.vanilla.ElytraAnimation;
 import dev.tr7zw.notenoughanimations.versionless.animations.BodyPart;
-import net.foxyas.changedaddon.ability.WingFlapAbility;
+import net.foxyas.changedaddon.ability.active.WingFlapAbility;
 import net.foxyas.changedaddon.client.model.animations.AvaliFallFlyAnimator;
 import net.foxyas.changedaddon.entity.advanced.AvaliEntity;
 import net.foxyas.changedaddon.extension.RequiredMods;
