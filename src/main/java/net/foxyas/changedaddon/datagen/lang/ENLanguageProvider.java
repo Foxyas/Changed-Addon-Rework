@@ -691,7 +691,7 @@ public class ENLanguageProvider extends LanguageProvider {
         addItem(CRYSTAL_DAGGER_RED, "Red Crystal Dagger");
         addItemFromId(DARK_LATEX_COAT);
         addItem(DARK_LATEX_HEAD_CAP, "Dark Latex Head Cap");
-        add(DARK_LATEX_COAT.get().getDescriptionId() + ".desc", " Confusion for Latex Creatures");
+        add(DARK_LATEX_COAT.get().getDescriptionId() + ".desc", "Confusion for Latex Creatures");
         addItemFromId(DARK_LATEX_SPRAY);
         addItem(DIFFUSION_SYRINGE, "Latex-Diffusion Syringe");
         addItem(DYEABLE_TSHIRT, "Dyeable TShirt");
