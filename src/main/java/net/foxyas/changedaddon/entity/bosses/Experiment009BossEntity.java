@@ -8,6 +8,7 @@ import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.ability.DodgeAbilityInstance;
 import net.foxyas.changedaddon.client.model.animations.parameters.DodgeAnimationParameters;
 import net.foxyas.changedaddon.compatibility.ChangedAddonModCompatEvents;
+import net.foxyas.changedaddon.effect.particles.ThunderParticleOptions;
 import net.foxyas.changedaddon.entity.ai.goals.EntitySpeakGoal;
 import net.foxyas.changedaddon.entity.ai.goals.IAbilityGoal;
 import net.foxyas.changedaddon.entity.ai.goals.exp9.*;
@@ -36,6 +37,7 @@ import net.ltxprogrammer.changed.util.EntityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -90,11 +92,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.network.PlayMessages;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -812,6 +817,81 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
     }
 
     @Override
+    public void aiStep() {
+        super.aiStep();
+
+        if (this.getDeltaMovement().y < -1.3d) {
+            var collisionContext = CollisionContext.of(this);
+            var checkBounding = this.getBoundingBox().move(0.0, -2.0, 0.0);
+            boolean nearGround = BlockPos.betweenClosedStream(checkBounding).anyMatch(blockPos -> {
+                BlockState state = this.level().getBlockState(blockPos);
+                return !state.getCollisionShape(this.level(), blockPos, collisionContext).isEmpty();
+            });
+
+            if (nearGround) {
+                var deltaMovement = this.getDeltaMovement();
+                double dy = deltaMovement.y;
+
+                dy = Math.min(
+                        dy + 1.8d,
+                        Math.max(dy, 0.5d)
+                );
+
+                this.setDeltaMovement(new Vec3(deltaMovement.x, dy, deltaMovement.z));
+                this.fallDistance *= 0.1f;
+
+                if (this.level() instanceof ServerLevel serverLevel) {
+                    spawnSoftLandingEffect(serverLevel);
+                }
+            }
+        }
+    }
+
+    /** A small thunder bolt from the boss down to the floor, plus a quiet impact sound. */
+    private void spawnSoftLandingEffect(ServerLevel level) {
+        double groundY = findGroundY();
+        double x = this.getX();
+        double z = this.getZ();
+
+        ThunderParticleOptions bolt = ChangedAddonParticleTypes.thunderBolt(
+                100,
+                true,
+                true,
+                4,
+                new Vector3f(0.3f, 0.3f, 0.3f),
+                new Vector3f(1.0f, 1.0f, 1.0f),
+                20,
+                4.0f);
+
+        // Same convention as your spawnThunderParticle(): the position is where the bolt starts,
+        // and with count 0 the "offset" (xd, yd, zd) is where it ends.
+        level.sendParticles(
+                bolt,
+                x, this.getY() + 1.5D, z,
+                0,
+                x, groundY, z,
+                1.0
+        );
+
+        level.playSound(null, x, groundY, z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 0.4F, 1.8F);
+    }
+
+    /**
+     * Top of the first solid block under the boss (searches 5 blocks down).
+     */
+    private double findGroundY() {
+        BlockPos.MutableBlockPos pos = this.blockPosition().mutable();
+        for (int i = 0; i < 5; i++) {
+            VoxelShape shape = this.level().getBlockState(pos).getCollisionShape(this.level(), pos);
+            if (!shape.isEmpty()) {
+                return pos.getY() + shape.max(Direction.Axis.Y);
+            }
+            pos.move(Direction.DOWN);
+        }
+        return this.getY() - 2.0D;
+    }
+
+    @Override
     public void setTarget(@Nullable LivingEntity entity) {
         super.setTarget(entity);
         if (burstAbilityHandle != null) {
@@ -862,7 +942,6 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
                 player.knockback(20, pushVec.x, pushVec.z);
             }
-            ;
             translatableComponent = Component.translatable("entity_dialogues.changed_addon.exp9.pat.damage_after_warn");
         }
         MutableComponent entityChat = Component.translatable("chat.type.text", this.getDisplayName(), translatableComponent);
