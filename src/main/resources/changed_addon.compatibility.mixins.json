@@ -9,6 +9,7 @@
     "abilities.active.flying.GaleForceWindsAbilityMixin",
     "abilities.active.flying.SkyDiveAbilityMixin",
     "abilities.active.flying.WingFlapAbilityInstanceMixin",
+    "items.LatexTippedArrowItemMixin",
     "mods.casualtiesCubed.PlayerHealthDataMixin",
     "mods.casualtiesCubed.TransfurVariantInstanceMixin",
     "mods.create.BeltMovementHandlerMixin",

@@ -18,9 +18,7 @@ import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.init.ChangedItems;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
-import net.ltxprogrammer.changed.item.LatexTippedArrowItem;
-import net.ltxprogrammer.changed.item.Syringe;
-import net.ltxprogrammer.changed.item.VariantHoldingBase;
+import net.ltxprogrammer.changed.item.*;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.util.EntityUtil;
 import net.minecraft.ChatFormatting;
@@ -46,6 +44,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
@@ -238,7 +237,12 @@ public class ClientEvent {
 
         showExtraTransfurInfo(event.getEntity(), stack, tooltip);
 
-        if (stack.getItem() instanceof VariantHoldingBase) {
+        Item item = stack.getItem();
+        if (item instanceof VariantHoldingBase) {
+            if (item instanceof LatexSyringe || item instanceof LatexFlask || item instanceof LatexTippedArrowItem) {
+                return;
+            }
+
             if (stack.hasTag() && stack.getOrCreateTag().getBoolean("safe")) {
                 Component comp = Component.translatable("tooltip.changed_addon.latex_syringe.purified").withStyle(Style.EMPTY.applyFormats(ChatFormatting.ITALIC, ChatFormatting.YELLOW));
 
@@ -262,10 +266,8 @@ public class ClientEvent {
                 int index;
                 if (tooltip.size() < 3) {
                     index = 1;
-                } else if (stack.getItem() instanceof LatexTippedArrowItem) {
-                    index = 2;
                 } else {
-                    index = tooltip.size() > 3 ? 3 : tooltip.size() - 1;
+                    index = tooltip.size() > 3 ? 3 : tooltip.size() - 2;
                 }
 
                 ResourceLocation loc = ResourceLocation.tryParse(stack.getOrCreateTag().getString("form"));

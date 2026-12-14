@@ -261,7 +261,7 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
         ItemStack safeSyringeStack = new ItemStack(ChangedItems.LATEX_SYRINGE.get());
         CompoundTag tag = safeSyringeStack.getOrCreateTag();
         tag.putBoolean("safe", true);
-        ItemStackLoreUtil.addLore(safeSyringeStack, Component.literal("Purified Version. (Purifier)"));
+//        ItemStackLoreUtil.addLore(safeSyringeStack, Component.literal("Purified Version. (Purifier)"));
 
         // EXP 10 Containment Vial
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, EXP_10_CONTAINMENT_VIAL.get())

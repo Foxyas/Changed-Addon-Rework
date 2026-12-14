@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -85,6 +86,12 @@ public class LuminaraVoidStepRenderer {
             for (BlockPos pos : BlockPos.betweenClosed(
                     Mth.floor(box.minX), y, Mth.floor(box.minZ),
                     Mth.floor(box.maxX - 1.0E-7), y, Mth.floor(box.maxZ - 1.0E-7))) {
+                // An unloaded chunk (e.g. right after a teleport) also returns VOID_AIR on the client.
+                // ClientLevel.hasChunk() is always true, so ask the chunk source instead.
+                if (mc.level.getChunkSource().getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.FULL, false) == null) {
+                    continue;
+                }
+
                 BlockState state = mc.level.getBlockState(pos);
                 if (!state.is(Blocks.VOID_AIR)) continue;
 

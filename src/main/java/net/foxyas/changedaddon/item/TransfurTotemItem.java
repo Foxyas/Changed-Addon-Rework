@@ -5,6 +5,7 @@ import net.foxyas.changedaddon.configuration.ChangedAddonServerConfiguration;
 import net.foxyas.changedaddon.init.ChangedAddonCriteriaTriggers;
 import net.foxyas.changedaddon.init.ChangedAddonItems;
 import net.foxyas.changedaddon.init.ChangedAddonSoundEvents;
+import net.foxyas.changedaddon.init.ChangedAddonTransfurVariants;
 import net.foxyas.changedaddon.item.tooltip.TransfurTotemTooltipComponent;
 import net.foxyas.changedaddon.util.PlayerUtil;
 import net.foxyas.changedaddon.util.TitleUtils;
@@ -194,7 +195,9 @@ public class TransfurTotemItem extends Item implements VariantHoldingBase {
         if (Screen.hasShiftDown() && !Screen.hasAltDown() && !Screen.hasControlDown()) {
             tooltip.add(1, Component.literal(("§6Form=" + itemTag.getString("form"))));
         } else if (Screen.hasAltDown() && Screen.hasControlDown()) {
-            tooltip.add(1, (Component.translatable("item.changed_addon.transfur_totem.desc_1")));
+            if (variant.is(ChangedAddonTransfurVariants.EXPERIMENT_009.get()) || variant.is(ChangedAddonTransfurVariants.EXPERIMENT_009_BOSS.get())) {
+                tooltip.add(1, (Component.translatable("item.changed_addon.transfur_totem.desc_1")));
+            }
         } else {
             String ID = Syringe.getVariantDescriptionId(stack);
             tooltip.add(1, Component.literal(("§6(" + Component.translatable(ID).getString() + ")")));
