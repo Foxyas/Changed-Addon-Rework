@@ -35,5 +35,8 @@ public class AbilityModelProvider extends net.foxyas.changedaddon.datagen.custom
 
         basicAbility$(ChangedAddonAbilities.PYRO_ABILITY.get(), "pyro_ability")
                 .texture("layer0", ChangedAddonMod.resourceLocString("abilities/pyro_ability/pyro_ability"));
+
+        basicAbility$(ChangedAddonAbilities.TOGGLE_FIRE_ASPECT_ABILITY.get(), "toggle_fire_aspect")
+                .texture("layer0", ChangedAddonMod.resourceLocString("abilities/toggle_fire_aspect/toggle_fire_aspect"));
     }
 }
