@@ -30,6 +30,7 @@ public class ChangedAddonClientConfiguration {
     public static final ForgeConfigSpec.ConfigValue<Integer> PAT_ANIMATION_TRIGGER_TIME;
     public static final ForgeConfigSpec.ConfigValue<EntityModelFadeParticle.SnapshotStrategy> ENTITY_MODEL_FADE_SNAPSHOT_STRATEGY;
     public static final ForgeConfigSpec.ConfigValue<Boolean> SHOULD_EXPERIMENTS_DNA_HAVE_FOG;
+    public static final ForgeConfigSpec.ConfigValue<Boolean> VOID_WALK_VISUAL_EFFECT;
     public static final ForgeConfigSpec.ConfigValue<Boolean> VOID_WALK_FANCY_EFFECT;
 
     static {
@@ -87,7 +88,15 @@ public class ChangedAddonClientConfiguration {
         SHOULD_EXPERIMENTS_DNA_HAVE_FOG = BUILDER.comment("Make the fog of Experiments DNA visible or not")
                 .define("Experiments dna has fog", true);
 
-        VOID_WALK_FANCY_EFFECT = BUILDER.comment("Define the render strategy for the void walk ability.").define("voidWalkFancyEffect", true);
+
+        BUILDER.push("Visuals");
+
+        BUILDER.push("Void Walk");
+        VOID_WALK_VISUAL_EFFECT = BUILDER.comment("Defines whether the Void Walk ability renders it's visual effect.").define("voidWalkVisualEffect", true);
+        VOID_WALK_FANCY_EFFECT = BUILDER.comment("Defines the render strategy for the Void Walk ability.").define("voidWalkFancyEffect", true);
+        BUILDER.pop();
+
+        BUILDER.pop();
 
         SPEC = BUILDER.build();
     }

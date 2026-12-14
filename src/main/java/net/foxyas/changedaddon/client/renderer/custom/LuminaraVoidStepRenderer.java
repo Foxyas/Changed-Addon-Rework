@@ -60,6 +60,7 @@ public class LuminaraVoidStepRenderer {
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
+        if (!ChangedAddonClientConfiguration.VOID_WALK_VISUAL_EFFECT.get()) return;
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
 
         Minecraft mc = Minecraft.getInstance();
