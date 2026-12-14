@@ -6,6 +6,7 @@
   "refmap": "changed_addon.refmap.json",
   "plugin": "net.foxyas.changedaddon.mixins.compatibility.ChangedAddonMixinPlugin",
   "mixins": [
+    "items.LatexTippedArrowItemMixin",
     "mods.casualtiesCubed.PlayerHealthDataMixin",
     "mods.casualtiesCubed.TransfurVariantInstanceMixin",
     "mods.create.BeltMovementHandlerMixin",
