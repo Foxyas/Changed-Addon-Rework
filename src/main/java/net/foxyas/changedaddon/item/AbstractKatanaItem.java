@@ -42,8 +42,8 @@ public abstract class AbstractKatanaItem extends SwordItem implements Specialize
     @Override
     public boolean canEquip(ItemStack stack, EquipmentSlot armorType, Entity entity) {
         if (entity instanceof Player player) {
-            var Variant = ProcessTransfur.getPlayerTransfurVariant(player);
-            if (Variant != null && Variant.canWear(player, new ItemStack(Items.DIAMOND_HELMET), EquipmentSlot.HEAD)) {
+            var instance = ProcessTransfur.getPlayerTransfurVariant(player);
+            if (instance != null && instance.canWear(player, new ItemStack(Items.DIAMOND_HELMET), EquipmentSlot.HEAD)) {
                 return true;
             }
         }

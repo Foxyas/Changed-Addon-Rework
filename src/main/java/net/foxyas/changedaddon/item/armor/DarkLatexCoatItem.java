@@ -6,10 +6,13 @@ import com.google.common.collect.Multimap;
 import net.foxyas.changedaddon.client.model.armors.DarkLatexCoatModel;
 import net.foxyas.changedaddon.init.ChangedAddonSoundEvents;
 import net.foxyas.changedaddon.util.ArmorPartMapper;
+import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.init.ChangedItems;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -19,15 +22,19 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+
+import static net.minecraft.world.item.ItemStack.ATTRIBUTE_MODIFIER_FORMAT;
 
 public class DarkLatexCoatItem extends ArmorItem {
 
@@ -77,6 +84,26 @@ public class DarkLatexCoatItem extends ArmorItem {
     }
 
     @Override
+    public void appendHoverText(@NotNull ItemStack pStack, @Nullable Level pLevel, @NotNull List<Component> pTooltipComponents, @NotNull TooltipFlag pIsAdvanced) {
+        super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced);
+
+        pTooltipComponents.add(CommonComponents.EMPTY);
+        pTooltipComponents.add(Component.translatable("item.modifiers." + this.type.getSlot().getName()).withStyle(ChatFormatting.GRAY));
+        pTooltipComponents.add(Component.translatable("attribute.modifier.plus." + AttributeModifier.Operation.MULTIPLY_TOTAL.toValue(), ATTRIBUTE_MODIFIER_FORMAT.format(50f), Component.translatable("item.changed_addon.dark_latex_coat.desc")).withStyle(ChatFormatting.BLUE));
+    }
+
+    @Override
+    public boolean canEquip(ItemStack stack, EquipmentSlot slot, Entity entity) {
+        if (slot.getType() == EquipmentSlot.Type.ARMOR) {
+            Optional<IAbstractChangedEntity> iAbstractChangedEntity = IAbstractChangedEntity.forEitherSafe(entity);
+            if (iAbstractChangedEntity.isPresent()) {
+                return false;
+            }
+        }
+        return super.canEquip(stack, slot, entity);
+    }
+
+    @Override
     public @NotNull Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(@NotNull EquipmentSlot slot) {
         return ImmutableMultimap.of();
     }
@@ -90,8 +117,8 @@ public class DarkLatexCoatItem extends ArmorItem {
                 ArmorPartMapper armorPartMapper = new ArmorPartMapper()
                         .mapHead(coat.getPuroCoatHead())
                         .mapBody(coat.getPuroCoatBody())
-                        .mapLeftArm(coat.getPuroCoatHead())
-                        .mapRightArm(coat.getPuroCoatHead());
+                        .mapLeftArm(coat.getPuroCoatLeftArm())
+                        .mapRightArm(coat.getPuroCoatRightArm());
                 return armorPartMapper.build();
 //                        new HumanoidModel<>(new ModelPart(Collections.emptyList(), Map.of("head", coat.getPuroCoatHead(),
 //                        "hat", new ModelPart(Collections.emptyList(), Collections.emptyMap()),
