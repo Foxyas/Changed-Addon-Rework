@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "changed_addon:abilities/toggle_fire_aspect/toggle_fire_aspect"
+  }
+}
