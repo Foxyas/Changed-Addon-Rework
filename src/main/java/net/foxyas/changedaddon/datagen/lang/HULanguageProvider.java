@@ -2,6 +2,7 @@ package net.foxyas.changedaddon.datagen.lang;
 
 import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.init.*;
+import net.foxyas.changedaddon.item.armor.DarkLatexCoatItem;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.PaintingVariant;
@@ -659,6 +660,7 @@ public class HULanguageProvider extends LanguageProvider {
         addItem(CRYSTAL_DAGGER_RED, "Vörös kristálytőr");
         addItem(DARK_LATEX_COAT, "Sötét latex álca");
         addItem(DARK_LATEX_HEAD_CAP, "Sötét latex álcasapka");
+        add(DARK_LATEX_COAT.get().getDescriptionId() + ".desc", "Zavar a latex lények körében");
         addItem(DARK_LATEX_SPRAY, "Sötét latexes szpré");
         addItem(DIFFUSION_SYRINGE, "Latex-diffúziós fecskendő");
         addItem(DYEABLE_TSHIRT, "Festhető póló");
