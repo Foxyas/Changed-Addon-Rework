@@ -43,6 +43,7 @@ public class LuminaraBloomFlowerBlock extends FlowerBlock implements Bonemealabl
     public LuminaraBloomFlowerBlock() {
         super(ChangedAddonMobEffects.UNTRANSFUR, 60,
                 BlockBehaviour.Properties.copy(Blocks.POPPY)
+                        .lightLevel(s -> 4)
                         .noCollission().dynamicShape().instabreak().sound(SoundType.GRASS));
     }
 
@@ -91,7 +92,7 @@ public class LuminaraBloomFlowerBlock extends FlowerBlock implements Bonemealabl
     @SuppressWarnings("deprecation")
     @Override
     public int getLightBlock(@NotNull BlockState pState, @NotNull BlockGetter pLevel, @NotNull BlockPos pPos) {
-        return 5;
+        return super.getLightBlock(pState, pLevel, pPos);
     }
 
     @Override

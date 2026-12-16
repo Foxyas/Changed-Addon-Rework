@@ -110,7 +110,7 @@ public class PatOverlay {
 
         if (!player.getMainHandItem().isEmpty() && !player.getOffhandItem().isEmpty()) return;
 
-        LivingEntity lookedEntity = PlayerUtil.getEntityLookingAt(player, (float) player.getEntityReach(), PlayerUtil.BLOCK_COLLISION, LivingEntity.class);
+        Entity lookedEntity = PlayerUtil.getEntityLookingAt(player, (float) player.getEntityReach(), PlayerUtil.BLOCK_COLLISION);
         if (lookedEntity == null || !isPatableEntity(player, lookedEntity) || !isEntityInPassiveStage(lookedEntity) || !isKeySet())
             return;
 
