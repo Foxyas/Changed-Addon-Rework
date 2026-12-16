@@ -6,7 +6,7 @@ import org.jetbrains.annotations.Nullable;
 public interface IDynamicColors {
 
     @Nullable("leave null if you want to keep the default color handle")
-    DynamicColorScheme getColorScheme();
+    DynamicColorScheme getAbilityWheelColorScheme();
 
     // Side Safe Version of AbstractRadialScreen.ColorScheme
     record DynamicColorScheme(Color3 background, Color3 foreground) {

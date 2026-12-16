@@ -11,20 +11,23 @@ import net.ltxprogrammer.changed.client.gui.AbilityRadialScreen;
 import net.ltxprogrammer.changed.client.gui.AbstractRadialScreen;
 import net.ltxprogrammer.changed.client.gui.AbstractRadialScreen.ColorScheme;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
+import net.ltxprogrammer.changed.process.ProcessTransfur;
+import net.ltxprogrammer.changed.util.Color3;
+import net.ltxprogrammer.changed.util.EntityUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.lwjgl.glfw.GLFW;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
@@ -41,14 +44,39 @@ public abstract class AbstractRadialScreenMixin<T extends AbstractContainerMenu>
     @Shadow
     public abstract Optional<Integer> getSectionAt(int mouseX, int mouseY);
 
-    @ModifyReturnValue(method = "getColors", at = @At("RETURN"))
-    private static ColorScheme getColorsHook(ColorScheme original, @Nullable TransfurVariantInstance<?> variant) {
-        if (variant != null && variant.getChangedEntity() instanceof IDynamicColors dynamicColors && dynamicColors.getColorScheme() != null) {
-            return new ColorScheme(dynamicColors.getColorScheme().background(), dynamicColors.getColorScheme().foreground());
-        }
+    @Mutable
+    @Shadow
+    @Final
+    private Color3 primaryColor;
 
-        return original;
+    @Mutable
+    @Shadow
+    @Final
+    private Color3 secondaryColor;
+
+    @Inject(method = "<init>(Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/network/chat/Component;Lnet/ltxprogrammer/changed/util/Color3;Lnet/ltxprogrammer/changed/util/Color3;Lnet/minecraft/world/entity/LivingEntity;)V", at = @At("TAIL"))
+    private void setColors(AbstractContainerMenu menu, Inventory inventory, Component text, Color3 primary, Color3 secondary, LivingEntity centerEntity, CallbackInfo ci) {
+        ProcessTransfur.getPlayerTransfurVariantSafe(EntityUtil.playerOrNull(centerEntity)).ifPresent(variant -> {
+            if (variant.getChangedEntity() instanceof IDynamicColors dynamicColors) {
+                IDynamicColors.DynamicColorScheme abilityWheelColorScheme = dynamicColors.getAbilityWheelColorScheme();
+                if (abilityWheelColorScheme != null) {
+                    IDynamicColors.DynamicColorScheme dynamicColorScheme = abilityWheelColorScheme.setForegroundToBright();
+
+                    this.primaryColor = dynamicColorScheme.background();
+                    this.secondaryColor = dynamicColorScheme.foreground();
+                }
+            }
+        });
     }
+
+//    @ModifyReturnValue(method = "getColors", at = @At("RETURN"))
+//    private static ColorScheme getColorsHook(ColorScheme original, @Nullable TransfurVariantInstance<?> variant) {
+//        if (variant != null && variant.getChangedEntity() instanceof IDynamicColors dynamicColors && dynamicColors.getAbilityWheelColorScheme() != null) {
+//            return new ColorScheme(dynamicColors.getAbilityWheelColorScheme().background(), dynamicColors.getAbilityWheelColorScheme().foreground());
+//        }
+//
+//        return original;
+//    }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), remap = true, cancellable = true)
     private void mouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
