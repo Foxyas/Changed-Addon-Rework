@@ -112,10 +112,12 @@
 	"gui_light": "front",
 	"display": {
 		"thirdperson_righthand": {
-			"translation": [-0.75, 3.5, 0.75]
+			"translation": [0, 6.5, 1],
+			"scale": [1.5, 1.5, 1.5]
 		},
 		"thirdperson_lefthand": {
-			"translation": [-0.75, 3.5, 0.75]
+			"translation": [0, 6.5, 1],
+			"scale": [1.5, 1.5, 1.5]
 		},
 		"firstperson_righthand": {
 			"translation": [-0.75, 3.5, 0.75]
