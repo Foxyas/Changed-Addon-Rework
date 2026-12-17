@@ -263,17 +263,19 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
                 return;
             }
             double speed = getFlyingSpeedHorizontal() * dashPower;
-            if (player.isFallFlying() && !player.getAbilities().flying && readyToDash) {
-                speed *=0.265;
-                player.setDeltaMovement(player.getDeltaMovement().add(player.getViewVector(1).multiply(speed, speed, speed)));
-                playFlapSound(player);
-            } else if (player.onGround() && player.getXRot() <= -45 && readyToDash) {
-                player.setDeltaMovement(player.getDeltaMovement().add(player.getViewVector(1).multiply(0, speed, 0)));
-                playFlapSound(player, 0.5F);
+            if (readyToDash) {  
+                if (player.isFallFlying() && !player.getAbilities().flying) {
+                    speed *=0.265;
+                    player.setDeltaMovement(player.getDeltaMovement().add(player.getViewVector(1).multiply(speed, speed, speed)));
+                    playFlapSound(player);
+                } else if (player.onGround() && player.getXRot() <= -45) {
+                    player.setDeltaMovement(player.getDeltaMovement().add(player.getViewVector(1).multiply(0, speed, 0)));
+                    playFlapSound(player, 0.5F);
+                }
+                exhaustPlayer(player, 4F * dashPower);
+                this.readyToDash = false;
             }
-            this.readyToDash = false;
             this.dashPower = 0;
-            exhaustPlayer(player, 4F * dashPower);
         }
 
 
