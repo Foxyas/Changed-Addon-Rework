@@ -253,6 +253,7 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
             return this.lastDashPower > 0;
         }
 
+        @Override
         public void stopUsing() {
             if (!(entity.getEntity() instanceof Player player) || player.getFoodData().getFoodLevel() <= 6) {
                 return;
