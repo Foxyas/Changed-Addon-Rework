@@ -253,7 +253,6 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
             return this.lastDashPower > 0;
         }
 
-        @Override
         public void stopUsing() {
             if (!(entity.getEntity() instanceof Player player) || player.getFoodData().getFoodLevel() <= 6) {
                 return;
@@ -262,23 +261,20 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
             if (player.isInWater() || player.isSpectator()) {
                 return;
             }
-            float flyingSpeed = entity.getChangedEntity().getFlyingSpeed();
+            double speed = getFlyingSpeedHorizontal() * dashPower;
             if (player.isFallFlying() && !player.getAbilities().flying && readyToDash) {
-                this.readyToDash = false;
-                double speed = flyingSpeed * dashPower;
+                speed *=0.265;
                 player.setDeltaMovement(player.getDeltaMovement().add(player.getViewVector(1).multiply(speed, speed, speed)));
                 playFlapSound(player);
-                exhaustPlayer(player, 4F * dashPower);
             } else if (player.onGround() && player.getXRot() <= -45 && readyToDash) {
-                this.readyToDash = false;
-                double speed = getFlyingSpeedHorizontal() * dashPower;
                 player.setDeltaMovement(player.getDeltaMovement().add(player.getViewVector(1).multiply(0, speed, 0)));
                 playFlapSound(player, 0.5F);
-                exhaustPlayer(player, 4F * dashPower);
             }
-
+            this.readyToDash = false;
             this.dashPower = 0;
+            exhaustPlayer(player, 4F * dashPower);
         }
+
 
         @Override
         public void tickIdle() {
