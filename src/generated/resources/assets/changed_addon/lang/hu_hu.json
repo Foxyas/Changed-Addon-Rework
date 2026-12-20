@@ -660,6 +660,7 @@
   "item.changed_addon.crystal_gas_cat_female_spawn_egg": "Nőstény kristály gáz macskát idéző tojás",
   "item.changed_addon.crystal_gas_cat_male_spawn_egg": "Hím kristály gáz macskát idéző tojás",
   "item.changed_addon.dark_latex_coat": "Sötét latex álca",
+  "item.changed_addon.dark_latex_coat.desc": "Zavar a latex lények körében",
   "item.changed_addon.dark_latex_coat_cap": "Sötét latex álcasapka",
   "item.changed_addon.dark_latex_spray": "Sötét latexes szpré",
   "item.changed_addon.dark_latex_yufeng_queen_spawn_egg": "Sötét latex jüfeng királynőt idéző tojás",

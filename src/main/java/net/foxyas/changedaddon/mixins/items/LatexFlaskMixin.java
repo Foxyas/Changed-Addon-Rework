@@ -31,7 +31,7 @@ public class LatexFlaskMixin {
                 .forEach((variant) -> output.accept(Syringe.setOwner(Syringe.setPureVariant(new ItemStack(self), variant.getFormId()), UniversalDist.getLocalPlayer())));
     }
 
-    @Inject(method = "appendHoverText", at = @At("RETURN"))
+    @Inject(method = "appendHoverText", at = @At("RETURN"), remap = true)
     private void appendHoverTextHook(ItemStack p_43359_, @Nullable Level p_43360_, List<Component> p_43361_, TooltipFlag p_43362_, CallbackInfo ci) {
         LatexSyringeUtil.addPurifiedTooltip(p_43359_, p_43360_, p_43361_, p_43362_);
     }
