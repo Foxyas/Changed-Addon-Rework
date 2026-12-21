@@ -3,10 +3,13 @@ package net.foxyas.changedaddon.entity.simple;
 import net.foxyas.changedaddon.entity.api.IDynamicRideOffsetEntity;
 import net.foxyas.changedaddon.init.ChangedAddonEntities;
 import net.ltxprogrammer.changed.entity.*;
+import net.ltxprogrammer.changed.entity.ai.LatexAssimilationDecision;
 import net.ltxprogrammer.changed.entity.beast.AbstractDarkLatexWolf;
 import net.ltxprogrammer.changed.entity.latex.LatexType;
+import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.init.ChangedAttributes;
 import net.ltxprogrammer.changed.init.ChangedLatexTypes;
+import net.ltxprogrammer.changed.init.ChangedTransfurVariants;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.util.Color3;
 import net.minecraft.network.protocol.Packet;
@@ -45,6 +48,12 @@ public class PuroKindFemaleEntity extends AbstractDarkLatexWolf implements IDyna
         xpReward = AbstractDarkLatexWolf.XP_REWARD_MEDIUM;
         this.setAttributes(this.getAttributes());
         setPersistenceRequired();
+    }
+
+    @Override
+    protected TransfurVariant<?> getTransfurVariant(LatexAssimilationDecision.Method method) {
+        if (method == LatexAssimilationDecision.Method.REPLICATION) return ChangedTransfurVariants.DARK_LATEX_WOLF_FEMALE.get();
+        return super.getTransfurVariant(method);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
