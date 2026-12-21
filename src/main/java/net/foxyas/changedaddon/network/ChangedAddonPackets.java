@@ -13,9 +13,10 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+//Modern Packet System
 public class ChangedAddonPackets {
     private final SimpleChannel packetHandler;
-    private int messageID = 0;
+    private int messageID = 1000; // Todo: keep this number always above the ChangedAddonMod$messageID.
 
     public ChangedAddonPackets(SimpleChannel packetHandler) {
         this.packetHandler = packetHandler;

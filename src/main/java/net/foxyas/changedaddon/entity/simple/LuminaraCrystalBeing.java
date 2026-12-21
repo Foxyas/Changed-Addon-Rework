@@ -59,7 +59,7 @@ public abstract class LuminaraCrystalBeing extends ChangedEntity implements Gend
 
     @Override
     public Color3 getFrontColor() {
-        return pulseColor(DARK_CRYSTAL, LIGHT_CRYSTAL, 0.1f, 1f);
+        return pulseColor(LIGHT_CRYSTAL, DARK_CRYSTAL, 0.1f, 1f);
     }
 
     @Override

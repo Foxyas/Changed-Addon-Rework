@@ -1,5 +1,6 @@
 package net.foxyas.changedaddon.client.renderer.layers.colorFunctions;
 
+import net.foxyas.changedaddon.entity.simple.LuminaraCrystalBeing;
 import net.ltxprogrammer.changed.client.RenderColorData;
 import net.ltxprogrammer.changed.client.RenderColorFunction;
 import net.ltxprogrammer.changed.entity.BasicPlayerInfo;
@@ -29,7 +30,8 @@ public class PulsingColorFunction<T extends ChangedEntity> implements RenderColo
         if (defaultFunctionColor == null) return null;
         Color3 color = defaultFunctionColor.getColor();
         int ageInTicks = t.tickCount;
-        float pulseFactor = (float) (Math.sin(ageInTicks * 0.1f) + 1) / 2;
+        float pulseFactor = t instanceof LuminaraCrystalBeing luminaraCrystalBeing ? luminaraCrystalBeing.getPulseFactor(0.1f, 1f) :
+                (float) (Math.sin(ageInTicks * 0.1f) + 1) / 2;
 
         float intensity = 1f;
         float pulse = pulseFactor * intensity;
