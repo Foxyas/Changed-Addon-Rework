@@ -51,13 +51,13 @@ An entry contains the variants it describes, displayed text, unlock conditions, 
 
 ### Fields
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `variants` | string or string array | Yes | One or more transfur variant IDs or variant tags. |
-| `title` | text component | Yes | Heading displayed in the bestiary details. |
-| `description` | text component | Yes | Lore displayed under the title. |
-| `condition` | condition or condition array | Yes | Conditions required to unlock the entry. |
-| `order` | integer | No; default `0` | Sorts entries for the bestiary. Lower values are displayed first. |
+| Field         | Type                         | Required        | Description                                                       |
+|---------------|------------------------------|-----------------|-------------------------------------------------------------------|
+| `variants`    | string or string array       | Yes             | One or more transfur variant IDs or variant tags.                 |
+| `title`       | text component               | Yes             | Heading displayed in the bestiary details.                        |
+| `description` | text component               | Yes             | Lore displayed under the title.                                   |
+| `condition`   | condition or condition array | Yes             | Conditions required to unlock the entry.                          |
+| `order`       | integer                      | No; default `0` | Sorts entries for the bestiary. Lower values are displayed first. |
 
 ## Matching variants
 
@@ -106,10 +106,10 @@ Conditions use advancement completion:
 
 ### Condition fields
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `achievements` | advancement ID or advancement ID array | No; default `[]` | Every listed advancement must be completed. |
-| `reverse` | boolean | No; default `false` | Reverses the result of the condition. |
+| Field          | Type                                   | Required            | Description                                 |
+|----------------|----------------------------------------|---------------------|---------------------------------------------|
+| `achievements` | advancement ID or advancement ID array | No; default `[]`    | Every listed advancement must be completed. |
+| `reverse`      | boolean                                | No; default `false` | Reverses the result of the condition.       |
 
 For a normal condition:
 
