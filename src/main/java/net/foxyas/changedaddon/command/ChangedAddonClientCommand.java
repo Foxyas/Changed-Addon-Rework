@@ -18,7 +18,7 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import java.util.Arrays;
 import java.util.function.Supplier;
 
-public class ChangedAddonClientCommands {
+public class ChangedAddonClientCommand {
 
     public static void registerClientCommand(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("changed-addon")
