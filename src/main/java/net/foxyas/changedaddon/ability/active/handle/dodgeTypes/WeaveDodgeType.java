@@ -27,14 +27,15 @@ public class WeaveDodgeType extends DodgeType {
     }
 
     @Override
-    public void applyDodgeEffects(DodgeAbilityInstance instance, @Nullable LivingEntity dodger, DamageContext source, boolean causeExhaustion) {
-        super.applyDodgeEffects(instance, dodger, source, causeExhaustion);
-        instance.applyDodgeParticles(source);
-        instance.applyDodgeAnimations(source);
+    public void applyDodgeEffects(DodgeAbilityInstance instance, @Nullable LivingEntity dodger, DamageContext damageContext, boolean causeExhaustion) {
+        super.applyDodgeEffects(instance, dodger, damageContext, causeExhaustion);
+        instance.applyDodgeParticles(damageContext);
+        instance.playDodgeAnimation(damageContext);
+        instance.playDodgeSound(damageContext);
     }
 
     @Override
-    public boolean willApplyIFrames(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext sourceProjectileEither, boolean causeExhaustion) {
+    public boolean willApplyIFrames(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext damageContext, boolean causeExhaustion) {
         return true;
     }
 

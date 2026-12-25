@@ -2,7 +2,7 @@ package net.foxyas.changedaddon.entity.bosses;
 
 
 import net.foxyas.changedaddon.ChangedAddonMod;
-import net.foxyas.changedaddon.ability.active.DodgeAbilityInstance;
+import net.foxyas.changedaddon.ability.active.handle.DodgeAbilityAnimationsHandle;
 import net.foxyas.changedaddon.client.model.animations.parameters.DodgeAnimationParameters;
 import net.ltxprogrammer.changed.entity.animation.StunAnimationParameters;
 import net.ltxprogrammer.changed.init.ChangedAnimationEvents;
@@ -73,7 +73,7 @@ public class BossesEventHandler {
                 if (!experiment009BossEntity.isVulnerableToProjectiles()) {
                     double speed = Math.min(self.getDeltaMovement().length(), 2.0f);
                     var dodgeAnimationParameters = new DodgeAnimationParameters((float) speed, 1.1f);
-                    DodgeAbilityInstance.executeRandomDodgeAnimationWithFade(experiment009BossEntity, dodgeAnimationParameters);
+                    DodgeAbilityAnimationsHandle.executeRandomDodgeAnimationWithFade(experiment009BossEntity, dodgeAnimationParameters);
                     experiment009BossEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, true, false));
                     event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
                 }

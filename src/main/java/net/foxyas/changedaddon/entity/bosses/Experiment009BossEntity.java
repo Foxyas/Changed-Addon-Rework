@@ -5,7 +5,7 @@ import com.google.common.collect.Iterables;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import net.foxyas.changedaddon.ChangedAddonMod;
-import net.foxyas.changedaddon.ability.active.DodgeAbilityInstance;
+import net.foxyas.changedaddon.ability.active.handle.DodgeAbilityAnimationsHandle;
 import net.foxyas.changedaddon.client.model.animations.parameters.DodgeAnimationParameters;
 import net.foxyas.changedaddon.compatibility.ChangedAddonModCompatEvents;
 import net.foxyas.changedaddon.effect.particles.ThunderParticleOptions;
@@ -431,7 +431,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                     dodgeAnimationParameters = new DodgeAnimationParameters((float) speed, 1.1f);
                 }
 
-                DodgeAbilityInstance.executeRandomDodgeAnimationWithFade(this, dodgeAnimationParameters);
+                DodgeAbilityAnimationsHandle.executeRandomDodgeAnimationWithFade(this, dodgeAnimationParameters);
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0, 1, 0));
                 this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, true, false));
             }
