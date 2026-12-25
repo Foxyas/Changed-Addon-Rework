@@ -7,6 +7,10 @@
 
 
 
+## Documentation
+
+- [Bestiary entries](docs/bestiary-entries.md)
+
 ## 💡 Looking for Help to "Un-MCreator" and Clean Up the Project!
 
 My mod has come a long way — and now it's time to take things to the next level by improving the codebase and leaving old limitations behind.

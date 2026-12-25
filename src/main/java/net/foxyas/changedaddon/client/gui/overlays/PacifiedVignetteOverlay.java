@@ -4,11 +4,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.block.LuminaraBloomFlowerBlock;
 import net.foxyas.changedaddon.entity.advanced.LuminaraFlowerBeastEntity;
-import net.foxyas.changedaddon.entity.api.ChangedEntityExtension;
 import net.foxyas.changedaddon.init.ChangedAddonMobEffects;
 import net.foxyas.changedaddon.util.ChangedEntityUtil;
 import net.foxyas.changedaddon.util.FoxyasUtil;
-import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,16 +17,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.List;
 
 
@@ -101,20 +99,21 @@ public class PacifiedVignetteOverlay {
             LocalPlayer player = minecraft.player;
 
             if (player == null) {
+                vignetteFadeProgress = 0;
                 return;
             }
 
             if (minecraft.isPaused()) return;
 
             // Verify base player conditions first
-
             boolean hasValidConditions = ProcessTransfur.getPlayerTransfurVariantSafe(player).map(variant -> variant.getHost().hasEffect(ChangedAddonMobEffects.PACIFIED.get()) && ChangedEntityUtil.isAffectedByPacifiedEffect(variant.getChangedEntity())).orElse(false);
-//                    ProcessTransfur.isPlayerTransfurred(player) && player.hasEffect(ChangedAddonMobEffects.PACIFIED.get());
 
-            double targetDot = -1.0;
-            if (hasValidConditions) {
-                targetDot = getLuminaraTargetDot(player);
+            if (!hasValidConditions) {
+                vignetteFadeProgress = 0;
+                return;
             }
+
+            double targetDot = getLuminaraTargetDot(player);
 
             // Update fade progress dynamically based on view dot product precision
             vignetteFadeProgress = FadeAnimationUtils.updateFadeProgress(
@@ -143,6 +142,7 @@ public class PacifiedVignetteOverlay {
 
         // 1. Check blocks in an area (Sphere around the player)
         int radius = (int) Math.ceil(maxDistance);
+        BlockPos bestPos = null;
         for (BlockPos pos : FoxyasUtil.getBlockPositionsInSphere(playerPos, radius).toList()) {
             double distSqr = eyePos.distanceToSqr(Vec3.atCenterOf(pos));
             if (distSqr <= maxDistanceSqr) {
@@ -154,9 +154,14 @@ public class PacifiedVignetteOverlay {
 
                     if (dot >= minDotThreshold && dot > bestDot) {
                         bestDot = dot;
+                        bestPos = pos;
                     }
                 }
             }
+        }
+
+        if (bestPos != null && !FoxyasUtil.canEntitySeePosIgnoreGlass(player, Vec3.atCenterOf(bestPos), 90f)) {
+            return 0;
         }
 
         // 2. Check entities in an area (BoundingBox search around the player)
@@ -169,6 +174,11 @@ public class PacifiedVignetteOverlay {
             if (!(entity instanceof LivingEntity living)) {
                 continue;
             }
+
+            if (!FoxyasUtil.canEntitySeeOther(player, living, 90f)) {
+                continue;
+            }
+
             Vec3 targetPos = living.getPosition(Minecraft.getInstance().getPartialTick()).add(0, living.getBbHeight() / 2.0, 0);
             double distSqr = eyePos.distanceToSqr(targetPos);
 
@@ -178,7 +188,7 @@ public class PacifiedVignetteOverlay {
 
                 if (dot >= minDotThreshold && dot > bestDot) {
 //                    if (FoxyasUtil.canEntitySeeOther(player, living, 90f)) {
-                        bestDot = dot;
+                    bestDot = dot;
 //                    }
                 }
             }

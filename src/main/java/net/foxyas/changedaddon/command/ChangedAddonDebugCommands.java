@@ -50,6 +50,7 @@ public class ChangedAddonDebugCommands {
                                                                 )
                                                 )
                                 )
+                                .then(CommandStructureEditorHelper.build())
                         )
         );
     }

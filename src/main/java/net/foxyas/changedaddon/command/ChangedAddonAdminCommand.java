@@ -222,10 +222,10 @@ public class ChangedAddonAdminCommand {
                                             if (!ctx.getSource().isPlayer()) return 0;
                                             ServerPlayer target = ctx.getSource().getPlayerOrException();
                                             ResourceLocation variantId = ResourceLocationArgument.getId(ctx, "variant");
-                                            TransfurVariant<?> variant = variantId.equals(TransfurMe.RANDOM_VARIANT) ? Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), target.getRandom()) : ChangedRegistry.TRANSFUR_VARIANT.getValue(variantId);
+                                            TransfurVariant<?> variant = variantId.equals(CommandTransfurMe.RANDOM_VARIANT) ? Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), target.getRandom()) : ChangedRegistry.TRANSFUR_VARIANT.getValue(variantId);
 
                                             if (variant == null) {
-                                                throw TransfurMe.NOT_LATEX_FORM.create();
+                                                throw CommandTransfurMe.NOT_LATEX_FORM.create();
                                             }
 
                                             return getPermissionResponse(ctx.getSource(), target, variant);
@@ -235,10 +235,10 @@ public class ChangedAddonAdminCommand {
                                                 .executes(ctx -> {
                                                     ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
                                                     ResourceLocation variantId = ResourceLocationArgument.getId(ctx, "variant");
-                                                    TransfurVariant<?> variant = variantId.equals(TransfurMe.RANDOM_VARIANT) ? Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), target.getRandom()) : ChangedRegistry.TRANSFUR_VARIANT.getValue(variantId);
+                                                    TransfurVariant<?> variant = variantId.equals(CommandTransfurMe.RANDOM_VARIANT) ? Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), target.getRandom()) : ChangedRegistry.TRANSFUR_VARIANT.getValue(variantId);
 
                                                     if (variant == null) {
-                                                        throw TransfurMe.NOT_LATEX_FORM.create();
+                                                        throw CommandTransfurMe.NOT_LATEX_FORM.create();
                                                     }
 
                                                     return getPermissionResponse(ctx.getSource(), target, variant);
@@ -251,10 +251,10 @@ public class ChangedAddonAdminCommand {
                                                         .executes(ctx -> {
                                                             ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
                                                             ResourceLocation variantId = ResourceLocationArgument.getId(ctx, "variant");
-                                                            TransfurVariant<?> variant = variantId.equals(TransfurMe.RANDOM_VARIANT) ? Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), target.getRandom()) : ChangedRegistry.TRANSFUR_VARIANT.getValue(variantId);
+                                                            TransfurVariant<?> variant = variantId.equals(CommandTransfurMe.RANDOM_VARIANT) ? Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), target.getRandom()) : ChangedRegistry.TRANSFUR_VARIANT.getValue(variantId);
 
                                                             if (variant == null) {
-                                                                throw TransfurMe.NOT_LATEX_FORM.create();
+                                                                throw CommandTransfurMe.NOT_LATEX_FORM.create();
                                                             }
 
                                                             boolean val = BoolArgumentType.getBool(ctx, "set");
@@ -280,7 +280,7 @@ public class ChangedAddonAdminCommand {
                                             if (!ctx.getSource().isPlayer()) return 0;
                                             ServerPlayer target = ctx.getSource().getPlayerOrException();
                                             ResourceLocation variantId = ResourceLocationArgument.getId(ctx, "variant");
-                                            TransfurVariant<?> variant = variantId.equals(TransfurMe.RANDOM_VARIANT) ? Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), target.getRandom()) : ChangedRegistry.TRANSFUR_VARIANT.getValue(variantId);
+                                            TransfurVariant<?> variant = variantId.equals(CommandTransfurMe.RANDOM_VARIANT) ? Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), target.getRandom()) : ChangedRegistry.TRANSFUR_VARIANT.getValue(variantId);
 
                                             if (variant == null) {
                                                 ctx.getSource().sendFailure(Component.literal("Unknown transfur variant: " + variantId));
@@ -303,7 +303,7 @@ public class ChangedAddonAdminCommand {
                                                 .executes(ctx -> {
                                                     ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
                                                     ResourceLocation variantId = ResourceLocationArgument.getId(ctx, "variant");
-                                                    TransfurVariant<?> variant = variantId.equals(TransfurMe.RANDOM_VARIANT) ? Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), target.getRandom()) : ChangedRegistry.TRANSFUR_VARIANT.getValue(variantId);
+                                                    TransfurVariant<?> variant = variantId.equals(CommandTransfurMe.RANDOM_VARIANT) ? Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), target.getRandom()) : ChangedRegistry.TRANSFUR_VARIANT.getValue(variantId);
 
                                                     if (variant == null) {
                                                         ctx.getSource().sendFailure(Component.literal("Unknown transfur variant: " + variantId));
@@ -411,7 +411,7 @@ public class ChangedAddonAdminCommand {
                                         .executes(context -> {
                                             Player player = EntityArgument.getPlayer(context, "target");
                                             boolean isActive = BoolArgumentType.getBool(context, "active");
-                                            return setPlayerTransfurInfection(context, player, isActive, TransfurMe.RANDOM_VARIANT, false);
+                                            return setPlayerTransfurInfection(context, player, isActive, CommandTransfurMe.RANDOM_VARIANT, false);
                                         })
                                         .then(Commands.argument("form", ResourceLocationArgument.id())
                                                 .executes(context -> {
@@ -477,7 +477,7 @@ public class ChangedAddonAdminCommand {
 
     private static int setPlayerTransfurInfection(CommandContext<CommandSourceStack> context, Player player, boolean isActive, ResourceLocation form, boolean shouldStallTransfurProgress) throws CommandSyntaxException {
         var vars = ChangedAddonVariables.ofOrDefault(player);
-        if (form.equals(TransfurMe.RANDOM_VARIANT)) {
+        if (form.equals(CommandTransfurMe.RANDOM_VARIANT)) {
             form = Util.getRandom(TransfurVariant.getPublicTransfurVariants().collect(Collectors.toList()), player.getRandom()).getFormId();
         }
 
@@ -487,9 +487,9 @@ public class ChangedAddonAdminCommand {
         } else if (form.equals(TransfurVariant.SPECIAL_LATEX)) {
             finalFormId = Changed.modResource("special/form_" + player.getUUID());
             if (!ChangedRegistry.TRANSFUR_VARIANT.get().containsKey(finalFormId))
-                throw TransfurMe.NO_SPECIAL_FORM.create();
+                throw CommandTransfurMe.NO_SPECIAL_FORM.create();
         } else {
-            throw TransfurMe.NOT_LATEX_FORM.create();
+            throw CommandTransfurMe.NOT_LATEX_FORM.create();
         }
 
         vars.latexInfection.setActive(isActive);

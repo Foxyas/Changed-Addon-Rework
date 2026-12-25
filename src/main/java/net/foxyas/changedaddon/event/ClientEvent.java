@@ -6,7 +6,7 @@ import com.mojang.math.Axis;
 import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.client.gui.ChangedAdditionsModConflictWarningScreen;
 import net.foxyas.changedaddon.client.renderer.layers.features.SonarOutlineLayer;
-import net.foxyas.changedaddon.command.ChangedAddonClientCommands;
+import net.foxyas.changedaddon.command.ChangedAddonClientCommand;
 import net.foxyas.changedaddon.init.ChangedAddonKeyMappings;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.foxyas.changedaddon.init.ChangedAddonTransfurVariants;
@@ -217,7 +217,7 @@ public class ClientEvent {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
         CommandBuildContext buildContext = event.getBuildContext();
 
-        ChangedAddonClientCommands.registerClientCommand(event);
+        ChangedAddonClientCommand.registerClientCommand(event);
     }
 
     @SubscribeEvent
