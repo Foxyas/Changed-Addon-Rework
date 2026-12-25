@@ -20,7 +20,7 @@ public abstract class DodgeType {
     public void applyDodgeMovement(DodgeAbilityInstance dodgeAbilityInstance, LivingEntity dodger, DamageContext sourceProjectileEither, boolean causeExhaustion) {
         Vec3 backwardsMotion = FoxyasUtil.getRelativePosition(dodger, 0, 0, -1, true).normalize();
 
-        Vec3 multiply = backwardsMotion.multiply(0.85f, 0.25f, 0.85f);
+        Vec3 multiply = backwardsMotion.multiply(0.85f, dodger.onGround() ? 1.05 : 0.25f, 0.85f);
         if (dodger instanceof ServerPlayer serverPlayer) {
             serverPlayer.setDeltaMovement(dodger.getDeltaMovement().add(multiply));
             serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer.getId(), serverPlayer.getDeltaMovement()));
@@ -31,9 +31,9 @@ public abstract class DodgeType {
         }
     }
 
-    public void applyDodgeEffects(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext sourceProjectileEither, boolean causeExhaustion) {
-        if (this.willApplyIFrames(dodgeAbilityInstance, dodger, sourceProjectileEither, causeExhaustion) && dodger != null) {
-            sourceProjectileEither
+    public void applyDodgeEffects(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext damageContext, boolean causeExhaustion) {
+        if (this.willApplyIFrames(dodgeAbilityInstance, dodger, damageContext, causeExhaustion) && dodger != null) {
+            damageContext
                     .ifDamageSource(damageSourceInstance -> {
                         dodger.invulnerableTime = 20 * 2;
                         dodger.hurtDuration = 20 * 2;
@@ -50,14 +50,14 @@ public abstract class DodgeType {
         if (dodger instanceof Player player) {
             player.displayClientMessage(Component.translatable("ability.changed_addon.dodge.dodge_amount_left", dodgeAbilityInstance.getDodgeStaminaRatio()), false);
             if (causeExhaustion) {
-                player.causeFoodExhaustion(this.getFoodExhaustionCaused(dodgeAbilityInstance, dodger, sourceProjectileEither));
+                player.causeFoodExhaustion(this.getFoodExhaustionCaused(dodgeAbilityInstance, dodger, damageContext));
             }
         }
 
-        sourceProjectileEither.ifDamageSource(damageSourceInstance -> dodgeAbilityInstance.subDodgeStamina(damageSourceInstance.amount() * 0.15f)).ifProjectile(p -> dodgeAbilityInstance.subDodgeStamina());
+        damageContext.ifDamageSource(damageSourceInstance -> dodgeAbilityInstance.subDodgeStamina(damageSourceInstance.amount() * 0.15f)).ifProjectile(p -> dodgeAbilityInstance.subDodgeStamina(damageContext));
     }
 
-    public float getFoodExhaustionCaused(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext sourceProjectileEither) {
+    public float getFoodExhaustionCaused(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext damageContext) {
         return 8f;
     }
 
@@ -67,11 +67,11 @@ public abstract class DodgeType {
     public void tickIdle(DodgeAbilityInstance dodgeAbilityInstance) {
     }
 
-    public boolean willApplyIFrames(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext sourceProjectileEither, boolean causeExhaustion) {
+    public boolean willApplyIFrames(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext damageContext, boolean causeExhaustion) {
         return false;
     }
 
-    public float getDodgeStaminaUsage(DodgeAbilityInstance dodgeAbilityInstance, LivingEntity dodger, @Nullable DamageContext sourceProjectileEither, boolean causeExhaustion) {
+    public float getDodgeStaminaUsage(DodgeAbilityInstance dodgeAbilityInstance, LivingEntity dodger, @Nullable DamageContext damageContext, boolean causeExhaustion) {
         return getDodgeUsageWithoutContext(dodgeAbilityInstance);
     }
 
@@ -85,7 +85,7 @@ public abstract class DodgeType {
 
     public boolean willDodge(DodgeAbilityInstance dodgeAbilityInstance, DamageContext damageContext) {
         LivingEntity dodger = dodgeAbilityInstance.entity.getEntity();
-        if (damageContext.isDamageSource() && (dodger.invulnerableTime > 1 || dodger.hurtTime > 1)) return false;
+        if (damageContext.isDamageSource() && (dodger.hurtMarked)) return false;
 
         if (damageContext.getDamage().map(damageSourceInstance -> damageSourceInstance.damageSource().is(ChangedAddonTags.DamageTypes.BYPASSES_DODGE)).orElse(false))
             return false;

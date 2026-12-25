@@ -3,6 +3,7 @@ package net.foxyas.changedaddon.entity.bosses;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.ability.DodgeAbilityInstance;
+import net.foxyas.changedaddon.ability.handle.DodgeAbilityAnimationsHandle;
 import net.foxyas.changedaddon.client.renderer.layers.features.SonarOutlineLayer;
 import net.foxyas.changedaddon.client.renderer.renderTypes.ChangedAddonRenderTypes;
 import net.foxyas.changedaddon.entity.ai.goals.generic.attacks.ComboAbilityGoal;
@@ -920,7 +921,7 @@ public class VoidFoxEntity extends ChangedEntity implements ICrawlAndSwimAbleEnt
             this.getLookControl().setLookAt(entity, 180, 180);
         }
         this.getNavigation().stop();
-        DodgeAbilityInstance.executeRandomDodgeAnimation(this);
+        DodgeAbilityAnimationsHandle.executeRandomDodgeAnimation(this);
     }
 
     public void tickAttackTicks() {

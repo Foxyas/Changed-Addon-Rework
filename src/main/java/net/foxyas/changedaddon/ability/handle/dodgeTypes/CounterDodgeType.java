@@ -20,6 +20,10 @@ public class CounterDodgeType extends DodgeType {
     public void startUsing(DodgeAbilityInstance dodgeAbilityInstance) {
         super.startUsing(dodgeAbilityInstance);
         dodgeAbilityInstance.canDodgeTicks = 60;
+        dodgeAbilityInstance.entity.getEntity().invulnerableTime = 0;
+        dodgeAbilityInstance.entity.getEntity().hurtTime = 0;
+        dodgeAbilityInstance.entity.getEntity().hurtDuration = 0;
+        dodgeAbilityInstance.entity.getEntity().hurtMarked = false;
     }
 
     @Override
@@ -40,14 +44,15 @@ public class CounterDodgeType extends DodgeType {
     }
 
     @Override
-    public void applyDodgeEffects(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext sourceProjectileEither, boolean causeExhaustion) {
-        dodgeAbilityInstance.applyDodgeAnimations(sourceProjectileEither);
-        dodgeAbilityInstance.subDodgeStamina();
+    public void applyDodgeEffects(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext damageContext, boolean causeExhaustion) {
+        dodgeAbilityInstance.playDodgeAnimation(damageContext);
+        dodgeAbilityInstance.playDodgeSound(damageContext);
+        dodgeAbilityInstance.subDodgeStamina(damageContext);
         if (dodger != null) {
             dodger.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 2, true, true));
         }
 
-        if (this.willApplyIFrames(dodgeAbilityInstance, dodger, sourceProjectileEither, causeExhaustion) && dodger != null) {
+        if (this.willApplyIFrames(dodgeAbilityInstance, dodger, damageContext, causeExhaustion) && dodger != null) {
             dodger.invulnerableTime = 10;
             dodger.hurtDuration = (int) (20 * 0.25);
             dodger.hurtTime = dodger.hurtDuration;
@@ -67,7 +72,7 @@ public class CounterDodgeType extends DodgeType {
     }
 
     @Override
-    public boolean willApplyIFrames(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext sourceProjectileEither, boolean causeExhaustion) {
+    public boolean willApplyIFrames(DodgeAbilityInstance dodgeAbilityInstance, @Nullable LivingEntity dodger, DamageContext damageContext, boolean causeExhaustion) {
         return true;
     }
 }

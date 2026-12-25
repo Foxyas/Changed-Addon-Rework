@@ -1,6 +1,5 @@
 package net.foxyas.changedaddon.ability;
 
-import net.foxyas.changedaddon.ability.handle.dodgeTypes.CounterDodgeType;
 import net.foxyas.changedaddon.ability.handle.dodgeTypes.DodgeType;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
@@ -9,12 +8,15 @@ import net.minecraft.resources.ResourceLocation;
 
 public class DodgeAbility extends AbstractAbility<DodgeAbilityInstance> {
 
+    private static final ResourceLocation TEXTURE =
+            ResourceLocation.parse("changed_addon:textures/screens/dodge_ability.png");
+
     public DodgeAbility() {
         super(DodgeAbilityInstance::new);
     }
 
-    public DodgeAbility(int dodgeAmount) {
-        super((ab, ia) -> new DodgeAbilityInstance(ab, ia, dodgeAmount));
+    public DodgeAbility(float maxDodgeStamina) {
+        super((ab, ia) -> new DodgeAbilityInstance(ab, ia, maxDodgeStamina));
     }
 
     public DodgeAbility(DodgeType dodgeType) {
@@ -31,13 +33,13 @@ public class DodgeAbility extends AbstractAbility<DodgeAbilityInstance> {
     }
 
     public ResourceLocation getTexture(IAbstractChangedEntity entity) {
-        return ResourceLocation.parse("changed_addon:textures/screens/dodge_ability.png");
+        return TEXTURE;
     }
 
     @Override
     public int getCoolDown(IAbstractChangedEntity entity) {
         DodgeAbilityInstance instance = entity.getAbilityInstance(this);
-        if (instance != null && instance.getDodgeType() instanceof CounterDodgeType) {
+        if (instance != null && instance.isCounterDodgeType()) {
             return 90;
         }
         return super.getCoolDown(entity);
@@ -50,24 +52,6 @@ public class DodgeAbility extends AbstractAbility<DodgeAbilityInstance> {
 
     public boolean isCounterDodgeType(IAbstractChangedEntity entity) {
         DodgeAbilityInstance instance = entity.getAbilityInstance(this);
-        return instance != null && instance.getDodgeType() instanceof CounterDodgeType;
-    }
-
-    @Override
-    public void startUsing(IAbstractChangedEntity entity) {
-        super.startUsing(entity);
-        this.setDirty(entity);
-    }
-
-    @Override
-    public void tick(IAbstractChangedEntity entity) {
-        super.tick(entity);
-        this.setDirty(entity);
-    }
-
-    @Override
-    public void stopUsing(IAbstractChangedEntity entity) {
-        super.stopUsing(entity);
-        this.setDirty(entity);
+        return instance != null && instance.isCounterDodgeType();
     }
 }

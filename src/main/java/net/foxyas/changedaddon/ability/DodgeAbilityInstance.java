@@ -1,18 +1,16 @@
 package net.foxyas.changedaddon.ability;
 
 import net.foxyas.changedaddon.ability.handle.DamageContext;
+import net.foxyas.changedaddon.ability.handle.DodgeAbilityAnimationsHandle;
 import net.foxyas.changedaddon.ability.handle.dodgeTypes.CounterDodgeType;
 import net.foxyas.changedaddon.ability.handle.dodgeTypes.DodgeType;
 import net.foxyas.changedaddon.ability.handle.dodgeTypes.WeaveDodgeType;
-import net.foxyas.changedaddon.client.model.animations.parameters.DodgeAnimationParameters;
 import net.foxyas.changedaddon.client.particle.EntityModelFadeParticleOptions;
-import net.foxyas.changedaddon.init.ChangedAddonAnimationEvents;
 import net.foxyas.changedaddon.init.ChangedAddonParticleTypes;
 import net.foxyas.changedaddon.util.ParticlesUtil;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
-import net.ltxprogrammer.changed.init.ChangedAnimationEvents;
 import net.ltxprogrammer.changed.init.ChangedSounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +18,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -28,13 +29,16 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
-import java.awt.*;
-import java.util.Random;
-
 public class DodgeAbilityInstance extends AbstractAbilityInstance {
 
+    private static final Vec3 TRAIL_MOTION = new Vec3(0, 1, 0);
     public static final int INF_DODGE_TICKS = -1;
-    public static final Color FADE_COLOR = new Color(96, 96, 96);
+    public static final float DEFAULT_REST_RATE = 0.05f;
+    public static final float REST_RAMP_PER_TICK = 0.002f; // +0.2% per resting tick
+    public static final float MAX_REST_RAMP_MULTIPLIER = 3.0f;
+
+    protected int restTicks = 0;
+
     public boolean ultraInstinct = false; //FUNNY VARIABLE :3
     public boolean needFullRecharge = false;
     public DodgeType dodgeType = WeaveDodgeType.INSTANCE;
@@ -43,6 +47,7 @@ public class DodgeAbilityInstance extends AbstractAbilityInstance {
     public int trailTicks = 0;
     public float dodgeStamina = 0;
     public float maxDodgeStamina = 4;
+    public float baseRestRate = DEFAULT_REST_RATE;
     protected boolean dodgeActive = false;
 
     public DodgeAbilityInstance(AbstractAbility<?> ability, IAbstractChangedEntity entity) {
@@ -57,14 +62,11 @@ public class DodgeAbilityInstance extends AbstractAbilityInstance {
 
     @Override
     public boolean canUse() {
-        if (ultraInstinct) {
-            return true;
-        }
-        if (!entity.getEntity().isPickable() || entity.getEntity().isInvulnerable()) return false;
-
-        if (needFullRecharge() && dodgeStamina < maxDodgeStamina) return false;
-
-        return dodgeStamina > 0 && !(entity.getEntity().isSpectator());
+        if (ultraInstinct) return true;
+        LivingEntity living = entity.getEntity();
+        if (!living.isPickable() || living.isInvulnerable() || living.isSpectator()) return false;
+        if (needFullRecharge && dodgeStamina < maxDodgeStamina) return false;
+        return dodgeStamina > 0;
     }
 
     @Override
@@ -74,114 +76,96 @@ public class DodgeAbilityInstance extends AbstractAbilityInstance {
 
     @Override
     public void startUsing() {
-        if (entity.getLevel().isClientSide()) {
-            return;
-        }
+        if (entity.getLevel().isClientSide()) return;
 
-        if (entity.getEntity() instanceof Player player && this.getController().getHoldTicks() == 0) {
+        if (this.getController().getHoldTicks() == 0) {
             this.dodgeType.startUsing(this);
-
-            if (!ultraInstinct) {
-                player.displayClientMessage(
-                        Component.translatable("ability.changed_addon.dodge.dodge_amount", getDodgeStaminaRatio()),
-                        true
-                );
-            }
-
-            this.ability.setDirty(entity);
+            sendStaminaHudIfNeeded();
+            markDirty();
         }
     }
 
     @Override
     public void tick() {
-        if (entity.getLevel().isClientSide()) {
-            return;
-        }
+        if (entity.getLevel().isClientSide()) return;
 
-        if (entity.getEntity() instanceof Player player) {
-            if (!ultraInstinct && this.dodgeType.shouldDisplayDodgeAmount(this)) {
-                player.displayClientMessage(
-                        Component.translatable("ability.changed_addon.dodge.dodge_amount", getDodgeStaminaRatio()), true);
-            }
+        if (!ultraInstinct && this.dodgeType.shouldDisplayDodgeAmount(this)) {
+            sendStaminaHud();
         }
         setDodgeActivate(canUse());
-        this.ability.setDirty(entity);
     }
 
     @Override
     public void stopUsing() {
-        if (entity.getLevel().isClientSide()) {
-            return;
-        }
+        if (entity.getLevel().isClientSide()) return;
 
         setDodgeActivate(false);
-        this.ability.setDirty(entity);
-        if (entity.getEntity() instanceof Player player) {
-            if (!(player.level.isClientSide())) {
-                if (!ultraInstinct) {
-                    player.displayClientMessage(
-                            Component.translatable("ability.changed_addon.dodge.dodge_amount",
-                                    getDodgeStaminaRatio()),
-                            true
-                    );
-                }
-            }
-        }
+        sendStaminaHudIfNeeded();
     }
 
     @Override
     public void tickIdle() {
         super.tickIdle();
-        if (entity.getLevel().isClientSide()) {
-            return;
-        }
+        if (entity.getLevel().isClientSide()) return;
 
-        if (entity.getLevel() instanceof ServerLevel level) {
-            if (trailTicks > 0) {
-                addFadeParticle(level);
-                trailTicks--;
-            }
-        }
-
-        if (ultraInstinct && !dodgeActive) {
-            this.setDodgeActivate(true);
+        if (entity.getLevel() instanceof ServerLevel level && trailTicks > 0) {
+            addFadeParticle(level);
+            trailTicks--;
         }
 
         if (projectilesImmuneTicks > 0) {
             projectilesImmuneTicks--;
         }
 
-        if (!ultraInstinct) {
-            float dodgeStamina = this.getDodgeStamina();
-            float maxDodgeStamina = this.getMaxDodgeStamina();
-            if (needFullRecharge() && dodgeStamina < maxDodgeStamina) this.setDodgeActivate(false);
-            boolean nonHurtFrame = entity.getEntity().hurtTime <= 10 && entity.getEntity().invulnerableTime <= 10;
-            if (!this.getController().isCoolingDown() && this.getController().getHoldTicks() <= 0) {
-                if (nonHurtFrame && !isDodgeActive() && dodgeStamina < maxDodgeStamina) {
-                    if (entity.getEntity().tickCount % 5 == 0) {
-                        addDodgeStamina();
+        if (ultraInstinct) {
+            if (!dodgeActive) setDodgeActivate(true);
+        } else {
+            if (needFullRecharge && dodgeStamina < maxDodgeStamina) {
+                setDodgeActivate(false);
+            }
+            LivingEntity living = entity.getEntity();
+            boolean nonHurtFrame = living.hurtTime <= 10 && living.invulnerableTime <= 10;
+            boolean canRest = !this.getController().isCoolingDown()
+                    && this.getController().getHoldTicks() <= 0
+                    && nonHurtFrame
+                    && !isDodgeActive()
+                    && dodgeStamina < maxDodgeStamina;
 
-                        entity.displayClientMessage(Component.translatable("ability.changed_addon.dodge.dodge_amount", getDodgeStaminaRatio()), true);
-                    }
+            if (canRest) {
+                restTicks++;
+                if (living.tickCount % 5 == 0) {
+                    float rate = getCurrentRestRate(living);
+                    addDodgeStamina(rate);
+                    sendStaminaHud();
                 }
+            } else {
+                resetStaminaRegen();
             }
         }
 
-
-
-        this.getDodgeType().tickIdle(this);
+        this.dodgeType.tickIdle(this);
     }
 
     @Override
     public AbstractAbility.UseType getUseType() {
-        if (isCounterDodgeType()) {
-            return AbstractAbility.UseType.INSTANT;
-        }
-        return AbstractAbility.UseType.HOLD;
+        return isCounterDodgeType() ? AbstractAbility.UseType.INSTANT : AbstractAbility.UseType.HOLD;
+    }
+
+    public float getCurrentRestRate(LivingEntity living) {
+        float rampMultiplier = Math.min(
+                MAX_REST_RAMP_MULTIPLIER,
+                1f + (restTicks * REST_RAMP_PER_TICK)
+        );
+        float rate = baseRestRate * rampMultiplier;
+        return living.isShiftKeyDown() ? rate * 2f : rate;
+    }
+
+    public void resetStaminaRegen() {
+        this.restTicks = 0;
     }
 
     public boolean isCounterDodgeType() {
-        return this.getDodgeType() instanceof CounterDodgeType;
+        return this.dodgeType instanceof CounterDodgeType;
     }
 
     public DodgeAbilityInstance withDodgeType(DodgeType dodgeType) {
@@ -194,17 +178,18 @@ public class DodgeAbilityInstance extends AbstractAbilityInstance {
     }
 
     public void setDodgeActivate(boolean active) {
+        if (this.dodgeActive == active) return;
         this.dodgeActive = active;
-        this.ability.setDirty(entity);
+        markDirty();
     }
 
     public float getDodgeStamina() {
         return dodgeStamina;
     }
 
-    public void setDodgeStamina(int amount) {
-        dodgeStamina = Math.min(amount, maxDodgeStamina);
-        this.ability.setDirty(entity);
+    public void setDodgeStamina(float amount) {
+        this.dodgeStamina = Mth.clamp(amount, 0f, maxDodgeStamina);
+        markDirty();
     }
 
     public void addDodgeStamina() {
@@ -212,31 +197,31 @@ public class DodgeAbilityInstance extends AbstractAbilityInstance {
     }
 
     public void addDodgeStamina(float amount) {
-        dodgeStamina = Math.min(dodgeStamina + amount, maxDodgeStamina);
+        float next = Math.min(dodgeStamina + amount, maxDodgeStamina);
+        if (next == dodgeStamina && (!needFullRecharge || next < maxDodgeStamina)) return;
+        dodgeStamina = next;
         if (dodgeStamina >= maxDodgeStamina) {
-            this.setNeedFullRecharge(false);
+            needFullRecharge = false;
         }
-        this.ability.setDirty(entity);
+        markDirty();
     }
 
-    public void subDodgeStamina() {
-        this.subDodgeStamina(this.getDodgeStaminaUsage());
+    public void subDodgeStamina(DamageContext damageContext) {
+        subDodgeStamina(getDodgeStaminaUsage(damageContext));
     }
 
     public void subDodgeStamina(float amount) {
-        dodgeStamina = Math.max(dodgeStamina - amount, 0);
-
-        if (dodgeStamina <= 0 && (this.getCanDodgeTicks() > 0 && this.getDodgeType() instanceof CounterDodgeType)) {
-            this.canDodgeTicks = 0;
-        }
-
-        if (dodgeStamina <= 0) {
-            this.setDodgeActivate(false);
+        dodgeStamina = Math.max(dodgeStamina - amount, 0f);
+        if (dodgeStamina <= 0f) {
+            if (canDodgeTicks > 0 && isCounterDodgeType()) {
+                canDodgeTicks = 0;
+            }
+            dodgeActive = false;
+            needFullRecharge = true;
             this.getController().resetHoldTicks();
             this.getController().forceCooldown(this.ability.getCoolDown(entity));
-            this.setNeedFullRecharge(true);
         }
-        this.ability.setDirty(entity);
+        markDirty();
     }
 
     public DodgeType getDodgeType() {
@@ -244,7 +229,7 @@ public class DodgeAbilityInstance extends AbstractAbilityInstance {
     }
 
     public int getCanDodgeTicks() {
-        return this.getDodgeType() instanceof CounterDodgeType ? this.canDodgeTicks : INF_DODGE_TICKS;
+        return isCounterDodgeType() ? this.canDodgeTicks : INF_DODGE_TICKS;
     }
 
     public boolean isUltraInstinct() {
@@ -255,26 +240,29 @@ public class DodgeAbilityInstance extends AbstractAbilityInstance {
         return maxDodgeStamina;
     }
 
-    public void setMaxDodgeStamina(int max) {
-        maxDodgeStamina = max;
-        dodgeStamina = Math.min(dodgeStamina, max); // Adjust current amount if needed
+    public void setMaxDodgeStamina(float max) {
+        this.maxDodgeStamina = Math.max(0f, max);
+        this.dodgeStamina = Math.min(this.dodgeStamina, this.maxDodgeStamina);
+        markDirty();
     }
 
-    public float getDodgeStaminaUsage() {
-        return this.dodgeType.getDodgeStaminaUsage(this, this.entity.getEntity(), null, false);
+    public float getDodgeStaminaUsage(DamageContext damageContext) {
+        return this.dodgeType.getDodgeStaminaUsage(this, this.entity.getEntity(), damageContext, false);
     }
 
     public float getDodgeStaminaRatio() {
-        return getDodgeStamina() / getMaxDodgeStamina();
+        return maxDodgeStamina <= 0f ? 0f : dodgeStamina / maxDodgeStamina;
     }
 
     public void setUltraInstinct(boolean ultraInstinct) {
-        if (ultraInstinct) {
-            if (this.entity.getEntity() instanceof Player player) {
-                player.displayClientMessage(Component.translatable("ability.changed_addon.dodge.ultra_instinct.activated"), false);
-            }
-        }
+        if (this.ultraInstinct == ultraInstinct) return;
         this.ultraInstinct = ultraInstinct;
+        if (ultraInstinct && this.entity.getEntity() instanceof Player player) {
+            player.displayClientMessage(
+                    Component.translatable("ability.changed_addon.dodge.ultra_instinct.activated"), false
+            );
+        }
+        markDirty();
     }
 
     public boolean needFullRecharge() {
@@ -282,14 +270,18 @@ public class DodgeAbilityInstance extends AbstractAbilityInstance {
     }
 
     public void setNeedFullRecharge(boolean needFullRecharge) {
+        if (this.needFullRecharge == needFullRecharge) return;
         this.needFullRecharge = needFullRecharge;
+        markDirty();
     }
 
     protected void addFadeParticle(ServerLevel level) {
-        Vec3 particlePos = entity.getEntity().position().add(0, 1.425f, 0);
-        EntityModelFadeParticleOptions particleOption = ChangedAddonParticleTypes.entityModelFade(entity.getEntity(), FADE_COLOR.getRGB(), 0.25f);
-        Vec3 motionOrDelta = new Vec3(0, 1, 0);
-        ParticlesUtil.sendParticles(level, particleOption, particlePos, motionOrDelta, 0, 0.1f);
+        LivingEntity living = entity.getEntity();
+        Vec3 particlePos = living.position().add(0, 1.425f, 0);
+        EntityModelFadeParticleOptions option = ChangedAddonParticleTypes.entityModelFade(
+                living, DodgeAbilityAnimationsHandle.FADE_COLOR.getRGB(), 0.25f
+        );
+        ParticlesUtil.sendParticles(level, option, particlePos, TRAIL_MOTION, 0, 0.1f);
     }
 
     @Override
@@ -298,6 +290,8 @@ public class DodgeAbilityInstance extends AbstractAbilityInstance {
         if (tag.contains("dodgeStamina")) dodgeStamina = tag.getFloat("dodgeStamina");
         if (tag.contains("maxDodgeStamina")) maxDodgeStamina = tag.getFloat("maxDodgeStamina");
         if (tag.contains("canDodgeTicks")) canDodgeTicks = tag.getInt("canDodgeTicks");
+        if (tag.contains("projectilesImmuneTicks")) projectilesImmuneTicks = tag.getInt("projectilesImmuneTicks");
+        if (tag.contains("trailTicks")) trailTicks = tag.getInt("trailTicks");
         if (tag.contains("dodgeActivate")) dodgeActive = tag.getBoolean("dodgeActivate");
         if (tag.contains("ultraInstinct")) ultraInstinct = tag.getBoolean("ultraInstinct");
         if (tag.contains("needFullRecharge")) needFullRecharge = tag.getBoolean("needFullRecharge");
@@ -308,276 +302,134 @@ public class DodgeAbilityInstance extends AbstractAbilityInstance {
         super.saveData(tag);
         tag.putFloat("dodgeStamina", dodgeStamina);
         tag.putFloat("maxDodgeStamina", maxDodgeStamina);
-        tag.putInt("canDodgeTicks", getCanDodgeTicks());
+        tag.putInt("canDodgeTicks", canDodgeTicks);
+        tag.putInt("projectilesImmuneTicks", projectilesImmuneTicks);
+        tag.putInt("trailTicks", trailTicks);
         tag.putBoolean("dodgeActivate", dodgeActive);
         tag.putBoolean("ultraInstinct", ultraInstinct);
         tag.putBoolean("needFullRecharge", needFullRecharge);
     }
 
-    public boolean willDodge(DamageContext sourceProjectileEither) {
-        return this.dodgeType.willDodge(this, sourceProjectileEither);
+    public boolean willDodge(DamageContext context) {
+        return this.dodgeType.willDodge(this, context);
     }
 
     @Nullable
-    public Entity getEntityFromEither(DamageContext damageContext) {
-        return damageContext.asEither().map(
-                damageSourceInstance -> {
-                    DamageSource damageSource = damageSourceInstance.damageSource();
-                    return damageSource.getDirectEntity() != null ? damageSource.getDirectEntity() : damageSource.getEntity();
-                },
-                projectile -> projectile
-        );
+    public Entity getEntityFromDamageContext(DamageContext context) {
+        return context.resolveSourceEntity();
     }
 
-    public void applyDodgeEffects(DamageContext sourceProjectileEither, boolean causeExhaustion) {
+    private static SoundEvent getDodgeSound() {
+        return ChangedSounds.CARDBOARD_BOX_OPEN.get();
+    }
+
+    public void playDodgeSound(DamageContext damageContext) {
+        LivingEntity dodger = entity.getEntity();
+        if (dodger.level().isClientSide()) return;
+        dodger.level().playSound(null, dodger, getDodgeSound(), SoundSource.NEUTRAL, 2.5f, 1f);
+    }
+
+    public void playDodgeAnimation(DamageContext damageContext) {
+        DodgeAbilityAnimationsHandle.applyDodgeAnimations(this);
+    }
+
+    public void applyDodgeEffects(DamageContext context) {
+        applyDodgeEffects(context, true);
+    }
+
+    public void applyDodgeEffects(DamageContext context, boolean causeExhaustion) {
         LivingEntity dodger = entity.getEntity();
         if (ultraInstinct) {
-            applyDodgeAnimations(sourceProjectileEither);
+            DodgeAbilityAnimationsHandle.applyDodgeAnimations(this);
             if (dodger instanceof Player player) {
                 player.displayClientMessage(Component.translatable("ability.changed_addon.dodge.ultra_instinct"), true);
             }
             return;
         }
-
-        this.dodgeType.applyDodgeEffects(this, dodger, sourceProjectileEither, causeExhaustion);
+        this.dodgeType.applyDodgeEffects(this, dodger, context, causeExhaustion);
     }
 
-    public void applyDodgeParticles(DamageContext sourceProjectileEither) {
-        LivingEntity dodger = entity.getEntity();
-        if (sourceProjectileEither.getDamage().isPresent() && sourceProjectileEither.getDamage().get().damageSource().getDirectEntity() instanceof LivingEntity attackerLiving) {
-            applyDodgeAwayParticlesTrails(dodger, attackerLiving);
-        } else if (sourceProjectileEither.getProjectile().isPresent() && sourceProjectileEither.getProjectile().get().getOwner() instanceof LivingEntity attackerLiving) {
-            applyDodgeAwayParticlesTrails(dodger, attackerLiving);
+    public void applyDodgeParticles(DamageContext context) {
+        LivingEntity attacker = context.resolveLivingAttacker();
+        if (attacker != null) {
+            applyDodgeAwayParticlesTrails(entity.getEntity(), attacker);
         }
     }
 
-    public void applyDodgeEffects(DamageContext sourceProjectileEither) {
-        this.applyDodgeEffects(sourceProjectileEither, true);
+    public void applyDodgeMovement(DamageContext context) {
+        applyDodgeMovement(context, true);
     }
 
-    public void applyDodgeMovement(DamageContext damageSourceProjectileEither, boolean causeExhaustion) {
+    public void applyDodgeMovement(DamageContext context, boolean causeExhaustion) {
         LivingEntity dodger = entity.getEntity();
-        Entity attacker = getEntityFromEither(damageSourceProjectileEither);
-        if (attacker == null) {
-            return;
-        }
+        Entity attacker = context.resolveSourceEntity();
+        if (attacker == null) return;
 
-        if (this.ultraInstinct) { // UI override any behavior.
+        if (this.ultraInstinct) {
             dodgeAwayFromAttacker(dodger, attacker);
             return;
         }
+        this.dodgeType.applyDodgeMovement(this, dodger, context, causeExhaustion);
+    }
 
-        if (this.dodgeType instanceof CounterDodgeType counterDodgeType) {
-            counterDodgeType.applyDodgeMovement(this, dodger, damageSourceProjectileEither, causeExhaustion);
-        } else {
-            this.dodgeType.applyDodgeMovement(this, dodger, damageSourceProjectileEither, causeExhaustion);
+    private void markDirty() {
+        if (!entity.getLevel().isClientSide()) {
+            this.ability.setDirty(entity);
         }
     }
 
-    public void applyDodgeMovement(DamageContext sourceProjectileEither) {
-        this.applyDodgeMovement(sourceProjectileEither, true);
+    private void sendStaminaHudIfNeeded() {
+        if (!ultraInstinct) sendStaminaHud();
     }
 
-    public void applyDodgeAnimations(DamageContext source) {
-        LivingEntity dodger = entity.getEntity();
-        ChangedSounds.broadcastSound(dodger, ChangedSounds.CARDBOARD_BOX_OPEN, 2.5f, 1);
-        if (this.getDodgeType().willPlayDodgeAnimation(dodger)) {
-            int randomValue = dodger.getRandom().nextInt(6);
-            final DodgeAnimationParameters animationParameters = DodgeAnimationParameters.DEFAULT;
-            Vec3 particlePos = entity.getEntity().position().add(0, 1.425f, 0);
-            Vec3 motionOrDelta = new Vec3(0, 1, 0);
-            switch (randomValue) {
-                case 0 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_LEFT.get(), animationParameters);
-                case 1 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_RIGHT.get(), animationParameters);
-                case 2 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_WEAVE_LEFT.get(), animationParameters);
-                case 3 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_WEAVE_RIGHT.get(), animationParameters);
-                case 4 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_DOWN_LEFT.get(), animationParameters);
-                case 5 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_DOWN_RIGHT.get(), animationParameters);
-            }
-        }
-    }
-
-    public void applyDodgeAnimations(LivingEntity dodger, DodgeAnimationParameters animationParameters) {
-        ChangedSounds.broadcastSound(dodger, ChangedSounds.CARDBOARD_BOX_OPEN, 2.5f, 1);
-        if (this.getDodgeType().willPlayDodgeAnimation(dodger)) {
-            int randomValue = dodger.getRandom().nextInt(6);
-            Vec3 particlePos = entity.getEntity().position().add(0, 1.425f, 0);
-            Vec3 motionOrDelta = new Vec3(0, 1, 0);
-            switch (randomValue) {
-                case 0 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_LEFT.get(), animationParameters);
-                case 1 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_RIGHT.get(), animationParameters);
-                case 2 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_WEAVE_LEFT.get(), animationParameters);
-                case 3 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_WEAVE_RIGHT.get(), animationParameters);
-                case 4 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_DOWN_LEFT.get(), animationParameters);
-                case 5 ->
-                        ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_DOWN_RIGHT.get(), animationParameters);
-                //default -> ChangedAnimationEvents.broadcastEntityAnimation(player, ChangedAddonAnimationEvents.DODGE_LEFT.get(), null);
-            }
-        }
-    }
-
-    private static Vec3 divideVec(Vec3 vec3, double value) {
-        double vecX = vec3.x, vecY = vec3.y, vecZ = vec3.z;
-        return new Vec3(vecX / value, vecY / value, vecZ / value);
-    }
-
-    public static void executeRandomDodgeAnimation(LivingEntity dodger) {
-        ChangedSounds.broadcastSound(dodger, ChangedSounds.CARDBOARD_BOX_OPEN, 2.5f, 1);
-        int randomValue = dodger.getRandom().nextInt(6);
-        switch (randomValue) {
-            case 0 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_LEFT.get(), DodgeAnimationParameters.DEFAULT);
-            case 1 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_RIGHT.get(), DodgeAnimationParameters.DEFAULT);
-            case 2 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_WEAVE_LEFT.get(), DodgeAnimationParameters.DEFAULT);
-            case 3 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_WEAVE_RIGHT.get(), DodgeAnimationParameters.DEFAULT);
-            case 4 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_DOWN_LEFT.get(), DodgeAnimationParameters.DEFAULT);
-            case 5 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_DOWN_RIGHT.get(), DodgeAnimationParameters.DEFAULT);
-            //default -> ChangedAnimationEvents.broadcastEntityAnimation(player, ChangedAddonAnimationEvents.DODGE_LEFT.get(), null);
-        }
-    }
-
-    public static void executeRandomDodgeAnimation(LivingEntity dodger, DodgeAnimationParameters animationParameters) {
-        ChangedSounds.broadcastSound(dodger, ChangedSounds.CARDBOARD_BOX_OPEN, 2.5f, 1);
-        int randomValue = dodger.getRandom().nextInt(6);
-        switch (randomValue) {
-            case 0 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_LEFT.get(), animationParameters);
-            case 1 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_RIGHT.get(), animationParameters);
-            case 2 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_WEAVE_LEFT.get(), animationParameters);
-            case 3 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_WEAVE_RIGHT.get(), animationParameters);
-            case 4 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_DOWN_LEFT.get(), animationParameters);
-            case 5 ->
-                    ChangedAnimationEvents.broadcastEntityAnimation(dodger, ChangedAddonAnimationEvents.DODGE_DOWN_RIGHT.get(), animationParameters);
-            //default -> ChangedAnimationEvents.broadcastEntityAnimation(player, ChangedAddonAnimationEvents.DODGE_LEFT.get(), null);
-        }
-    }
-
-    public static void executeRandomDodgeAnimationWithFade(LivingEntity dodger) {
-        ChangedSounds.broadcastSound(dodger, ChangedSounds.CARDBOARD_BOX_OPEN, 2.5f, 1);
-        int randomValue = dodger.getRandom().nextInt(6);
-        final DodgeAnimationParameters animationParameters = DodgeAnimationParameters.DEFAULT;
-        Vec3 particlePos = dodger.position().add(0, 1.425f, 0);
-        Vec3 motionOrDelta = new Vec3(0, 1, 0);
-        switch (randomValue) {
-            case 0 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_LEFT.get(), animationParameters);
-            case 1 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_RIGHT.get(), animationParameters);
-            case 2 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_WEAVE_LEFT.get(), animationParameters);
-            case 3 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_WEAVE_RIGHT.get(), animationParameters);
-            case 4 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_DOWN_LEFT.get(), animationParameters);
-            case 5 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_DOWN_RIGHT.get(), animationParameters);
-            //default -> ChangedAnimationEvents.broadcastEntityAnimation(player, ChangedAddonAnimationEvents.DODGE_LEFT.get(), null);
-        }
-    }
-
-    public static void executeRandomDodgeAnimationWithFade(LivingEntity dodger, DodgeAnimationParameters animationParameters) {
-        ChangedSounds.broadcastSound(dodger, ChangedSounds.CARDBOARD_BOX_OPEN, 2.5f, 1);
-        int randomValue = dodger.getRandom().nextInt(6);
-        Vec3 particlePos = dodger.position().add(0, 1.425f, 0);
-        Vec3 motionOrDelta = new Vec3(0, 1, 0);
-        switch (randomValue) {
-            case 0 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_LEFT.get(), animationParameters);
-            case 1 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_RIGHT.get(), animationParameters);
-            case 2 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_WEAVE_LEFT.get(), animationParameters);
-            case 3 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_WEAVE_RIGHT.get(), animationParameters);
-            case 4 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_DOWN_LEFT.get(), animationParameters);
-            case 5 ->
-                    ChangedAddonAnimationEvents.broadcastEntityAnimationWithFade(dodger, FADE_COLOR, particlePos, motionOrDelta, 0.1f, 1, 5, ChangedAddonAnimationEvents.DODGE_DOWN_RIGHT.get(), animationParameters);
-            //default -> ChangedAnimationEvents.broadcastEntityAnimation(player, ChangedAddonAnimationEvents.DODGE_LEFT.get(), null);
-        }
+    private void sendStaminaHud() {
+        entity.displayClientMessage(
+                Component.translatable("ability.changed_addon.dodge.dodge_amount", getDodgeStaminaRatio()),
+                true
+        );
     }
 
     private static void dodgeAwayFromAttacker(Entity dodger, Entity attacker) {
-        Vec3 attackerPosition = attacker.position();
-        Vec3 dodgerPosition = dodger.position();
-
-        Vec3 rawMotion = attackerPosition.subtract(dodgerPosition).scale(-0.25);
-        float motionScale;
+        Vec3 rawMotion = attacker.position().subtract(dodger.position()).scale(-0.25);
+        float motionScale = 1f;
         if (dodger instanceof LivingEntity living) {
             float randomYawDeg = (float) (living.getRandom().nextGaussian() * 90f);
-            float randomYawRad = randomYawDeg * ((float) Math.PI / 180F);
-
-            rawMotion = rawMotion.yRot(randomYawRad);
-
-            float absYawDeg = Math.abs(randomYawDeg);
-            float accuracy = absYawDeg / 90f;
-
-            motionScale = 1 + accuracy;
-        } else {
-            motionScale = 1;
+            rawMotion = rawMotion.yRot(randomYawDeg * ((float) Math.PI / 180f));
+            motionScale = 1f + (Math.abs(randomYawDeg) / 90f);
         }
 
-        Vec3 motion = divideVec(rawMotion, Math.max(dodger.distanceTo(attacker), 1d)).scale(motionScale);
+        double distance = Math.max(dodger.distanceTo(attacker), 1.0);
+        Vec3 motion = rawMotion.scale(motionScale / distance);
+
+        dodger.setDeltaMovement(motion);
         if (dodger instanceof ServerPlayer serverPlayer) {
-            serverPlayer.setDeltaMovement(motion.x, motion.y, motion.z);
-            serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer.getId(), serverPlayer.getDeltaMovement()));
-        } else {
-            dodger.setDeltaMovement(motion.x, motion.y, motion.z);
+            serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer.getId(), motion));
         }
     }
 
     private static void applyDodgeAwayParticlesTrails(LivingEntity dodger, LivingEntity attacker) {
+        if (!(dodger.level() instanceof ServerLevel serverLevel)) return;
+
         Vec3 motion = attacker.getEyePosition().subtract(dodger.getEyePosition()).scale(-0.25);
         Vec3 dodgerPos = dodger.position().add(0, 0.5f, 0);
+        RandomSource random = dodger.getRandom();
 
-        if (dodger.level() instanceof ServerLevel serverLevel) {
-            int steps = 3;         // número de partículas por linha
-            int lines = 5;          // quantas linhas paralelas
-            float spread = 1;    // afastamento lateral das linhas
+        int steps = 3;
+        int lines = 5;
+        float spread = 1f;
+        DustParticleOptions dust = new DustParticleOptions(new Vector3f(1, 1, 1), 1);
 
-            for (int l = 0; l < lines; l++) {
-                // gera um deslocamento lateral aleatório (x,z) em círculo
-                Random random = new Random();
-                Vec3 lateralOffset = new Vec3(random.nextFloat(-spread, spread),
-                        random.nextFloat(-spread, spread),
-                        random.nextFloat(-spread, spread));
-                if (l == 0) {
-                    lateralOffset = Vec3.ZERO;
-                }
-
-                for (int s = 0; s <= steps; s++) {
-                    //float t = s / (float) steps;
-                    Vec3 particlePos = dodgerPos.add(lateralOffset);
-
-                    serverLevel.sendParticles(
-                            new DustParticleOptions(new Vector3f(1, 1, 1), 1),
-                            particlePos.x(),
-                            particlePos.y(),
-                            particlePos.z(),
-                            0, // count
-                            motion.x, motion.y, motion.z, 1 // sem velocidade extra
-                    );
-                }
+        for (int l = 0; l < lines; l++) {
+            Vec3 lateralOffset = (l == 0)
+                    ? Vec3.ZERO
+                    : new Vec3(
+                    (random.nextFloat() * 2f - 1f) * spread,
+                    (random.nextFloat() * 2f - 1f) * spread,
+                    (random.nextFloat() * 2f - 1f) * spread
+            );
+            Vec3 particlePos = dodgerPos.add(lateralOffset);
+            for (int s = 0; s <= steps; s++) {
+                serverLevel.sendParticles(dust, particlePos.x, particlePos.y, particlePos.z, 0, motion.x, motion.y, motion.z, 1);
             }
         }
     }

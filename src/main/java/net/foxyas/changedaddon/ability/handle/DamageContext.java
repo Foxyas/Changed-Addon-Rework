@@ -1,6 +1,8 @@
 package net.foxyas.changedaddon.ability.handle;
 
 import com.mojang.datafixers.util.Either;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,7 +50,29 @@ public record DamageContext(@Nullable DamageSourceInstance damageSourceInstance,
     public boolean isProjectile() {
         return this.getProjectile().isPresent();
     }
+
     public boolean isDamageSource() {
         return this.getDamage().isPresent();
+    }
+
+    @Nullable
+    public Entity resolveSourceEntity() {
+        if (damageSourceInstance != null) {
+            Entity direct = damageSourceInstance.getDirectEntity();
+            return direct != null ? direct : damageSourceInstance.getEntity();
+        }
+        return projectile;
+    }
+
+    @Nullable
+    public LivingEntity resolveLivingAttacker() {
+        if (damageSourceInstance != null) {
+            if (damageSourceInstance.getDirectEntity() instanceof LivingEntity living) return living;
+            if (damageSourceInstance.getEntity() instanceof LivingEntity living) return living;
+        }
+        if (projectile != null && projectile.getOwner() instanceof LivingEntity living) {
+            return living;
+        }
+        return null;
     }
 }
