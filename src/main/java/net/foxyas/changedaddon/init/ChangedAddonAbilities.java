@@ -61,6 +61,7 @@ public class ChangedAddonAbilities {
     public static final RegistryObject<CrystalShardBarrageAbility> CRYSTAL_SHARD_BARRAGE = REGISTRY.register("crystal_shard_barrage", CrystalShardBarrageAbility::new);
     public static final RegistryObject<PyroAbility> PYRO_ABILITY = REGISTRY.register("pyro_ability", PyroAbility::new);
     public static final RegistryObject<ToggleFireAspectAbility> TOGGLE_FIRE_ASPECT_ABILITY = REGISTRY.register("toggle_fire_aspect", ToggleFireAspectAbility::new);
+    public static final RegistryObject<LungeAbility> LUNGE = REGISTRY.register("lunge", LungeAbility::new);
 
     public static void addUniversalAbilities(TransfurVariant.UniversalAbilitiesEvent event) {
         event.addAbility(event.isOfTag(ChangedTags.EntityTypes.LATEX).and(event.isNotOfTag(ChangedTags.EntityTypes.PARTIAL_LATEX)), SOFTEN_ABILITY);
