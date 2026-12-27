@@ -327,6 +327,19 @@ public class ENLanguageProvider extends LanguageProvider {
         addAbility("crystal_shard_barrage.desc", "Summon a barrage made of your crystals");
         addAbility("pyro_ability", "Controllable flames");
         addAbility("pyro_ability.desc", "You have mastered the ability to use your flames so well, that you now can use it as a replacement for a flint and steel");
+        addAbility("lunge", "Lunge");
+        addAbility("lunge.mode.hunt", "Hunt");
+        addAbility("lunge.mode.motion", "Motion");
+        addAbility("lunge.mode_selected", "Lunge mode: %s");
+        addAbility("lunge.mode_inverted", "Lunge mode: %s (inverted to %s by claws)");
+
+        addAbility("lunge.desc.overview", "Hold to charge and release to lunge forward. Cancels fall damage during and shortly after the pounce.");
+        addAbility("lunge.desc.modes", "Hunt: flat, fast pounce that damages and slows targets. Motion: high, fast leap with no damage.");
+        addAbility("lunge.desc.controls", "Right-click in the radial wheel to switch modes. Releasing early cancels with no cooldown.");
+        addAbility("lunge.desc.claws", "Active claws invert the selected mode and boost Hunt damage.");
+        addAbility("lunge.desc.mode", "Active mode: %s");
+        addAbility("lunge.desc.mode_inverted", "Active mode: %s (inverted from %s by claws)");
+        addAbility("lunge.desc.cooldown", "Cooldown: %s ticks");
 
         addAbility("grab_entity.extender.how_to_release", "Hold [%s] to release the entity");
         addAbility("grab_entity.extender.how_to_hug", "Hold [%s] to hug the entity");

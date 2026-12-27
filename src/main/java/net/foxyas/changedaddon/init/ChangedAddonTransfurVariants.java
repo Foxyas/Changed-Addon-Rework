@@ -144,6 +144,7 @@ public class ChangedAddonTransfurVariants {
                             .addAbility(ChangedAddonAbilities.CARRY)
                             .addAbility(ChangedAddonAbilities.TURN_FERAL_SNEP)
                             .addAbility(ChangedAddonAbilities.CLAWS)
+                            .addAbility(ChangedAddonAbilities.LUNGE)
                             .scares(List.of(Creeper.class)))
                     .register();
 
@@ -156,6 +157,7 @@ public class ChangedAddonTransfurVariants {
                             .addAbility(ChangedAddonAbilities.CARRY)
                             .addAbility(ChangedAddonAbilities.TURN_FERAL_SNEP)
                             .addAbility(ChangedAddonAbilities.CLAWS)
+                            .addAbility(ChangedAddonAbilities.LUNGE)
                             .scares(List.of(Creeper.class)))
                     .register();
 

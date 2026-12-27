@@ -310,6 +310,7 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         return original || isSafeMode();
     }
 
+
     @Inject(method = "tickIdle", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F", remap = true, shift = At.Shift.BY), cancellable = true)
     private void cancelSuit(CallbackInfo ci) {
         if (!isSafeMode()) return;
@@ -318,6 +319,7 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         //This is in client side somehow
         if (ChangedAddon$getSelf().getController().getHoldTicks() >= 2) {
             this.suitTransition -= 0.25f;
+            this.setSnugglingTight(false);
         }
 
         if (this.suitTransition >= 3) {
@@ -330,21 +332,33 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
 
             if (grabbedEntity != null) {
                 if (!isSnugglingTight()) {
-                    setSnugglingTight(true); // client state change
                     this.runTightHug(this.grabbedEntity);
+                    setSnugglingTight(true); // client state change
+                    if (entity.getEntity() instanceof Player player) {
+                        if (player.level().isClientSide()) {
+                            Changed.PACKET_HANDLER.sendToServer(GrabEntityPacket.suitGrab(player, this.grabbedEntity));
+                        }
+                    }
 
-                    CompoundTag tag = new CompoundTag();
-                    tag.putBoolean("runTightHug", true); // Dummy data, it doesn't care which value we use here.
-                    sendPayload(tag);
-                    this.ability.setDirty(entity);
-
-                    // call tightHug in client then notify the server to do the same.
-                    // mark this ability as dirty so it request a sync.
+//                    CompoundTag tag = new CompoundTag();
+//                    tag.putBoolean("runTightHug", true); // Dummy data, it doesn't care which value we use here.
+//                    sendPayload(tag);
+//                    this.ability.setDirty(entity);
+//
+//                    // call tightHug in client then notify the server to do the same.
+//                    // mark this ability as dirty so it request a sync.
                 }
             }
 
         } else {
             this.isSnugglingTight = false;
+        }
+    }
+
+    @Inject(method = "tickIdle", at = @At(value = "TAIL"), cancellable = true)
+    private void checkSnugglingTight(CallbackInfo ci) {
+        if (ChangedAddon$getSelf().getController().getHoldTicks() >= 2) {
+            this.setSnugglingTight(false);
         }
     }
 
@@ -367,6 +381,16 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         if (this.safeMode) {
             cir.cancel();
             grabStrength = 1.0F;
+            if (!isSnugglingTight() && this.grabbedEntity != null && this.grabbedEntity.is(entity)) {
+                this.runTightHug(this.grabbedEntity);
+            }
+        }
+    }
+
+    @Inject(method = "releaseEntity", at = @At(value = "HEAD"), cancellable = true)
+    private void clearIsSnugglingState(boolean applyDebuffs, CallbackInfo ci) {
+        if (this.safeMode) {
+            setSnugglingTight(false);
         }
     }
 
@@ -543,9 +567,9 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         super.acceptPayload(tag);
         if (tag.contains("isAbleToEscape")) setAbleToEscape(tag.getBoolean("isAbleToEscape"));
 
-        if (tag.contains("runTightHug") && this.grabbedEntity != null) {
-            this.runTightHug(this.grabbedEntity);
-        }
+//        if (tag.contains("runTightHug") && this.grabbedEntity != null) {
+//            this.runTightHug(this.grabbedEntity);
+//        }
     }
 
     @WrapOperation(
