@@ -173,6 +173,10 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
 
         @Override
         public boolean canUse() {
+            if (this.entity.getFoodLevel() <= 6) {
+                return false;
+            }
+
             if (this.entity.getChangedEntity() instanceof IVariantExtraStats extraStats) {
                 if (extraStats.getFlyType() == IVariantExtraStats.FlyType.NONE) {
                     return false;
@@ -216,14 +220,14 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
             }
 
             if (player.getAbilities().flying && !player.isFallFlying()) {
-                double speed = getFlyingSpeedHorizontal();
+                double speed = getEntityFlyingSpeed();
                 player.setDeltaMovement(player.getDeltaMovement().add(player.getViewVector(1).multiply(speed, speed, speed)));
                 playFlapSound(player);
                 exhaustPlayer(player, 0.8F);
             }
         }
 
-        protected float getFlyingSpeedHorizontal() {
+        protected float getEntityFlyingSpeed() {
             return entity.getChangedEntity().getFlyingSpeed() * 100;
         }
 
@@ -255,23 +259,22 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
 
         @Override
         public void stopUsing() {
-            if (!(entity.getEntity() instanceof Player player) || player.getFoodData().getFoodLevel() <= 6) {
+            if (!(entity.getEntity() instanceof Player player)) {
                 return;
             }
 
             if (player.isInWater() || player.isSpectator()) {
                 return;
             }
-            float flyingSpeed = entity.getChangedEntity().getFlyingSpeed();
             if (player.isFallFlying() && !player.getAbilities().flying && readyToDash) {
                 this.readyToDash = false;
-                double speed = flyingSpeed * dashPower;
+                double speed = getEntityFlyingSpeed() * 0.25 * dashPower;
                 player.setDeltaMovement(player.getDeltaMovement().add(player.getViewVector(1).multiply(speed, speed, speed)));
                 playFlapSound(player);
-                exhaustPlayer(player, 4F * dashPower);
+                exhaustPlayer(player, 1.75F * dashPower);
             } else if (player.onGround() && player.getXRot() <= -45 && readyToDash) {
                 this.readyToDash = false;
-                double speed = getFlyingSpeedHorizontal() * dashPower;
+                double speed = getEntityFlyingSpeed() * dashPower;
                 player.setDeltaMovement(player.getDeltaMovement().add(player.getViewVector(1).multiply(0, speed, 0)));
                 playFlapSound(player, 0.5F);
                 exhaustPlayer(player, 4F * dashPower);
