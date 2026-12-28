@@ -280,6 +280,19 @@ public class HULanguageProvider extends LanguageProvider {
         addAbility("crystal_shard_barrage.desc", "Idézz meg egy kristályaidból álló sortűzet");
         addAbility("pyro_ability", "Szabályozható lángok");
         addAbility("pyro_ability.desc", "Olyan mesteri szintre fejlesztetted lángjaid használatát, hogy immár kovakő és acél helyett is alkalmazhatod őket");
+        addAbility("lunge", "Lendülés");
+        addAbility("lunge.mode.hunt", "Vadászat");
+        addAbility("lunge.mode.motion", "Mozgás");
+        addAbility("lunge.mode_selected", "Lendülés módja: %s");
+        addAbility("lunge.mode_inverted", "Lendülés módja: %s (karmok által %s módra fordítva)");
+
+        addAbility("lunge.desc.overview", "Tartsd lenyomva a feltöltéshez, majd engedd el az előreugráshoz. Az ugrás alatt és közvetlenül utána kiküszöböli az esési sérülést.");
+        addAbility("lunge.desc.modes", "Vadászat: lapos, gyors ráugrás, amely sebzi és lassítja a célpontokat. Mozgás: magas, gyors ugrás, amely nem okoz sebzést.");
+        addAbility("lunge.desc.controls", "Kattints jobb gombbal a körkörös menüben az üzemmódok közötti váltáshoz. Ha idő előtt elengeded, a művelet megszakad, és nem indul el a visszatöltési idő.");
+        addAbility("lunge.desc.claws", "Az aktív karmok megfordítják a kiválasztott módot, és növelik a vadászat sebzését.");
+        addAbility("lunge.desc.mode", "Aktív mód: %s");
+        addAbility("lunge.desc.mode_inverted", "Aktív mód: %s (karmok által %s módról fordítva)");
+        addAbility("lunge.desc.cooldown", "Visszatöltési idő: %s tikk");
         
         addAbility("grab_entity.extender.how_to_release", "Nyomja meg a(z) [%s] gombot az entitás elengedéséhez");
         addAbility("grab_entity.extender.how_to_hug", "Tartsa nyomva a(z) [%s] gombot az entitás öleléséhez");
