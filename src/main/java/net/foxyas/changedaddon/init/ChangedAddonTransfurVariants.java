@@ -63,6 +63,7 @@ public class ChangedAddonTransfurVariants {
                     .addAbility(ChangedAddonAbilities.CARRY)
                     .addAbility(ChangedAddonAbilities.TURN_FERAL_SNEP)
                     .addAbility(ChangedAddonAbilities.CLAWS)
+                    .addAbility(ChangedAddonAbilities.LUNGE)
                     .scares(List.of(Creeper.class)));
 
     public static final RegistryObject<TransfurVariant<BioSynthSnowLeopardFemaleEntity>> BIOSYNTH_SNOW_LEOPARD_FEMALE = register("form_biosynth_snow_leopard/female",
@@ -74,6 +75,7 @@ public class ChangedAddonTransfurVariants {
                     .addAbility(ChangedAddonAbilities.CARRY)
                     .addAbility(ChangedAddonAbilities.TURN_FERAL_SNEP)
                     .addAbility(ChangedAddonAbilities.CLAWS)
+                    .addAbility(ChangedAddonAbilities.LUNGE)
                     .scares(List.of(Creeper.class)));
 
     public static final RegistryObject<TransfurVariant<WhiteFoxEntity>> WHITE_FOX = register("form_white_fox",

@@ -298,30 +298,6 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         }
     }
 
-//    Todo: Uncomment this stuff when 0.16.0 release;
-//    @ModifyReturnValue(method = "canSuit", at = @At("RETURN"))
-//    private boolean cancelSuit(boolean original) {
-//        if (this.isSafeMode()) {
-//            return false;
-//        } else {
-//            return original;
-//        }
-//    }
-//
-//    @Inject(method = "tickIdle",
-//            at = @At(
-//                    value = "FIELD",
-//                    target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;suitTransition:F",
-//                    ordinal = 2, opcode = Opcodes.GETFIELD,
-//                    shift = At.Shift.BY
-//            ))
-//    private void manuallyProgressSuit(CallbackInfo ci) {
-//        if (!isSafeMode()) return;
-//        if (useDown) {
-//            this.suitTransition += 0.075F;
-//        }
-//    }
-
     @Deprecated(since = "since Changed 0.16.0, we gonna need to make other mixin to set \"canSuit\" to false ")
     // Todo: move this logic to canSuit.
     @Inject(method = "tickIdle", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(FF)F", remap = true, shift = At.Shift.BY), cancellable = true)
@@ -331,6 +307,7 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
 
         if (ChangedAddon$getSelf().getController().getHoldTicks() >= 2) {
             this.suitTransition -= 0.25f;
+            this.setSnugglingTight(false);
         }
 
         if (this.suitTransition >= 3) {
@@ -344,11 +321,24 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
             if (grabbedEntity != null) {
                 if (!isSnugglingTight()) {
                     this.runTightHug(this.grabbedEntity);
+                    setSnugglingTight(true);
+                    if (entity.getEntity() instanceof Player player) {
+                        if (player.level().isClientSide()) {
+                            Changed.PACKET_HANDLER.sendToServer(GrabEntityPacket.suitGrab(player, this.grabbedEntity));
+                        }
+                    }
                 }
             }
 
         } else {
             this.isSnugglingTight = false;
+        }
+    }
+
+    @Inject(method = "tickIdle", at = @At(value = "TAIL"), cancellable = true)
+    private void checkSnugglingTight(CallbackInfo ci) {
+        if (ChangedAddon$getSelf().getController().getHoldTicks() >= 2) {
+            this.setSnugglingTight(false);
         }
     }
 
@@ -371,6 +361,16 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
         if (this.safeMode) {
             cir.cancel();
             grabStrength = 1.0F;
+            if (!isSnugglingTight() && this.grabbedEntity != null && this.grabbedEntity.is(entity)) {
+                this.runTightHug(this.grabbedEntity);
+            }
+        }
+    }
+
+    @Inject(method = "releaseEntity", at = @At(value = "HEAD"), cancellable = true)
+    private void clearIsSnugglingState(boolean applyDebuffs, CallbackInfo ci) {
+        if (this.safeMode) {
+            setSnugglingTight(false);
         }
     }
 
