@@ -9,6 +9,7 @@ import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.ability.api.GrabEntityAbilityExtensor;
 import net.foxyas.changedaddon.ability.api.IWheelKeyPressHandler;
 import net.foxyas.changedaddon.configuration.ChangedAddonClientConfiguration;
+import net.foxyas.changedaddon.configuration.ChangedAddonServerConfiguration;
 import net.foxyas.changedaddon.entity.api.ChangedEntityExtension;
 import net.foxyas.changedaddon.entity.api.IAlphaAbleEntity;
 import net.foxyas.changedaddon.entity.api.IGrabberEntity;
@@ -600,7 +601,7 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
     @Override
     public boolean isWheelKeyPressedValid(Player player, boolean isMouse, int keyPressed, int action, int modifiers) {
         if (isMouse) {
-            boolean isKeyValid = keyPressed == GLFW.GLFW_MOUSE_BUTTON_RIGHT || keyPressed == GLFW.GLFW_MOUSE_BUTTON_MIDDLE;
+            boolean isKeyValid = (keyPressed == GLFW.GLFW_MOUSE_BUTTON_RIGHT && !ChangedAddonServerConfiguration.ALLOW_SECOND_ABILITY_USE.get()) || keyPressed == GLFW.GLFW_MOUSE_BUTTON_MIDDLE;
             return isKeyValid && action == GLFW.GLFW_PRESS;
         }
         return false;
