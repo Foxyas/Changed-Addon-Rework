@@ -9,6 +9,7 @@
     "items.LatexTippedArrowItemMixin",
     "mods.casualtiesCubed.PlayerHealthDataMixin",
     "mods.casualtiesCubed.TransfurVariantInstanceMixin",
+    "mods.changed.IDynamicAnimationInstanceMixin",
     "mods.create.BeltMovementHandlerMixin",
     "mods.nean.AvaliElytraAnimationMixin"
   ],

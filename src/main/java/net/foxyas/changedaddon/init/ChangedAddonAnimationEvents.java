@@ -3,7 +3,9 @@ package net.foxyas.changedaddon.init;
 import com.mojang.serialization.Codec;
 import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.client.model.animations.parameters.DodgeAnimationParameters;
+import net.foxyas.changedaddon.client.model.animations.parameters.LungeAnimationParameters;
 import net.foxyas.changedaddon.client.model.animations.parameters.PatReactionAnimationParameters;
+import net.foxyas.changedaddon.client.model.animations.parameters.SpeedAnimationParameters;
 import net.foxyas.changedaddon.network.packet.S2CPlayAnimationAfterParticleFade;
 import net.ltxprogrammer.changed.entity.animation.AnimationEvent;
 import net.ltxprogrammer.changed.entity.animation.AnimationParameters;
@@ -28,6 +30,7 @@ public class ChangedAddonAnimationEvents {
     public static final RegistryObject<AnimationEvent<DodgeAnimationParameters>> DODGE_DOWN_LEFT = register("dodge_down_left", DodgeAnimationParameters.CODEC);
     public static final RegistryObject<AnimationEvent<DodgeAnimationParameters>> DODGE_DOWN_RIGHT = register("dodge_down_right", DodgeAnimationParameters.CODEC);
     public static final RegistryObject<AnimationEvent<PatReactionAnimationParameters>> PAT_REACTION = register("pat_reaction", PatReactionAnimationParameters.CODEC);
+    public static final RegistryObject<AnimationEvent<LungeAnimationParameters>> LUNGE = register("lunge", LungeAnimationParameters.CODEC);
 
     private static <T extends AnimationParameters> RegistryObject<AnimationEvent<T>> register(String name, Codec<T> parameters) {
         return REGISTRY.register(name, () -> new AnimationEvent<>(parameters));
