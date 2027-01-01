@@ -61,5 +61,14 @@
         "criteria": {}
       }
     ]
+  },
+  "changed_addon:lunge": {
+    "category": "idle",
+    "animations": [
+      {
+        "name": "changed_addon:lunge",
+        "criteria": {}
+      }
+    ]
   }
 }

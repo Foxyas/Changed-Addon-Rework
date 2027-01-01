@@ -17,5 +17,6 @@ public class ChangedAddonAnimationDefinitionsRegistry {
         event.addAnimationDefinition(ChangedAddonMod.resourceLoc("dodge_weave_left"), ChangedAddonAnimationsDefinitions.DODGE_WEAVE_LEFT, AnimationDefinitions.GatherAnimationsEvent.OverridePolicy.OVERRIDE_JSON);
         event.addAnimationDefinition(ChangedAddonMod.resourceLoc("dodge_weave_right"), ChangedAddonAnimationsDefinitions.DODGE_WEAVE_RIGHT, AnimationDefinitions.GatherAnimationsEvent.OverridePolicy.OVERRIDE_JSON);
         event.addAnimationDefinition(ChangedAddonMod.resourceLoc("pat_reaction"), ChangedAddonAnimationsDefinitions.PATTED_SLOW, AnimationDefinitions.GatherAnimationsEvent.OverridePolicy.OVERRIDE_JSON);
+        event.addAnimationDefinition(ChangedAddonMod.resourceLoc("lunge"), ChangedAddonAnimationsDefinitions.LUNGE, AnimationDefinitions.GatherAnimationsEvent.OverridePolicy.OVERRIDE_JSON);
     }
 }

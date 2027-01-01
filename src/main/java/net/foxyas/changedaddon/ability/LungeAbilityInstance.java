@@ -1,10 +1,13 @@
 package net.foxyas.changedaddon.ability;
 
 import net.foxyas.changedaddon.ability.api.IWheelKeyPressHandler;
+import net.foxyas.changedaddon.client.model.animations.parameters.LungeAnimationParameters;
 import net.foxyas.changedaddon.init.ChangedAddonAbilities;
+import net.foxyas.changedaddon.init.ChangedAddonAnimationEvents;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
+import net.ltxprogrammer.changed.init.ChangedAnimationEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -20,12 +23,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Collection;
 
 /**
  * Lunge: hold to charge, release to launch forward.
@@ -47,7 +49,9 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
 
         public final String id;
         public final double horizontalSpeed;
-        /** Vertical speed of the lunge, and how much extra looking upwards adds. */
+        /**
+         * Vertical speed of the lunge, and how much extra looking upwards adds.
+         */
         public final double baseUp;
         public final double lookUp;
         public final int cooldownTicks;
@@ -83,17 +87,27 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
     }
 
     // ---------- tuning ----------
-    /** If the claws are active, the selected mode is inverted. Set to false to ignore the claws. */
+    /**
+     * If the claws are active, the selected mode is inverted. Set to false to ignore the claws.
+     */
     public static final boolean CLAWS_INVERT_MODE = true;
-    /** Released before this many ticks: nothing happens and there is no cooldown. */
+    /**
+     * Released before this many ticks: nothing happens and there is no cooldown.
+     */
     private static final int MIN_CHARGE_TICKS = 6;
-    /** Fully charged ("ready"). */
+    /**
+     * Fully charged ("ready").
+     */
     private static final int MAX_CHARGE_TICKS = 25;
-    /** Speed and damage of the weakest lunge, relative to a full one. */
+    /**
+     * Speed and damage of the weakest lunge, relative to a full one.
+     */
     private static final float MIN_POWER_SPEED = 0.45f;
     private static final float MIN_POWER_DAMAGE = 0.6f;
     private static final int MAX_LUNGE_TICKS = 24;
-    /** Ticks before landing / a wall can end the lunge (the entity is still leaving the ground). */
+    /**
+     * Ticks before landing / a wall can end the lunge (the entity is still leaving the ground).
+     */
     private static final int MIN_LUNGE_TICKS = 4;
     private static final int SOFT_LANDING_TICKS = 30;
     private static final double HIT_INFLATE = 0.6D;
@@ -108,17 +122,27 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
     private static final int ACTION_PRESS = 1;
 
     private LungeMode selectedMode = LungeMode.HUNT;
-    /** The mode of the lunge in progress (the effective mode when it was launched). */
+    /**
+     * The mode of the lunge in progress (the effective mode when it was launched).
+     */
     private LungeMode lungeMode = LungeMode.HUNT;
     private Vec3 lungeDirection = Vec3.ZERO;
-    /** 0..1: how charged the lunge in progress was. */
+    /**
+     * 0..1: how charged the lunge in progress was.
+     */
     private float lungePower = 1.0f;
     private int lungeTicks = 0;
     private int softLandingTicks = 0;
     private int chargeTicks = 0;
     private boolean readyNotified = false;
-    /** True once the charge is enough for a lunge. Kept up to date every tick, so the cooldown is right whenever it is read. */
+    /**
+     * True once the charge is enough for a lunge. Kept up to date every tick, so the cooldown is right whenever it is read.
+     */
     private boolean lungedThisUse = false;
+    /**
+     * Used for animation reasons
+     */
+    public boolean justHitAEntity = false;
 
     public LungeAbilityInstance(AbstractAbility<?> ability, IAbstractChangedEntity entity) {
         super(ability, entity);
@@ -132,7 +156,9 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
         return selectedMode;
     }
 
-    /** The mode that is really used: the selected one, inverted while the claws are active. */
+    /**
+     * The mode that is really used: the selected one, inverted while the claws are active.
+     */
     public LungeMode getEffectiveMode() {
         return CLAWS_INVERT_MODE && areClawsActive() ? selectedMode.inverted() : selectedMode;
     }
@@ -153,7 +179,9 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
         return Component.translatable("ability.changed_addon.lunge.mode_selected", selectedMode.getDisplayName());
     }
 
-    /** False when the use was cancelled (released too early), so only real lunges go on cooldown. */
+    /**
+     * False when the use was cancelled (released too early), so only real lunges go on cooldown.
+     */
     public boolean shouldApplyCooldown() {
         return lungedThisUse;
     }
@@ -197,7 +225,9 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
         return living.onGround();
     }
 
-    /** Leaving the ground (knockback, a jump, water) stops the charge, and stopUsing then cancels it. */
+    /**
+     * Leaving the ground (knockback, a jump, water) stops the charge, and stopUsing then cancels it.
+     */
     @Override
     public boolean canKeepUsing() {
         return canUse();
@@ -239,10 +269,31 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
     @Override
     public void tickIdle() {
         super.tickIdle();
+        if (this.entity.getLevel().isClientSide()) {
+            if (this.justHitAEntity) {
+                this.justHitAEntity = false;
+            }
+        }
         serverTick();
     }
 
-    /** 0 at the minimum charge, 1 when fully charged. */
+    @Override
+    public void acceptPayload(CompoundTag tag) {
+        super.acceptPayload(tag);
+        if (tag.contains("justHitAEntity")) {
+            this.justHitAEntity = tag.getBoolean("justHitAEntity");
+        }
+    }
+
+    @Override
+    public void sendPayload(CompoundTag tag) {
+        tag.putBoolean("justHitAEntity", justHitAEntity);
+        super.sendPayload(tag);
+    }
+
+    /**
+     * 0 at the minimum charge, 1 when fully charged.
+     */
     private float getChargeRatio() {
         return Mth.clamp((chargeTicks - MIN_CHARGE_TICKS) / (float) (MAX_CHARGE_TICKS - MIN_CHARGE_TICKS), 0f, 1f);
     }
@@ -273,7 +324,9 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
         }
     }
 
-    /** "Hunt ||||||||||": red under the minimum, yellow while charging, green when ready. */
+    /**
+     * "Hunt ||||||||||": red under the minimum, yellow while charging, green when ready.
+     */
     private Component chargeBar(boolean ready) {
         int filled = Math.round(10f * chargeTicks / MAX_CHARGE_TICKS);
         ChatFormatting color = ready ? ChatFormatting.GREEN : chargeTicks >= MIN_CHARGE_TICKS ? ChatFormatting.YELLOW : ChatFormatting.RED;
@@ -313,6 +366,7 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
         if (living.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.CLOUD, living.getX(), living.getY() + 0.1D, living.getZ(), 8, 0.3D, 0.05D, 0.3D, 0.02D);
         }
+        this.getController().forceCooldown(this.getAbility().getCoolDown(entity));
     }
 
     private void serverTick() {
@@ -324,7 +378,12 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
             living.fallDistance = 0;
         }
 
-        if (lungeTicks <= 0) return;
+        if (lungeTicks <= 0) {
+            if (living instanceof ServerPlayer serverPlayer) {
+                serverPlayer.setForcedPose(null);
+            }
+            return;
+        }
         lungeTicks--;
         int elapsed = MAX_LUNGE_TICKS - lungeTicks;
 
@@ -341,6 +400,11 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
         boolean hitWall = elapsed > 2 && living.horizontalCollision;
         if (landed || hitWall) {
             lungeTicks = 0;
+        }
+
+        if (justHitAEntity) {
+            this.justHitAEntity = false;
+            this.sendPayload(new CompoundTag());
         }
     }
 
@@ -385,6 +449,8 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
             if (self.level() instanceof ServerLevel level) {
                 level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 12, 0.3D, 0.3D, 0.3D, 0.2D);
             }
+            justHitAEntity = true;
+            sendPayload(new CompoundTag());
         }
 
         // a short hop back, so the lunge does not carry on through the target
@@ -393,7 +459,9 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
         this.lungeTicks = 0;
     }
 
-    /** Scales with the attack damage (a held weapon and the variant's bonuses count) and with how charged the lunge was. */
+    /**
+     * Scales with the attack damage (a held weapon and the variant's bonuses count) and with how charged the lunge was.
+     */
     private float getHuntDamage(LivingEntity self) {
         float base = self.getAttribute(Attributes.ATTACK_DAMAGE) != null ? (float) self.getAttributeValue(Attributes.ATTACK_DAMAGE) : 1.0f;
         float damage = Math.max(HUNT_MIN_DAMAGE, base * HUNT_DAMAGE_MULTIPLIER) * Mth.lerp(lungePower, MIN_POWER_DAMAGE, 1.0f);
@@ -404,13 +472,17 @@ public class LungeAbilityInstance extends AbstractAbilityInstance implements IWh
     // UTIL / DATA
     // ==========================================
 
-    /** Players move client-side, so the new motion has to be sent to them. */
+    /**
+     * Players move client-side, so the new motion has to be sent to them.
+     */
     private static void push(LivingEntity living, Vec3 motion) {
         living.setDeltaMovement(motion);
         living.hasImpulse = true;
         if (living instanceof ServerPlayer serverPlayer) {
             serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+            serverPlayer.setForcedPose(Pose.FALL_FLYING);
         }
+        ChangedAnimationEvents.broadcastEntityAnimation(living, ChangedAddonAnimationEvents.LUNGE.get(), new LungeAnimationParameters(1, 1));
     }
 
     @Override
